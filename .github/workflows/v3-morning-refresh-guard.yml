@@ -48,7 +48,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
         run: |
-          pip install 'exchange-calendars==4.13.1'
+          pip install -r requirements.txt 'exchange-calendars==4.13.1'
           python - <<'PY'
           import json, os
           from datetime import datetime, timedelta
@@ -119,15 +119,18 @@ jobs:
           score=$(jq -er '.asof' docs/v3-operational-research-scores.json)
           official=$(jq -er '.asof' docs/v3-regular-close-indicators.json)
           echo "Market=$market catalog=$catalog KRX close=$official ledger=$ledger score=$score target=$ASOF"
-          if [[ "$market" != "$ASOF" || "$catalog" != "$ASOF" || "$score" > "$ASOF" || "$official" > "$ASOF" ]]; then
+          if [[ "$market" != "$ASOF" || "$catalog" != "$ASOF" || "$ledger" > "$ASOF" || "$score" > "$ASOF" || "$official" > "$ASOF" ]]; then
             echo "Newer or misaligned records present; no recovery."
             exit 0
           fi
           close_stale=false
           if [[ "$REGULAR_CLOSE_DUE" == true && "$official" < "$ASOF" ]]; then close_stale=true; fi
-          if [[ "$score" == "$ASOF" && "$close_stale" == false ]]; then
-            echo "The operating score and due KRX close are current."
-            exit 0
+          if [[ "$ledger" == "$ASOF" && "$score" == "$ASOF" && "$close_stale" == false ]]; then
+            if python verify_public_operating_scores.py --asof "$ASOF" --expected-docs docs; then
+              echo "The operating ledger, score and public files are current." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "Public files are awaiting verification or publication."
           fi
           # Do not interrupt current data collection or its normal followups.
           for workflow in full-market-batches.yml v3-current-observed-scorecard.yml v3-operational-research-score.yml v3-regular-close-indicators.yml v3-current-price-replay.yml v3-rolling-dart-annual-book.yml v3-dart-bulk-four-year.yml; do
@@ -145,12 +148,12 @@ jobs:
             echo "Main changed during check; defer to next guard."
             exit 0
           fi
-          if [[ "$close_stale" == true ]]; then
-            gh workflow run v3-regular-close-indicators.yml --repo "$GITHUB_REPOSITORY" --ref main
-            echo "Requested KRX close-derived indicators; publication triggers score replay."
-          elif [[ "$ledger" != "$ASOF" ]]; then
+          if [[ "$ledger" != "$ASOF" ]]; then
             gh workflow run v3-current-observed-scorecard.yml --repo "$GITHUB_REPOSITORY" --ref main -f mode=write
             echo "Requested verified ledger replay, which dispatches score recalculation after publication."
+          elif [[ "$close_stale" == true ]]; then
+            gh workflow run v3-regular-close-indicators.yml --repo "$GITHUB_REPOSITORY" --ref main
+            echo "Requested KRX close-derived indicators; publication triggers score replay."
           else
             gh workflow run v3-operational-research-score.yml --repo "$GITHUB_REPOSITORY" --ref main
             echo "Requested operating score replay; existing source-date gates remain in force."

@@ -46,3 +46,21 @@ class KoscomRegularCloseProbeTests(unittest.TestCase):
         reference['asof'] = '2026-11-16'
         with self.assertRaisesRegex(ValueError, 'invalid_or_wrong_day_krx_close_reference'):
             compare(sample, json.dumps(reference).encode())
+
+    def test_catalog_distinguishes_missing_rows_and_rows_outside_the_operating_roster(self):
+        day = '2026-11-27'
+        catalog = {'date': day, 'listed_total': 2, 'rows': [
+            {'market': 'KOSPI', 'code': '005930'},
+            {'market': 'KOSDAQ', 'code': '000001'},
+        ]}
+        reference = {'asof': day, 'schema': 'v3-current-corroborated-regular-closes-3',
+                     'source': 'PUBLIC_CLOSES_CORROBORATED_WITH_KRX', 'rows': {}}
+        samples = {'asof': day, 'samples': [
+            {'market': 'KOSPI', 'code': '005930', 'response': {}},
+            {'market': 'KOSDAQ', 'code': '000002', 'response': {}},
+        ]}
+        result = compare(*(json.dumps(doc).encode() for doc in (samples, reference, catalog)))
+        self.assertEqual(result['catalog_total'], 2)
+        self.assertEqual(result['unresolved_catalog_rows'], 2)
+        self.assertEqual(result['states_by_market']['KOSDAQ'],
+                         {'missing_source_row': 1, 'outside_operating_catalog': 1})

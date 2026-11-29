@@ -56,7 +56,7 @@ def check_quote(payload, market, code, day, reference):
     return 'regular_fields_present_close_matched'
 
 
-def compare(samples_raw, reference_raw):
+def compare(samples_raw, reference_raw, catalog_raw=None):
     samples, reference = map(json.loads, (samples_raw, reference_raw))
     if not isinstance(samples, dict) or not isinstance(reference, dict):
         raise ValueError('invalid_quote_inputs')
@@ -71,6 +71,24 @@ def compare(samples_raw, reference_raw):
     if not isinstance(entries, list) or not 0 < len(entries) <= 6000:
         raise ValueError('invalid_sample_count')
 
+    roster = None
+    if catalog_raw is not None:
+        catalog = json.loads(catalog_raw)
+        if (not isinstance(catalog, dict) or catalog.get('date') != day
+                or not isinstance(catalog.get('rows'), list)):
+            raise ValueError('invalid_or_wrong_day_market_catalog')
+        roster = {}
+        for row in catalog['rows']:
+            if not isinstance(row, dict):
+                raise ValueError('invalid_catalog_identity')
+            market, code = row.get('market'), row.get('code')
+            if (market not in MARKETS or not isinstance(code, str)
+                    or not CODE.fullmatch(code) or code in roster):
+                raise ValueError('invalid_catalog_identity')
+            roster[code] = market
+        if not roster or len(roster) != catalog.get('listed_total'):
+            raise ValueError('invalid_catalog_count')
+
     seen = set()
     markets = {market: Counter() for market in MARKETS}
     for entry in entries:
@@ -82,9 +100,28 @@ def compare(samples_raw, reference_raw):
         if code in seen:
             raise ValueError('duplicate_issuer')
         seen.add(code)
+        if roster is not None and code not in roster:
+            markets[market]['outside_operating_catalog'] += 1
+            continue
+        if roster is not None and roster[code] != market:
+            markets[roster[code]]['catalog_market_mismatch'] += 1
+            continue
         status = check_quote(entry.get('response'), market, code, day, reference['rows'].get(code))
         markets[market][status] += 1
+    catalog_audit = {}
+    if roster is not None:
+        for code in roster.keys() - seen:
+            markets[roster[code]]['missing_source_row'] += 1
+        accepted = sum(counts['regular_fields_present_close_matched']
+                       + counts['no_regular_trades'] for counts in markets.values())
+        catalog_audit = {
+            'catalog_sha256': sha256(catalog_raw).hexdigest(),
+            'catalog_total': len(roster),
+            'matched_or_no_trade_rows': accepted,
+            'unresolved_catalog_rows': len(roster) - accepted,
+        }
     return {
+        **catalog_audit,
         'schema': 'v3-koscom-regular-close-sample-1', 'asof': day,
         'input_sha256': {'samples': sha256(samples_raw).hexdigest(),
                          'krx_closes': sha256(reference_raw).hexdigest()},
@@ -106,9 +143,11 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('samples', type=Path)
     cli.add_argument('krx_closes', type=Path)
+    cli.add_argument('--catalog', type=Path, help='Reconcile the entire same-date operating roster')
     args = cli.parse_args()
     try:
-        report = compare(read_input(args.samples), read_input(args.krx_closes))
+        report = compare(read_input(args.samples), read_input(args.krx_closes),
+                         read_input(args.catalog) if args.catalog else None)
     except (OSError, UnicodeError, ValueError):
         cli.error('invalid_quote_input_or_unreadable_file')
     print(json.dumps(report, sort_keys=True))

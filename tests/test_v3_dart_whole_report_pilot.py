@@ -241,6 +241,12 @@ class WholeReportPilotTest(unittest.TestCase):
         q=queue(p,b,{'records':{}},{},h,e,{'records':{}})
         self.assertEqual(len(q),1)
         self.assertEqual(q[0]['wanted'],{'2025':['owners_profit']})
+        self.assertEqual(q[0]['anchors']['2025']['reported_eps'],30)
+        missing_note={**q[0],'anchors':{'2025':{'revenue':1000}},
+                      'status':'no_anchored_candidate'}
+        self.assertEqual(queue(p,b,{'records':{}},{RECEIPT:missing_note},h,e,{'records':{}}),q)
+        reviewed={**q[0],'status':'no_anchored_candidate'}
+        self.assertEqual(queue(p,b,{'records':{}},{RECEIPT:reviewed},h,e,{'records':{}}),[])
         self.assertEqual(queue(p,b,{'records':{}},{RECEIPT:{}},h,e,{'records':{}}),[])
         self.assertEqual(queue(p,b,{'records':{}},{},h,e,{'records':{
              '210540':{'annual_receipt_id':RECEIPT,'owners_profit_krw':75}}}),[])
