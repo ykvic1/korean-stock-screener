@@ -98,3 +98,19 @@ class KindOwnerProfitAuditTest(unittest.TestCase):
         priority = json.loads((docs / 'v3-near-100-evidence-priority.json').read_text(encoding='utf-8'))
         if priority['asof'] != book['asof']:
             self.skipTest('saved priority is waiting for the current annual book')
+
+    def test_reviewed_vuno_loss_matches_saved_accounts_and_is_admitted(self):
+        docs = Path(__file__).resolve().parents[1] / 'docs'
+        day = '2026-11-27'
+        book = json.loads((docs / 'v3-dart-book-reference.json').read_text(encoding='utf-8'))
+        if book['asof'] != day:
+            self.skipTest('the Vuno filing was reviewed against the November 27 close')
+        code = '338220'
+        filing = REVIEWED_FILINGS[code]
+        base = {'code': code, 'name': '뷰노', 'market': 'KOSDAQ',
+                'annual_receipt_id': filing['receipt'], 'fiscal_year': 2025, 'fs_div': 'CFS'}
+        retained = {code: {'status': 'missing_standard_account'}}
+        self.assertEqual(saved_anchors(docs, code, filing['receipt']), filing['anchors'])
+        self.assertEqual(admit_reviewed(docs, day, {code: base}, retained), 1)
+        self.assertEqual(retained[code]['owners_profit_krw'], -5_779_512_013)
+        _validated_record(retained[code], day)

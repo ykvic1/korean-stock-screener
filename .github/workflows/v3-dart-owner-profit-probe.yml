@@ -10,6 +10,7 @@ on:
       - tests/test_v3_profit_source_quarantine.py
       - tests/test_v3_owner_profit_completion.py
       - v3_dart_2025_owner_profit_probe.py
+      - v3_kind_owner_profit_audit.py
       - tests/test_v3_dart_2025_owner_profit_probe.py
       - .github/workflows/v3-dart-owner-profit-probe.yml
   # Bounded six x20 audited FY2025 missing-profit candidates per hour. Once the

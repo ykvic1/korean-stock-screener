@@ -38,6 +38,17 @@ REVIEWED_FILINGS = {
             'cfo': 2_201_204_774, 'reported_eps': 211,
         },
     },
+    '338220': {
+        'receipt': '20260318000614', 'market': 'KOSDAQ',
+        'url': 'https://kind.krx.co.kr/external/2026/03/18/000712/20260318003551/11011.htm',
+        # The consolidated changes in equity allocate the full loss to owners.
+        # The basic EPS note confirms it with 13,999,870 weighted ordinary shares.
+        'profit': -5_779_512_013,
+        'anchors': {
+            'revenue': 34_847_834_702, 'operating_income': -4_933_322_116,
+            'cfo': -4_675_991_674, 'reported_eps': -413,
+        },
+    },
 }
 
 
