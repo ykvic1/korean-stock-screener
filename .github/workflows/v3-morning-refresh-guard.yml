@@ -125,11 +125,13 @@ jobs:
           fi
           close_stale=false
           if [[ "$REGULAR_CLOSE_DUE" == true && "$official" < "$ASOF" ]]; then close_stale=true; fi
+          stale_publication=false
           if [[ "$ledger" == "$ASOF" && "$score" == "$ASOF" && "$close_stale" == false ]]; then
             if python verify_public_operating_scores.py --asof "$ASOF" --expected-docs docs; then
               echo "The operating ledger, score and public files are current." >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
+            stale_publication=true
             echo "Public files are awaiting verification or publication."
           fi
           # Do not interrupt current data collection or its normal followups.
@@ -155,6 +157,6 @@ jobs:
             gh workflow run v3-regular-close-indicators.yml --repo "$GITHUB_REPOSITORY" --ref main
             echo "Requested KRX close-derived indicators; publication triggers score replay."
           else
-            gh workflow run v3-operational-research-score.yml --repo "$GITHUB_REPOSITORY" --ref main
+            gh workflow run v3-operational-research-score.yml --repo "$GITHUB_REPOSITORY" --ref main -f stale_publication="$stale_publication"
             echo "Requested operating score replay; existing source-date gates remain in force."
           fi

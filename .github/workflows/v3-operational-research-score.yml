@@ -111,6 +111,11 @@ on:
   schedule:
     - cron: '23 * * * *'
   workflow_dispatch:
+    inputs:
+      stale_publication:
+        description: Rebuild Pages when the morning guard detects stale public files
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -234,11 +239,12 @@ jobs:
           done
           echo '::error::r1d_score_push_retries_exhausted'
           exit 1
-      - name: Check failed Pages publication even when scores are unchanged
+      - name: Check for stale or failed Pages publication
         id: pages_recovery
         if: steps.recompute.outputs.waiting != 'true' && steps.publish_scores.outputs.waiting != 'true' && steps.publish_scores.outputs.changed != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          STALE_PUBLICATION: ${{ inputs.stale_publication }}
         run: |
           set -euo pipefail
           echo "retry=false" >> "$GITHUB_OUTPUT"
@@ -255,7 +261,9 @@ jobs:
             echo "::warning::pages_retry_runs_unavailable"
             exit 0
           fi
-          if ! retry=$(python v3_pages_deployment_retry.py --runs /tmp/v3-pages-runs.json); then
+          flags=()
+          if [[ "$STALE_PUBLICATION" == true ]]; then flags+=(--stale-publication); fi
+          if ! retry=$(python v3_pages_deployment_retry.py --runs /tmp/v3-pages-runs.json "${flags[@]}"); then
             echo "::warning::pages_retry_metadata_not_verified"
             exit 0
           fi
