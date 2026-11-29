@@ -150,12 +150,12 @@ jobs:
             echo "Main changed during check; defer to next guard."
             exit 0
           fi
-          if [[ "$ledger" != "$ASOF" ]]; then
-            gh workflow run v3-current-observed-scorecard.yml --repo "$GITHUB_REPOSITORY" --ref main -f mode=write
-            echo "Requested verified ledger replay, which dispatches score recalculation after publication."
-          elif [[ "$close_stale" == true ]]; then
+          if [[ "$close_stale" == true ]]; then
             gh workflow run v3-regular-close-indicators.yml --repo "$GITHUB_REPOSITORY" --ref main
             echo "Requested KRX close-derived indicators; publication triggers score replay."
+          elif [[ "$ledger" != "$ASOF" ]]; then
+            gh workflow run v3-current-observed-scorecard.yml --repo "$GITHUB_REPOSITORY" --ref main -f mode=write
+            echo "Requested verified ledger replay, which dispatches score recalculation after publication."
           else
             gh workflow run v3-operational-research-score.yml --repo "$GITHUB_REPOSITORY" --ref main -f stale_publication="$stale_publication"
             echo "Requested operating score replay; existing source-date gates remain in force."
