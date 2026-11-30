@@ -1,7 +1,26 @@
 {
   "schema": "v3-forward-signal-close-comparison-1",
   "score_asof": "2026-11-27",
+  "status": "compared",
+  "source_market_sha256": "23644552c40706f98955a38baf4cda51d26db5af6460a08e6880b47c351b74a2",
+  "official_source_sha256": {
+    "KOSPI": "53583ca8ce1843061c554116710abc0a40543fd4a0c01a1e352dfbfffb74a3e6",
+    "KOSDAQ": "3a9db108c11179e147cbbcbbeacdb347e9c716df78b5e2f4c4f7fe76d176dae8"
+  },
+  "compared_count": 2593,
+  "states": {
+    "matched": 387,
+    "close_mismatch": 2052,
+    "published_row_absent": 154,
+    "published_price_unavailable": 0,
+    "published_price_stale": 0,
+    "official_row_absent": 0,
+    "identity_unresolved": 0,
+    "no_reported_volume": 0,
+    "official_price_unavailable": 0
+  },
+  "all_ohlcv_regular_session_certified": false,
+  "performance_validated": false,
   "score_observation_sha256": "d789ad6429a7695f5c8920f482efc39e1ae8ee9854ed5a12b135d44033d40e4e",
-  "last_attempt_at_utc": "2026-11-28T04:57:36.060475+00:00",
-  "status": "waiting_for_signal_daily_archive"
+  "evidence_sha256": "c387bc002977da4332107cd1081a1041576628e8d8a0cdbd8a9692ce563cda53"
 }
