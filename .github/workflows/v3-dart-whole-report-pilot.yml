@@ -62,19 +62,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Verify exact EPS selection from explicit current-period columns
+      - name: Recover a bounded batch of annual reports with verified input anchors
         id: collect
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
-          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
           interrupted=0
-          if [[ "$EVENT_NAME" == push ]]; then
-            args=(--review-owner-note)
-          else
-            args=(--limit 30)
-          fi
+          args=(--limit 30)
           if ! python v3_dart_whole_report_pilot.py --mode live "${args[@]}"; then interrupted=1; fi
           echo "interrupted=$interrupted" >> "$GITHUB_OUTPUT"
       - name: Preserve only compact candidate records and receipt review markers

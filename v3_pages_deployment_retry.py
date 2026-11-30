@@ -8,7 +8,7 @@ ACTIVE = frozenset(('queued', 'in_progress', 'waiting', 'requested', 'pending'))
 RETRYABLE = frozenset(('failure', 'cancelled', 'timed_out'))
 
 
-def needs_retry(payload):
+def needs_retry(payload, *, stale_publication=False):
     """GitHub returns runs newest first; an older active run blocks retries."""
     if (type(payload) is not dict or type(payload.get('workflow_runs')) is not list
         or len(payload['workflow_runs']) > 100):
@@ -25,14 +25,16 @@ def needs_retry(payload):
             raise ValueError('unverified_pages_workflow_conclusion')
     if any(run['status'] in ACTIVE for run in runs):
         return False
-    return runs[0]['conclusion'] in RETRYABLE
+    return stale_publication or runs[0]['conclusion'] in RETRYABLE
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--runs', required=True)
+    parser.add_argument('--stale-publication', action='store_true')
     args = parser.parse_args()
-    print(str(needs_retry(json.loads(Path(args.runs).read_text()))).lower())
+    print(str(needs_retry(json.loads(Path(args.runs).read_text()),
+                          stale_publication=args.stale_publication)).lower())
 
 
 if __name__ == '__main__':

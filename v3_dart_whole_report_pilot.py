@@ -590,8 +590,8 @@ def queue(priority,book,cash,prior,bulk,eps,profit):
               for code,avail,_,idx,_ in priority['multiple_missing_index']}
     for code,r in singles.items():
         all_gaps[code]=(r['available'],[g['area']+':'+g['component'] for g in r['gaps']])
-    codes=sorted(all_gaps,key=lambda code:(code not in SEEDS,
-                all_gaps[code][0]<90,len(all_gaps[code][1]),-all_gaps[code][0],code))
+    codes=sorted(all_gaps,key=lambda code:(all_gaps[code][0]<90,
+                len(all_gaps[code][1]),-all_gaps[code][0],code not in SEEDS,code))
     for code in codes:
         avail,gaps=all_gaps[code]
         if not 60<=avail<100 or not any(k.split(':')[-1] in FIN for k in gaps):
@@ -622,7 +622,7 @@ def queue(priority,book,cash,prior,bulk,eps,profit):
         for year,receipt,scope,anchors in sources:
             if (not isinstance(receipt,str) or not RECEIPT.fullmatch(receipt)
                 or receipt[:4]!=str(year+1) or receipt[:8]>priority['asof'].replace('-','')
-                or scope not in ('CFS','OFS') or receipt in prior or receipt in seen
+                or scope not in ('CFS','OFS') or receipt in seen
                 or not any(type(v) is int for v in anchors.values())):continue
             seen.add(receipt)
             comparisons={};wanted={}
@@ -654,6 +654,24 @@ def queue(priority,book,cash,prior,bulk,eps,profit):
                     if 'valuation:pbr_equity_quality' in gaps and vals.get('owners_equity') is None:
                         needed.append('owners_equity')
                 if needed:wanted[ys]=needed
+            # An independently saved EPS can anchor the annual EPS note.
+            reported_eps = epsvalues[-1]
+            if (year == 2025 and scope == 'CFS'
+                and 'owners_profit' in wanted.get('2025', [])
+                and type(reported_eps) in (int, float)
+                and 0 < abs(reported_eps) <= 10**9
+                and reported_eps % 1 == 0 and epsvalues.count(reported_eps) == 1):
+                comparisons['2025']['reported_eps'] = int(reported_eps)
+            if receipt in prior:
+                old = prior[receipt]
+                old_anchor = old.get('anchors', {}).get('2025', {})
+                # Revisit a failed receipt only when an EPS-note anchor is new.
+                if not (old.get('status') == 'no_anchored_candidate'
+                        and old.get('code') == code and old.get('scope') == scope
+                        and 'reported_eps' in comparisons.get('2025', {})
+                        and 'reported_eps' not in old_anchor
+                        and not old.get('reader')):
+                    wanted = {}
             if not wanted:
                 seen.remove(receipt)
                 continue
