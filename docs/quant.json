@@ -24110,6 +24110,6 @@
     "holdout": "chronological diagnostics only; no walk-forward predictive validation",
     "prediction_validated": false
   },
-  "report_file": "reports/quant_2026-11-30_154114.xlsx",
-  "combined_report_file": "reports/한국주식_통합퀀트_2026-11-30_154114.xlsx"
+  "report_file": "reports/quant_2026-11-30_170149.xlsx",
+  "combined_report_file": "reports/한국주식_통합퀀트_2026-11-30_170149.xlsx"
 }
