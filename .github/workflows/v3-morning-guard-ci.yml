@@ -1,0 +1,54 @@
+name: Morning recovery guard regression
+on:
+  pull_request:
+    paths:
+      - .github/workflows/v3-morning-refresh-guard.yml
+      - .github/workflows/v3-morning-guard-ci.yml
+permissions:
+  contents: read
+jobs:
+  guard-shell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify guard race handling without dispatch or provider calls
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import subprocess
+          from tempfile import TemporaryDirectory
+          from textwrap import dedent
+
+          lines = Path(".github/workflows/v3-morning-refresh-guard.yml").read_text().splitlines()
+          start = next(i for i, line in enumerate(lines) if 'main_sha=$(gh api' in line)
+          stop = next(i for i in range(start, len(lines)) if 'Only unrelated paths changed;' in lines[i]) + 2
+          assert lines[stop - 1].strip() == 'fi'
+          shell = 'set -euo pipefail\n' + dedent('\n'.join(lines[start:stop])) + '\necho DISPATCH\n'
+          subprocess.run(['bash', '-n'], input=shell, text=True, check=True)
+          with TemporaryDirectory() as tmp:
+              for name, body in {
+                  'git': '#!/bin/bash\nif [[ "$2" == HEAD ]]; then echo local; else echo blob; fi\n',
+                  'gh': '#!/bin/bash\nif [[ "$2" == *git/ref/heads/main ]]; then echo "$REMOTE"; elif [[ "$FAIL" == 1 ]]; then exit 1; elif [[ "$2" == *"${CHANGED:-never}"* ]]; then echo changed; else echo blob; fi\n',
+              }.items():
+                  f = Path(tmp) / name
+                  f.write_text(body)
+                  f.chmod(0o755)
+              cases = [
+                  ('local', '', '0', True, 0),
+                  ('remote', '', '0', True, 0),
+                  ('remote', 'docs/data.json', '0', False, 0),
+                  ('remote', 'docs/v3-operational-research-scores.csv', '0', False, 0),
+                  ('remote', '', '1', False, 1),
+              ]
+              for remote, changed, fail, dispatch, code in cases:
+                  env = dict(os.environ, PATH=tmp + ':' + os.environ['PATH'],
+                             GITHUB_REPOSITORY='test/repo', REMOTE=remote,
+                             CHANGED=changed, FAIL=fail)
+                  result = subprocess.run(['bash', '-c', shell], env=env, text=True, capture_output=True)
+                  assert ('DISPATCH' in result.stdout) == dispatch and result.returncode == code, (remote, changed, fail, result)
+                  print('PASS', remote, changed or 'unchanged', fail)
+          PY
