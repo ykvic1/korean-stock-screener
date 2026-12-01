@@ -144,11 +144,21 @@ jobs:
               fi
             done
           done
-          # Recheck main at dispatch, never use an old checkout to trigger an older report.
+          # Unrelated research commits must not prevent the morning recovery.
+          # Compare the exact publication inputs checked above at a pinned main
+          # commit. Any changed input still defers this decision; the dispatched
+          # workflow reads main afresh and enforces its existing date gates.
           main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
           if [[ "$main_sha" != "$(git rev-parse HEAD)" ]]; then
-            echo "Main changed during check; defer to next guard."
-            exit 0
+            for path in docs/data.json docs/v22-market-catalog.json docs/v3-issuer-last-observed-factors.json docs/v3-operational-research-scores.json docs/v3-regular-close-indicators.json docs/v3-operational-research-scores.csv verify_public_operating_scores.py .github/workflows/v3-morning-refresh-guard.yml; do
+              local_blob=$(git rev-parse "HEAD:$path")
+              remote_blob=$(gh api "repos/$GITHUB_REPOSITORY/contents/$path?ref=$main_sha" --jq .sha)
+              if [[ "$local_blob" != "$remote_blob" ]]; then
+                echo "Publication input changed ($path); defer to next guard."
+                exit 0
+              fi
+            done
+            echo "Only unrelated paths changed; continue date-checked recovery."
           fi
           if [[ "$close_stale" == true ]]; then
             gh workflow run v3-regular-close-indicators.yml --repo "$GITHUB_REPOSITORY" --ref main
