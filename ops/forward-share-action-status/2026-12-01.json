@@ -1,0 +1,29 @@
+{
+  "schema": "v3-forward-krx-share-action-review-2",
+  "previous_session": "2026-11-30",
+  "session": "2026-12-01",
+  "status": "adjacent_share_counts_reviewed",
+  "previous_source_sha256": {
+    "KOSPI": "1e5e2a5a97183786eabb43b0e7bcec3b4c53912509e838263163d9fed6b9e4f1",
+    "KOSDAQ": "44bf4dcf6b6ef83d8998ee43527f887c8e80e075f8f5787a77833cec875517b4"
+  },
+  "current_source_sha256": {
+    "KOSPI": "3fb63df35f41bf862a2981e8ec81de7c1f36104878c6127e28d87b6c2d5dec3e",
+    "KOSDAQ": "b33ab700434b9fd24d8902e7145aba453cb80c5829615eac2061e181a388b48d"
+  },
+  "reviewed_session_notices_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "compared_distinct_codes": 2772,
+  "states": {
+    "unchanged_share_count": 2768,
+    "share_count_unavailable": 0,
+    "identity_changed": 0,
+    "first_seen": 0,
+    "absent": 1,
+    "change_needs_notice": 3,
+    "notice_mismatch": 0,
+    "notice_matched": 0
+  },
+  "notice_codes_absent_from_both_panels": 0,
+  "full_corporate_action_history_certified": false,
+  "performance_validated": false
+}
