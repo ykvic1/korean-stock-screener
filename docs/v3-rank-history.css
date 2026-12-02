@@ -14,3 +14,11 @@
 .u-rank-detail table{width:100%;border-collapse:collapse;font-size:12px}
 .u-rank-detail th,.u-rank-detail td{padding:4px 7px;text-align:left;border-bottom:1px solid #dce6eb}
 @media(max-width:360px){.u-rank-history{gap:5px}.u-rank-spark{width:86px;flex-basis:86px}.u-rank-delta{font-size:10px}}
+
+/* Compact three-horizon rank comparison; graph spans full stored history. */
+.u-rank-history{flex-direction:column;align-items:stretch;gap:4px}
+.u-rank-overview{display:flex;align-items:center;gap:8px;min-width:0}
+.u-rank-changes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.u-rank-change{display:flex;flex-direction:column;min-width:0;text-align:center;border:1px solid #e2eaf0;border-radius:4px;padding:3px 1px;line-height:1.25}
+.u-rank-change small{font-size:10px;color:#526674}
+.u-rank-change b{color:var(--rank-ink);font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
