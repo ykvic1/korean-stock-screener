@@ -2907,6 +2907,7 @@ function renderDetails(x){
    (finite(ops?.score)?ops.score.toFixed(1):ops?.score===null?'— (순위 제외)':'미산출')+
    ' / 100</strong></div><div><small>확보배점</small><strong>'+
    (finite(ops?.available)?ops.available.toFixed(1):'—')+' / 100</strong></div></div>'+
+   (root.V3RankHistory?.detailMarkup(r)||'')+
    (root.V3OperationalScore?.markup(r,true)||'')+
    '<div class="u-actions"><button type="button" id="addToCompare">이 종목 비교에 담기</button><span id="detailCompareStatus" role="status"></span>'+
    '<a href="'+esc(core.stockPage(r.code))+'" target="_blank" rel="noopener noreferrer">종목 차트 ↗</a></div>'+
@@ -3088,6 +3089,7 @@ function draw(){
       ' · 기준일 '+(p.asof||'미확인')+' · 미검증')+'"><small>'+esc(short)+'</small><b>'+
       (p.available===0||p.candidate===null?'—':p.candidate.toFixed(1))+'</b></span>';
    }).join('')+'</div>'+
+   (liveService?root.V3RankHistory?.markup(r)||'':'')+
    (currentSort&&root.V3OperationalScore?root.V3OperationalScore.reconciliationMarkup(ops,true):'')+
    '<div class="u-card-meta"><span>시총 '+(stable.capitalEok===null?'미확인':Math.round(stable.capitalEok).toLocaleString('ko-KR')+'억')+'</span>'+
    '<span>당일 거래대금 '+(stable.tradingEok===null?'미확인':stable.tradingEok.toLocaleString('ko-KR',{maximumFractionDigits:1})+'억')+'</span>'+
@@ -3176,7 +3178,7 @@ async function load(){
   'v3-forward-validation-coverage.json','v3-forward-validation-results.json'];
  let marketDigest=null;
  try{
-  const [responses,observedCsv]=await Promise.all([
+  const [responses,observedCsv,rankHistory]=await Promise.all([
    Promise.all(files.map(async file=>{
    if(liveService&&!liveDataFile(file))return null;
    try{const r=await root.fetch(file+'?v='+Date.now(),{cache:'no-store'});
@@ -3195,7 +3197,8 @@ async function load(){
    }catch(_){return null;}
    })),
    liveService?Promise.resolve(null):root.fetch('v3-current-observed-all-listed.csv?v='+Date.now(),
-              {cache:'no-store'}).then(r=>r.ok?r.text():null).catch(()=>null)
+              {cache:'no-store'}).then(r=>r.ok?r.text():null).catch(()=>null),
+   liveService&&root.V3RankHistory?root.V3RankHistory.load():Promise.resolve(null)
   ]);
   core=root.V3RankedCore;
   if(!core)throw Error('missing_research_core');
@@ -3285,6 +3288,7 @@ async function load(){
     ('가격 관측 '+industryPrice.paired+'개 · 회복 관찰 '+industryPrice.watch+'개 그룹'):
     (industry?'분류 '+industry.coverage+'개 · 실적 대조 '+industry.matched+'개':
     '자료 검증 대기');
+  root.V3RankHistory?.configure(rankHistory,responses[22]);
   present(model);
  }catch(err){
   // Log only the exception class and message for browser CI diagnostics;
