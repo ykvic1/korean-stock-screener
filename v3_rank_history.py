@@ -66,7 +66,7 @@ def target_dates(root, current):
     paths = (root / 'score-history' / VERSION).glob('*.json')
     dates = {m.group(1) for p in paths if (m := ARCHIVE_NAME.fullmatch(p.name))
              and valid_date(m.group(1)) and m.group(1) <= day}
-    return sorted(dates | {day})[-20:]
+    return sorted(dates | {day})[-21:]
 
 
 def prior_days(root):

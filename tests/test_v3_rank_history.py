@@ -48,6 +48,17 @@ class RankHistoryTest(unittest.TestCase):
         self.assertEqual(data['days'][0]['ranks'],{})
         self.assertIsNone(data['days'][0]['source_digest'])
         self.assertTrue(needs_history(['2026-11-30','2026-12-01'],{'2026-11-30':{}}))
+    def test_21_points_for_20_session_change(self):
+        from datetime import date, timedelta
+        rows={'000001':['A','KOSPI',20,100,0,0]}
+        reports=[]
+        for i in range(23):
+            day=(date(2026,11,1)+timedelta(days=i)).isoformat()
+            reports.append(self.fixture(day,format(i+1,'064x'),rows,i==22))
+        data=build(self.root,reversed(reports[:-1]))
+        self.assertEqual(len(data['days']),21)
+        self.assertEqual(data['days'][0]['asof'],'2026-11-03')
+        self.assertEqual(data['days'][-1]['asof'],'2026-11-23')
     def test_current_rank_mismatch_fails(self):
         rows={'000001':['A','KOSPI',20,100,0,0]}
         self.fixture('2026-12-01','a'*64,rows,True)
