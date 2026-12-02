@@ -1,0 +1,16 @@
+
+/* R1e global-rank history is a display-only addition. No score inputs. */
+.u-rank-history{display:flex;align-items:center;gap:8px;min-width:0;border-top:1px solid #e2eaf0;margin-top:7px;padding-top:6px;font-size:11px;color:#627783;line-height:1.3}
+.u-rank-history-label{flex:1;min-width:0;overflow-wrap:anywhere}
+.u-rank-history-label small{display:block;font-size:11px;font-variant-numeric:tabular-nums;color:#526674}
+.u-rank-history-up{--rank-ink:#c43f3c}.u-rank-history-down{--rank-ink:#3469b3}.u-rank-history-flat{--rank-ink:#778894}
+.u-rank-spark{width:114px;height:36px;flex:0 1 114px;min-width:60px;overflow:visible}
+.u-rank-grid{stroke:#9bacb7;stroke-width:0.7;stroke-dasharray:2 3;fill:none}
+.u-rank-line{stroke:var(--rank-ink);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.u-rank-dot{fill:var(--rank-ink)}
+.u-rank-delta{color:var(--rank-ink);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.u-rank-detail{margin:10px 0;padding:10px;border:1px solid #dce6eb;border-radius:8px;font-size:12px}
+.u-rank-detail summary{cursor:pointer;font-weight:700}
+.u-rank-detail table{width:100%;border-collapse:collapse;font-size:12px}
+.u-rank-detail th,.u-rank-detail td{padding:4px 7px;text-align:left;border-bottom:1px solid #dce6eb}
+@media(max-width:360px){.u-rank-history{gap:5px}.u-rank-spark{width:86px;flex-basis:86px}.u-rank-delta{font-size:10px}}

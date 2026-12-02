@@ -48,6 +48,12 @@ with sync_playwright() as p:
                     "v3-krx-derived-backfill-progress.json", "v3-dart-cashflow-gap-summary.json"):
         assert skipped not in live_requests, skipped
     assert "v3-operational-research-scores.json" in live_requests
+    assert "v3-rank-history.json" in live_requests
+    first_card = page.locator(".u-stock").first
+    first_code = first_card.get_attribute("data-stock")
+    assert first_card.locator(".u-rank-history").is_visible()
+    assert f'{rows[first_code]["rank"]}위' in first_card.locator(".u-rank-history-label").inner_text()
+    assert first_card.locator(".u-rank-spark").is_visible()
     assert page.locator("#liveProgressAsOf").inner_text() == current["asof"]
     assert page.locator("#liveProgressCoverage").inner_text() == (
         f'{sum(v["available"] >= 100 for v in rows.values()):,} / {len(rows):,}종목'
@@ -78,6 +84,14 @@ with sync_playwright() as p:
     page.locator("#stockSearch").fill("005930")
     page.locator('[data-stock="005930"]').click()
     assert page.locator(".u-operational-detail").is_visible()
+    rank_detail = page.locator(".u-rank-detail")
+    assert rank_detail.is_visible()
+    rank_detail.locator("summary").click()
+    latest_rank_row = rank_detail.locator("tbody tr").first
+    assert current["asof"] in latest_rank_row.inner_text()
+    if rows["005930"]["rank"] is not None:
+        assert f'{rows["005930"]["rank"]}위' in latest_rank_row.inner_text()
+    rank_detail.locator("summary").click()
     assert "기존 모델" not in page.locator(".u-operational-detail").inner_text()
     assert page.locator(".u-detail-market").evaluate("(e) => e.compareDocumentPosition(document.querySelector('.u-operational-detail')) & Node.DOCUMENT_POSITION_FOLLOWING")
     source_details = page.locator(".u-price-source-details")
@@ -639,10 +653,25 @@ with sync_playwright() as p:
     if volume["asof"] == volume_market_day:
         assert shown.strip() != "—", "real observed volume candidate not applied"
     elif shown.strip() != "—":
-        # A previous valid issuer observation may remain visible, but must
-        # retain its actual date rather than acquire today's price date.
-        title = page.locator('.u-compact-pillars span[data-pillar="volume"]').first.get_attribute("title")
-        assert volume_market_day not in title, "retained volume evidence was relabeled current"
+        # An independently source-dated issuer ledger may contain a later
+        # validated volume factor even when the legacy aggregate is stale.
+        # Reconcile the exact rendered issuer, observation date, points and budget;
+        # do not label an old retained observation as current.
+        card = page.locator(".u-stock").first
+        code = card.get_attribute("data-stock")
+        title = card.locator('.u-compact-pillars span[data-pillar="volume"]').get_attribute("title")
+        if volume_market_day in title:
+            ledger = context.request.get(URL + "v3-issuer-last-observed-factors.json").json()
+            saved = ledger["rows"][code]
+            factor = saved["factors"]["volume"]
+            assert ledger["market_asof"] == volume_market_day
+            assert saved["active"] is True and saved["code"] == code
+            assert factor["source"] == "current_close_replay"
+            assert factor["asof"] == volume_market_day
+            assert abs(float(shown.strip()) - factor["points"]) <= 0.051
+            assert f'확보 {factor["available"]}/20' in title
+        else:
+            assert re.search(r"기준일 \d{4}-\d{2}-\d{2}", title), "retained volume evidence must retain its date"
     assert page.locator(".u-compact-pillars span[data-pillar='technical']").first.is_visible()
     assert page.locator(".u-compact-pillars").first.locator("span[data-pillar]").count() == 5
     data = context.request.get(URL + "data.json").json()
