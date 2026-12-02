@@ -1,0 +1,18 @@
+{
+  "asof": "2026-12-01",
+  "dart": {
+    "status": "failed",
+    "error": "OpenDART company mapping failed (credentials redacted)"
+  },
+  "krx": {
+    "status": "unconfirmed",
+    "asof": "2026-12-01",
+    "series": {},
+    "errors": [
+      "kospi_dd_trd: official index request/schema failed (credentials redacted)",
+      "kosdaq_dd_trd: official index request/schema failed (credentials redacted)"
+    ],
+    "membership_status": "historical stock-sector membership not implemented"
+  },
+  "backtest_included": false
+}
