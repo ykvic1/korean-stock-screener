@@ -103,7 +103,7 @@ def round_or_none(x,n=1):
     return round(v,n) if v is not None else None
 
 
-def market_snapshot(listing=None):
+def market_snapshot(listing=None, *, allow_missing_quotes=False):
     # The nightly workflow may pass an exact-day, SHA-pinned public FDR
     # listing instead of the FDR latest-date resolver. The parsed schema and
     # stock selection policy below stay identical for both sources.
@@ -126,15 +126,22 @@ def market_snapshot(listing=None):
         # Reject actual class suffixes in non-common ticker classes only.
         if (code[-1]!='0' and re.search(
             r'(?:[1-9][0-9]*)?우(?:[A-Z]|\(전환\))?$',name)):continue
-        vals=[finite(r[t]) for t in ('Close','Volume','Amount','Marcap')]
-        if any(v is None for v in vals):continue
-        px,volume,amount,marcap=vals
+        px,volume,amount,marcap=[finite(r[t]) for t in ('Close','Volume','Amount','Marcap')]
+        if allow_missing_quotes:
+            # The dated roster can arrive before its quote fields. The chart
+            # provider independently supplies each stock's dated OHLCV.
+            px=px if px is not None and px>0 else None
+            volume=volume if volume is not None and volume>=0 else None
+            amount=amount if amount is not None and amount>=0 else None
+            marcap=marcap if marcap is not None and marcap>0 else None
+        elif (None in (px,volume,amount,marcap) or
+              px<=0 or marcap<=0 or volume<0 or amount<0):continue
         # No market-cap or trading-value cutoff: thinly traded and small-cap
         # shares stay observable, with liquidity/financial risks flagged later.
         # Exclude only invalid quotes/identifiers, not genuine zero-turnover days.
-        if px<=0 or marcap<=0 or volume<0 or amount<0:continue
         found[code]={'code':code,'name':name,'market':market,'price':px,'snapshot_volume':volume,
-                     'trading_eok':amount/1e8,'market_cap_eok':marcap/1e8,
+                     'trading_eok':amount/1e8 if amount is not None else None,
+                     'market_cap_eok':marcap/1e8 if marcap is not None else None,
                      'sector':None,'pbr':None,'valuation_source':None}
     if len(found)<800:raise RuntimeError(f'정상 주식 수가 비정상적으로 적음: {len(found)}')
     return found

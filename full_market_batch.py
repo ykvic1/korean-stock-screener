@@ -269,7 +269,7 @@ def plan(*, asof: str, out: Path, listing=None,
         # Raw CSV remains only in memory, never in the public artifacts.
         try:
             source, source_digest = dated_market_roster_with_retries(asof)
-            universe = screener.market_snapshot(listing=source)
+            universe = screener.market_snapshot(listing=source, allow_missing_quotes=True)
             provenance = 'date_pinned_fdr_public_cache'
         except (DatedRosterError, RuntimeError, ValueError, TypeError):
             if fallback_catalog is None:
@@ -517,7 +517,7 @@ def flow_after_merge(rows: list[dict], day: datetime, cfg: dict, errors: list):
         (r["components"]["일봉 구조"] or 0)
         + (r["components"]["주봉·추세"] or 0)
         + (r["components"]["거래량·OBV"] or 0),
-        r["market_cap_eok"]), reverse=True)
+        r["market_cap_eok"] is not None, r["market_cap_eok"] or 0), reverse=True)
     collector = screener.FlowCollector(
         (lambda code: screener.flows(code, day, cfg))
         if os.getenv("KRX_ID") and os.getenv("KRX_PW") else None,
@@ -555,7 +555,7 @@ def publish(*, manifest: dict, parts_dir: Path,
             source, digest = dated_market_roster_with_retries(manifest["asof"])
             if digest != manifest.get("roster_source_sha256"):
                 raise BatchError('date_pinned_roster_changed_between_jobs')
-            listing = screener.market_snapshot(listing=source)
+            listing = screener.market_snapshot(listing=source, allow_missing_quotes=True)
         except DatedRosterError:
             raise BatchError('date_pinned_roster_unavailable_or_invalid') from None
     else:

@@ -129,6 +129,25 @@ class DatedRosterTests(unittest.TestCase):
                                          'untrusted_date_pinned_roster_digest'):
                 batches.validate_manifest(missing)
 
+    def test_plan_keeps_the_dated_roster_when_quote_columns_are_unfilled(self):
+        frame = fixture_listing(1001)
+        frame['Close'] = '-'
+        frame['Volume'] = frame['Amount'] = frame['Marcap'] = None
+        frame.loc[5, ['Volume', 'Amount']] = [0, 0]
+        raw = frame.to_csv(index=False).encode()
+        parsed, digest = load_dated_listing(DAY, get=lambda *a, **k: Response(raw))
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(batches, 'load_dated_listing', return_value=(parsed, digest)):
+                response = batches.plan(asof=DAY, out=Path(tmp), date_pinned_roster=True)
+            self.assertEqual(response['eligible'], 1001)
+        roster = screener.market_snapshot(listing=parsed, allow_missing_quotes=True)
+        self.assertIsNone(roster['120000']['snapshot_volume'])
+        self.assertIsNone(roster['120000']['trading_eok'])
+        self.assertIsNone(roster['120000']['market_cap_eok'])
+        self.assertIsNone(roster['120000']['price'])
+        self.assertEqual(roster['120005']['snapshot_volume'], 0)
+        self.assertEqual(roster['120005']['trading_eok'], 0)
+
     def test_transient_dated_cache_retries_with_fixed_date_before_plan(self):
         frame = fixture_listing(1001)
         attempts = []
