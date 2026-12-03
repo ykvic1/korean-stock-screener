@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#10263c">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'">
 <title>한국주식 통합 스크리너 · V3.3 운영판</title>
-<link rel="stylesheet" href="workspace.css?v=v30b-20261118-stock-detail-dialog-live-layout1">
+<link rel="stylesheet" href="workspace.css?v=v30b-20261118-stock-detail-dialog-live-layout1-short-term-placement1">
 <script src="v3-ranking.js?v=alnum-20261112" defer></script>
 <script src="v3-stop-evidence.js?v=v30b-20261103-stop-evidence" defer></script>
 <script src="operational-score.js?v=r1e-stop-unscored-v34-freshness-alnum-session-scope-20261117-closeout&amp;source=regular-close-weekly-history-live-layout1" defer></script>
@@ -26,7 +26,7 @@
   <div><div class="u-eyebrow">KOREAN STOCK RESEARCH</div>
    <h1>한국주식 스크리너 <span class="u-version">V3.3</span></h1>
    <p>종목 탐색부터 재무·차트·위험 분석까지</p></div>
-  <div class="u-header-actions"><a href="short-term.html">단타 검색</a><button type="button" id="reload">새로고침</button><details class="u-header-more"><summary>다운로드 · 메뉴</summary><div class="u-header-more-items"><a href="v3-operational-research-scores.csv" download>현재 점수 CSV</a><a href="patch-notes.html">변경 내역</a><a href="performance.html">투자 성과 검증</a><a href="market-sector.html">시장·업종 분석</a><a href="research.html">연구 자료</a><a href="reports/latest.xlsx" download>전체 엑셀 (기존 연구 자료)</a></div></details></div>
+  <div class="u-header-actions"><button type="button" id="reload">새로고침</button><details class="u-header-more"><summary>다운로드 · 메뉴</summary><div class="u-header-more-items"><a href="v3-operational-research-scores.csv" download>현재 점수 CSV</a><a href="patch-notes.html">변경 내역</a><a href="performance.html">투자 성과 검증</a><a href="market-sector.html">시장·업종 분석</a><a href="research.html">연구 자료</a><a href="reports/latest.xlsx" download>전체 엑셀 (기존 연구 자료)</a></div></details></div>
  </div>
 </header>
 <main class="u-wrap">
@@ -55,6 +55,7 @@
    <button data-tab="quant" type="button" aria-pressed="false">퀀트 자료</button>
    <button data-tab="all" type="button" aria-pressed="true">전 종목</button>
   </div>
+  <div class="u-filter-footer">
   <details class="u-extra-filters" id="advancedFilters"><summary>시장 · 위험 필터</summary>
   <div class="u-filters"><label class="u-coverage-control u-live-legacy" for="coverageGroup">기존 모델 확보배점 필터
     <select id="coverageGroup" aria-label="5영역별 관측 가능 배점이 같은 종목 묶음"><option value="all">전체 배점 그룹</option></select>
@@ -68,6 +69,8 @@
      <option value="risk">손절거리순</option></select></label>
    <label class="u-check"><input type="checkbox" id="saferOnly"> 손절거리 3~15% · 위험 경고 제외</label>
   </div></details>
+  <a class="u-short-term-link" href="short-term.html">단타 검색</a>
+  </div>
  </section>
  <section class="u-results" aria-label="통합 종목 분석">
   <div class="u-results-head"><div><h2>종목 탐색</h2><p id="resultCount" role="status" aria-live="polite">자료 로드 중…</p></div>
