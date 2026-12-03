@@ -192,7 +192,9 @@ def finance_source(catalog,history,parts,annual,audit,*,weekly=None,
                 annual,catalog,parent_equity_source,parent_equity_cash)
         except (ParentEquityRecoveryError,KeyError,TypeError,ValueError):
             raise LivePartialScorecardError('untrusted_official_parent_equity_supplement') from None
-        equity_changed=set(parent_equity_source['records'])
+        equity_changed={row['code'] for row in supplemented['observations']
+                        if row['code'] in parent_equity_source['records']
+                        and row['pbr_simple_annual_reference'] is not None}
     profit_changed=set()
     if owner_profit_source is not None:
         # This is an independent SAME-company, SAME-year/scope/receipt

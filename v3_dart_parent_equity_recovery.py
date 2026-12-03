@@ -220,11 +220,6 @@ def overlay(book,catalog,saved,cash):
         annual=records[code]['annual']
         annual['values']['owners_equity']=proof['owners_equity_krw']
         cap=members[code].get('reference_market_cap_eok')
-        if type(cap) not in (int,float) or not 0<cap<1e12:
-            raise ParentEquityRecoveryError('missing_parent_equity_market_cap')
-        pbr=round(cap*1e8/proof['owners_equity_krw'],3)
-        if not 0<pbr<1000:
-            raise ParentEquityRecoveryError('out_of_bounds_parent_equity_pbr')
         row=observations.get(code)
         if (row is None or row.get('receipt_id')!=proof['receipt_id']
             or row.get('year')!=2025 or row.get('fs_div')!='CFS'
@@ -232,6 +227,15 @@ def overlay(book,catalog,saved,cash):
             or row.get('official_exchange_pbr_verified') is not False
             or row.get('pbr_simple_annual_reference') is not None):
             raise ParentEquityRecoveryError('unmatched_parent_equity_valuation_row')
+        # Verified filing equity is usable even if today's quote file has
+        # no market cap. Only the market-cap-dependent PBR stays missing.
+        if cap is None:
+            continue
+        if type(cap) not in (int,float) or not 0<cap<1e12:
+            raise ParentEquityRecoveryError('missing_parent_equity_market_cap')
+        pbr=round(cap*1e8/proof['owners_equity_krw'],3)
+        if not 0<pbr<1000:
+            raise ParentEquityRecoveryError('out_of_bounds_parent_equity_pbr')
         row['pbr_simple_annual_reference']=pbr
     return patched
 
