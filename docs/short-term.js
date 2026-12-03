@@ -61,11 +61,12 @@ function render(){
  card.append(el('p',r.market+' · 기준가 '+fmt(r.price)+'원 · 거래대금 '+fmt(r.trading_eok)+'억 · 거래량 '+fmt(r.one_day_volume_ratio)+'배','sub'));
  card.append(el('p',x.reasons.join(' · ')||'이동평균선 지지 후보','reason'));
  const prices=el('div',null,'price-grid'),metrics=el('div',null,'price-grid metrics');
- const second=x.second?Math.round(x.second[1]):null;
+ const secondCandidate=x.second?Math.round(x.second[1]):null;
+ const second=pos(secondCandidate)&&secondCandidate/p.e-1<=.25?secondCandidate:null;
  const priceItems=[['추천 매수 진입가',p.e,'entry'],['손절 참고가',p.s,'loss'],['1차 목표가',p.t,'gain'],['2차 목표가',second,'gain']];
  for(const [label,v,cls] of priceItems){const d=el('div',null,'price-value');d.append(el('span',label),el('strong',pos(v)?fmt(v)+'원':'산출 불가',cls));if(label==='2차 목표가'&&pos(v))d.append(el('small','+'+((v/p.e-1)*100).toFixed(1)+'%'));prices.append(d);}
  for(const [label,v,cls] of [['예상 손실률','-'+p.risk.toFixed(1)+'%','loss'],['1차 목표 수익률','+'+p.gain.toFixed(1)+'%','gain'],['손익비',p.rr.toFixed(2)+' : 1','ratio']]){const d=el('div');d.append(el('span',label),el('strong',v,cls));metrics.append(d);}
- card.append(prices,metrics,el('p','자동 산출 근거: '+x.entryBasis+' / 기존 손절 참고선 / '+x.targetBasis+(x.second?' / 2차 '+x.second[0]: ' / 추가 저항 미확인'),'sub'));
+ card.append(prices,metrics,el('p','자동 산출 근거: '+x.entryBasis+' / 기존 손절 참고선 / '+x.targetBasis+(second?' / 2차 '+x.second[0]: ' / 단기 범위 내 추가 저항 미확인'),'sub'));
  if(!acceptable)card.append(el('p','기본 매수조건 미충족 · 가격 참고용','warning'));
  const warnings=(r.risk_flags||[]).filter(s=>typeof s==='string'&&/추격|위험|주의/.test(s));if(warnings.length)card.append(el('p',warnings.join(' · '),'warning'));
  host.append(card);
