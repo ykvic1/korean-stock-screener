@@ -3,10 +3,10 @@
   "comparison_window_coverage": {
     "complete_window_is_not_full_six_point_eligibility": true,
     "daily_comparison_eligible_issuers": {
-      "120": 2407,
-      "20": 2466,
+      "120": 2409,
+      "20": 2468,
       "240": 2305,
-      "60": 2443
+      "60": 2446
     },
     "issuer_window_flags_or_amounts_published": false,
     "weekly_comparison_eligible_issuers": {
@@ -21,20 +21,20 @@
     "complete_structure_not_full_100_observation": true,
     "full_weight_issuers": {
       "concentration_quality": 2457,
-      "correction_contraction": 2343,
+      "correction_contraction": 2356,
       "persistence": 2003,
-      "up_down_asymmetry": 2358,
+      "up_down_asymmetry": 2368,
       "weekly_structure_increment": 2018
     },
     "observed_issuers": {
-      "concentration_quality": 2468,
-      "correction_contraction": 2343,
-      "persistence": 2468,
-      "up_down_asymmetry": 2358,
+      "concentration_quality": 2470,
+      "correction_contraction": 2356,
+      "persistence": 2470,
+      "up_down_asymmetry": 2368,
       "weekly_structure_increment": 2018
     },
     "partial_weight_not_renormalized": true,
-    "structure_only_issuers": 465
+    "structure_only_issuers": 467
   },
   "coverage_gap_diagnostic": {
     "fresh_unscored_issuers": 591,
@@ -53,7 +53,7 @@
     "zero_baseline_is_unavailable_not_zero_points": true
   },
   "daily_repair_observation": {
-    "added_issuer_cohorts": 2318,
+    "added_issuer_cohorts": 2309,
     "examined_windows": 95,
     "original_archives_preserved": true,
     "prices_or_directions_repaired": false
@@ -68,11 +68,11 @@
       "complete__tail_only_missing": 292,
       "internal_missing__complete": 2,
       "internal_missing__internal_missing": 91,
-      "no_observed_history__no_observed_history": 2,
-      "no_observed_history__tail_only_missing": 1,
+      "no_observed_history__no_observed_history": 1,
       "tail_only_missing__complete": 10,
       "tail_only_missing__internal_missing": 15,
-      "tail_only_missing__tail_only_missing": 167
+      "tail_only_missing__no_observed_history": 1,
+      "tail_only_missing__tail_only_missing": 168
     }
   },
   "investment_score_certified": false,
