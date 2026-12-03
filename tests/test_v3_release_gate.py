@@ -128,7 +128,11 @@ class V3ReadinessTests(unittest.TestCase):
             self.assertFalse(r['gates']['consistent_snapshots']['passed'])
         self.assertFalse(r['v3_release_ready'])
         self.assertEqual(r['measured']['regular_session_verified'],0)
-        self.assertEqual(r['measured']['independent_matched'],0)
+        # Independent observations may accumulate without authorizing release.
+        self.assertEqual(r['measured']['independent_matched'],
+                         reliability.get('independently_matched'))
+        self.assertFalse(r['v3_data_scoring_authorized'])
+        self.assertIsNone(r['v3_confirmed_rank'])
         self.assertEqual(r['measured']['daily_flow_confirmed'],0)
         self.assertFalse(r['gates']['fixed_53_price_history']['passed'])
         self.assertFalse(r['gates']['verified_investor_flows']['passed'])
