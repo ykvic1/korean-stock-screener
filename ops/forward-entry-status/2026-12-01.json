@@ -52,10 +52,10 @@
       "score_asof": "2026-12-01",
       "entry_session": "2026-12-02",
       "basis": "official_krx_closing_sma_to_official_entry_ohlc",
-      "archived_history_sessions": 59,
+      "archived_history_sessions": 60,
       "history_start": "2026-09-03",
       "reviewed_ma_notices_sha256": "39cdad9a3d1a4d604b30e45c8babf4e85e1891184eca11b88c7aee4941fcb8b8",
-      "history_sources_sha256": "3d3beb8b8f74138fe94d43ca90ccad22d06a5ab961ff7d37585864f80ab2aa43",
+      "history_sources_sha256": "4bdd4a4524cab7bd80b8b04105d6df0f3ddc7788a7f7b3024b279dec540e9e0d",
       "intervening_sessions": [],
       "intervening_source_sha256": {},
       "signal_source_sha256": {
@@ -69,7 +69,144 @@
       "score_impact": 0,
       "full_corporate_action_history_certified": false,
       "performance_validated": false,
-      "status": "waiting_for_matching_signal_archive"
+      "status": "compared",
+      "groups": {
+        "top20": {
+          "matched_openings": 20,
+          "using_reviewed_share_continuity": {
+            "20": 1,
+            "60": 5
+          },
+          "20": {
+            "signal_trade_unavailable": 0,
+            "signal_basis_unresolved": 0,
+            "reviewed_entry_action": 0,
+            "history_session_missing": 0,
+            "issuer_history_missing": 0,
+            "issuer_identity_changed": 0,
+            "share_count_changed": 1,
+            "reviewed_share_basis_unresolved": 0,
+            "price_basis_discontinuous": 0,
+            "trade_state_unavailable": 0,
+            "pre_entry_issuer_unresolved": 0,
+            "pre_entry_share_basis_unresolved": 0,
+            "pre_entry_price_basis_discontinuous": 0,
+            "average_at_or_above_signal_close": 3,
+            "open_at_or_below_average": 1,
+            "intraday_average_touched": 3,
+            "average_not_touched": 12
+          },
+          "60": {
+            "signal_trade_unavailable": 0,
+            "signal_basis_unresolved": 0,
+            "reviewed_entry_action": 0,
+            "history_session_missing": 0,
+            "issuer_history_missing": 0,
+            "issuer_identity_changed": 0,
+            "share_count_changed": 1,
+            "reviewed_share_basis_unresolved": 0,
+            "price_basis_discontinuous": 0,
+            "trade_state_unavailable": 0,
+            "pre_entry_issuer_unresolved": 0,
+            "pre_entry_share_basis_unresolved": 0,
+            "pre_entry_price_basis_discontinuous": 0,
+            "average_at_or_above_signal_close": 3,
+            "open_at_or_below_average": 0,
+            "intraday_average_touched": 1,
+            "average_not_touched": 15
+          }
+        },
+        "top100": {
+          "matched_openings": 100,
+          "using_reviewed_share_continuity": {
+            "20": 2,
+            "60": 17
+          },
+          "20": {
+            "signal_trade_unavailable": 0,
+            "signal_basis_unresolved": 0,
+            "reviewed_entry_action": 0,
+            "history_session_missing": 0,
+            "issuer_history_missing": 0,
+            "issuer_identity_changed": 0,
+            "share_count_changed": 2,
+            "reviewed_share_basis_unresolved": 0,
+            "price_basis_discontinuous": 0,
+            "trade_state_unavailable": 0,
+            "pre_entry_issuer_unresolved": 0,
+            "pre_entry_share_basis_unresolved": 0,
+            "pre_entry_price_basis_discontinuous": 0,
+            "average_at_or_above_signal_close": 16,
+            "open_at_or_below_average": 1,
+            "intraday_average_touched": 8,
+            "average_not_touched": 73
+          },
+          "60": {
+            "signal_trade_unavailable": 0,
+            "signal_basis_unresolved": 0,
+            "reviewed_entry_action": 0,
+            "history_session_missing": 0,
+            "issuer_history_missing": 0,
+            "issuer_identity_changed": 1,
+            "share_count_changed": 2,
+            "reviewed_share_basis_unresolved": 0,
+            "price_basis_discontinuous": 0,
+            "trade_state_unavailable": 0,
+            "pre_entry_issuer_unresolved": 0,
+            "pre_entry_share_basis_unresolved": 0,
+            "pre_entry_price_basis_discontinuous": 0,
+            "average_at_or_above_signal_close": 18,
+            "open_at_or_below_average": 0,
+            "intraday_average_touched": 3,
+            "average_not_touched": 76
+          }
+        },
+        "all_ranked": {
+          "matched_openings": 2467,
+          "using_reviewed_share_continuity": {
+            "20": 56,
+            "60": 231
+          },
+          "20": {
+            "signal_trade_unavailable": 1,
+            "signal_basis_unresolved": 5,
+            "reviewed_entry_action": 0,
+            "history_session_missing": 0,
+            "issuer_history_missing": 0,
+            "issuer_identity_changed": 6,
+            "share_count_changed": 81,
+            "reviewed_share_basis_unresolved": 1,
+            "price_basis_discontinuous": 3,
+            "trade_state_unavailable": 0,
+            "pre_entry_issuer_unresolved": 0,
+            "pre_entry_share_basis_unresolved": 0,
+            "pre_entry_price_basis_discontinuous": 0,
+            "average_at_or_above_signal_close": 829,
+            "open_at_or_below_average": 25,
+            "intraday_average_touched": 220,
+            "average_not_touched": 1296
+          },
+          "60": {
+            "signal_trade_unavailable": 1,
+            "signal_basis_unresolved": 5,
+            "reviewed_entry_action": 0,
+            "history_session_missing": 0,
+            "issuer_history_missing": 5,
+            "issuer_identity_changed": 16,
+            "share_count_changed": 168,
+            "reviewed_share_basis_unresolved": 2,
+            "price_basis_discontinuous": 7,
+            "trade_state_unavailable": 0,
+            "pre_entry_issuer_unresolved": 0,
+            "pre_entry_share_basis_unresolved": 0,
+            "pre_entry_price_basis_discontinuous": 0,
+            "average_at_or_above_signal_close": 1655,
+            "open_at_or_below_average": 8,
+            "intraday_average_touched": 93,
+            "average_not_touched": 507
+          }
+        }
+      }
     },
     "structural_reference_status": "compared",
     "structural_reference_basis": {
@@ -244,5 +381,5 @@
       "performance_validated": false
     }
   },
-  "last_entry_daily_crosscheck_at_utc": "2026-12-03T13:50:34.024471+00:00"
+  "last_entry_daily_crosscheck_at_utc": "2026-12-03T22:19:23.637231+00:00"
 }
