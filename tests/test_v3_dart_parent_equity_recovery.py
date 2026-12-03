@@ -53,6 +53,10 @@ class ParentEquityRecoveryTests(unittest.TestCase):
         self.assertFalse(saved['raw_provider_rows_published'])
         self.assertEqual(saved['records'][code]['explicit_nci_krw'],nci)
         self.assertNotIn('corp_code',str(saved))
+        member=next(r for r in catalog['rows'] if r['code']==code)
+        cap_missing=member['reference_market_cap_eok'] is None
+        if cap_missing:
+            member['reference_market_cap_eok']=1000
         raw_before=copy.deepcopy(book)
         overlaid=source.overlay(book,catalog,saved,cash)
         self.assertEqual(book,raw_before,'standalone book cannot be rewritten')
@@ -62,8 +66,21 @@ class ParentEquityRecoveryTests(unittest.TestCase):
         self.assertIsNone(raw['pbr_simple_annual_reference'])
         if major.get('asof') != catalog['date']:
             self.skipTest('four-year history not yet reconciled to current close')
-        new={r['code']:r for r in research_parts(major,catalog,overlaid)['rows']}
-        self.assertIsNotNone(new[code]['unverified_components']['pbr']['candidate_points'])
+        if not cap_missing:
+            new={r['code']:r for r in research_parts(major,catalog,overlaid)['rows']}
+            self.assertIsNotNone(new[code]['unverified_components']['pbr']['candidate_points'])
+
+    def test_missing_market_cap_keeps_verified_equity_with_no_pbr(self):
+        saved,catalog,book,cash,_,code,annual,nci=self.checked()
+        member=next(r for r in catalog['rows'] if r['code']==code)
+        member['reference_market_cap_eok']=None
+        overlaid=source.overlay(book,catalog,saved,cash)
+        record=next(r for r in overlaid['records'] if r['code']==code)
+        obs=next(r for r in overlaid['observations'] if r['code']==code)
+        self.assertEqual(record['annual']['values']['owners_equity'],
+                         annual['values']['equity']-nci)
+        self.assertIsNone(obs['pbr_simple_annual_reference'])
+        self.assertIsNone(annual['values']['owners_equity'])
 
     def test_absent_nci_never_mints_pbr_evidence(self):
         catalog,book,cash,_,code,annual=data()
@@ -86,8 +103,14 @@ class ParentEquityRecoveryTests(unittest.TestCase):
         got=finance_source(catalog,major,parts,book,audit,
                            parent_equity_source=saved,parent_equity_cash=cash)
         self.assertIsNotNone(got)
-        self.assertTrue(got[code]['parent_equity_2025_source_replayed'])
-        self.assertIsNotNone(got[code]['unverified_components']['pbr']['candidate_points'])
+        member=next(r for r in catalog['rows'] if r['code']==code)
+        pbr=got[code]['unverified_components']['pbr']['candidate_points']
+        if member['reference_market_cap_eok'] is None:
+            self.assertFalse(got[code].get('parent_equity_2025_source_replayed',False))
+            self.assertIsNone(pbr)
+        else:
+            self.assertTrue(got[code]['parent_equity_2025_source_replayed'])
+            self.assertIsNotNone(pbr)
 
     def test_tampering_receipt_nci_cfo_or_amount_rejected(self):
         saved,catalog,book,cash,*_=self.checked()
