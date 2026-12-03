@@ -379,7 +379,14 @@ def analyze_history(code,cfg,day):
     from v3_pattern_first_observations import observe, observe_completed_weekly
     pattern_research=observe(df)
     pattern_weekly_research=observe_completed_weekly(df)
+    # Independent short-term research; no operational score changes.
+    try:
+        from short_term_observation import observe as observe_short_term
+        short_term = observe_short_term(df,last.isoformat())
+    except Exception:
+        short_term = None
     return {
+      'short_term_observation':short_term,
       'price_date':last.isoformat(),'price_latest':p,'price20':round_or_none(price20),
       'v3_turnover_multihorizon_shadow':v3_turnover_shadow,
       'v3_unscored_path_observations':v3_unscored_path,
@@ -802,6 +809,7 @@ def web_publish(rows,errors,analysis_day,cfg,meta,xlsx):
           'v3_ma_slope_transition':r.get('v3_ma_slope_transition'),
           'v3_breakout_followthrough':r.get('v3_breakout_followthrough'),
           'v3_structural_stop_reference':r.get('v3_structural_stop_reference'),
+          'short_term_observation':r.get('short_term_observation'),
           'flows_confirmed':bool(r.get('flows_confirmed')),
           'foreign_shares':r.get('foreign_net_shares'),'flow_observations':r.get('flow_observations'),
           'flow_cross_validation':r.get('flow_cross_validation','독립 소스 미검증'),
