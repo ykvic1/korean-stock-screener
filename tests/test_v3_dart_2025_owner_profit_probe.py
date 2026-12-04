@@ -89,6 +89,34 @@ class OwnerProfitSourceTests(unittest.TestCase):
         self.assertTrue(set(target)<=set(expected))
         self.assertEqual(len(set(target)),len(target))
 
+    def test_empty_checkpoint_rebinds_after_same_day_priority_expands(self):
+        from v3_near_100_observed_gap import rebind_empty_profit_supplement
+        catalog, book, updated = inputs()
+        prior = copy.deepcopy(updated)
+        prior["official_2025_owners_profit_missing_priority_codes"] = []
+        prior["official_2025_owners_profit_missing_priority_count"] = 0
+        source = probe.snapshot(prior["asof"], catalog, book, prior, {})
+        with self.assertRaisesRegex(probe.ProfitProbeError, "tampered_profit_source_summary"):
+            probe.verify(source, catalog, book, updated)
+        rebound = rebind_empty_profit_supplement(source, prior, updated, catalog, book)
+        self.assertTrue(probe.verify(rebound, catalog, book, updated))
+        self.assertEqual(rebound["records"], {})
+        self.assertEqual(rebound["target_95weight_issuers"], 2)
+        self.assertEqual(rebound["observed_official_owner_profit_issuers"], 0)
+        self.assertEqual(rebind_empty_profit_supplement(
+            rebound, updated, updated, catalog, book), rebound)
+        tampered = copy.deepcopy(source)
+        tampered["source_priority_sha256"] = "invalid"
+        with self.assertRaises(probe.ProfitProbeError):
+            rebind_empty_profit_supplement(tampered, prior, updated, catalog, book)
+        day, _, base = self.first()
+        record = probe.parse_response(
+            {"status": "000", "list": [self.row(base, "100")]},
+            corp="12345678", base=base, on_day=day)
+        nonempty = probe.snapshot(day, catalog, book, updated, {base["code"]: record})
+        self.assertEqual(rebind_empty_profit_supplement(
+            nonempty, updated, prior, catalog, book), nonempty)
+
     def test_official_profit_priority_keeps_real_alphanumeric_issuer(self):
         catalog,book,priority=inputs()
         codes=["0008Z0","00A020"]
