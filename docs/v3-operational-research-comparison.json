@@ -19,12 +19,12 @@
   "performance_validated": false,
   "top": {
     "50": {
-      "overlap": 29,
+      "overlap": 28,
       "new_kospi": 21,
-      "old_kospi": 21
+      "old_kospi": 20
     },
     "100": {
-      "overlap": 65,
+      "overlap": 66,
       "new_kospi": 45,
       "old_kospi": 44
     },
@@ -36,7 +36,7 @@
   },
   "operational_coverage": {
     "status": "provisional_operational",
-    "source_digest": "5fdb00c17f0f109a1cce2bc6518d6730aed82151a4354f850730e5b300c991c5",
+    "source_digest": "96508918cdbc56ed5d39bc0c5d52ba51223ee0a2c4e0a0fbd7a0b295b0871a77",
     "listed_total": 2594,
     "ranked_count": 2575,
     "available_100_count": 1445,
@@ -57,8 +57,8 @@
   "prior_operational_version": "v3-stable-r1d-operational-research",
   "same_input_prior_ranked_issuers": 2490,
   "prior_top_overlap": {
-    "50": 10,
-    "100": 27,
+    "50": 9,
+    "100": 28,
     "200": 82
   }
 }
