@@ -295,6 +295,27 @@ def retain_original_priority_cohort(original, observed, supplement):
     return original, True
 
 
+
+def rebind_empty_profit_supplement(supplement, original, updated, catalog, annual):
+    """Re-anchor an empty, verified snapshot when its same-day queue changes.
+
+    An empty snapshot has no receipt evidence to lose. Nonempty snapshots
+    remain bound to the frozen original cohort; never rewrite their anchor.
+    """
+    if (type(supplement) is not dict or supplement.get("records") != {}
+            or supplement.get("market_asof") != updated.get("asof")
+            or original == updated):
+        return supplement
+    from v3_dart_2025_owner_profit_probe import plan, snapshot, verify
+    verify(supplement, catalog, annual, original)
+    day, _, _, retained, _ = plan(catalog, annual, updated, supplement)
+    if retained:
+        raise GapAuditError("unexpected_nonempty_profit_rebind")
+    rebound = snapshot(day, catalog, annual, updated, retained)
+    verify(rebound, catalog, annual, updated)
+    return rebound
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--docs", default="docs")
@@ -328,7 +349,19 @@ def main(argv=None):
         prior, observed, supplement)
     canonical = json.dumps(report, ensure_ascii=False, sort_keys=True,
                            separators=(",", ":")) + "\n"
+    # A zero-record checkpoint does not freeze a cohort. If the new
+    # scorecard discovers more targets, publish its empty source anchor
+    # alongside the new priority; otherwise the following scorecard verify
+    # rejects the now-stale priority digest even though no evidence changed.
     if a.mode == "write":
+        if (type(supplement) is dict and supplement.get("records") == {}
+                and supplement.get("market_asof") == report["asof"]
+                and prior != report):
+            catalog = read("v22-market-catalog.json")
+            rebound = rebind_empty_profit_supplement(
+                supplement, prior, report, catalog, annual)
+            from v3_dart_bulk_history import write_json
+            write_json(source_path, rebound)
         dest.write_text(canonical, encoding="utf8")
     elif not dest.is_file() or dest.read_text(encoding="utf8") != canonical:
         raise GapAuditError("near_100_priority_differs_from_saved_sources")
