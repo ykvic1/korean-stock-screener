@@ -5,11 +5,11 @@ function build(data){
  return data.stocks.flatMap(r=>{
   const a=r.v3_structural_stop_reference;
   if(r.price_date!==data.date||!pos(r.price))return [];
-  const dated=a?.asof===data.date, liquid=pos(r.trading_eok)&&pos(r.one_day_volume_ratio);
+  const dated=a?.asof===data.date, volumeKnown=pos(r.one_day_volume_ratio);
   const price=r.price, signals=[...(r.patterns||[]),...(r.signals||[])].filter(s=>typeof s==='string');
   const breakoutSignals=signals.filter(s=>/돌파/.test(s)&&!(/미확인|실패|주의|대기|예정|접근|후보|이탈/.test(s)));
   const breakout=breakoutSignals.length>0, geometry=r.pattern_research?.asof===data.date?r.pattern_research.pattern_geometry:null;
-  if(!breakout&&(!dated||!liquid))return [];
+  if(!breakout&&!dated)return [];
   const reversal=!!(r.divergence||geometry?.falling_wedge_candidate||geometry?.inverse_head_shoulders_breakout_candidate||signals.some(s=>/하락쐐기|역헤드|이중바닥|반등/.test(s)));
   const near=dated&&pos(a.ma20)&&Math.abs(price/a.ma20-1)<=.05;
   const rising=r.obv_rising===true;
@@ -22,7 +22,7 @@ function build(data){
   const [targetBasis,t]=targets[0]||[];
   const second=targets.find(([,v])=>Math.round(v)>Math.round(t));
   const entries=[['종가',price],...support,...(breakout?shortSupport:[])];
-  const plans=dated&&liquid&&targets.length?entries.map(([entryBasis,e])=>{
+  const plans=dated&&targets.length?entries.map(([entryBasis,e])=>{
    const level=breakout?shortSupport.find(([,v])=>v<=e):null;
    const s=level?Math.floor(level[1]*.99):Math.floor(stop||0);
    return {entryBasis,targetBasis,stopBasis:level?level[0]+' -1% 완충':'기존 손절 참고선',p:plan(Math.round(e),s,Math.round(t))};
@@ -31,21 +31,27 @@ function build(data){
   if(!plans.length&&!breakout)return [];
   const reasons=[...new Set([...breakoutSignals,...signals])].slice(0,3);
   if(rising)reasons.push('OBV 상승');if(r.divergence)reasons.push('OBV/가격 다이버전스 지표');if(near)reasons.push('20일선 ±5% 접근');
-  const score=(liquid?Math.min(3,r.one_day_volume_ratio)*10:0)+(rising?10:0)+(breakout?12:0)+(reversal?8:0)+(near?5:0)+(typeof r.relative20==='number'?Math.max(-10,Math.min(10,r.relative20/2)):0);
+  const score=(volumeKnown?Math.min(3,r.one_day_volume_ratio)*10:0)+(rising?10:0)+(breakout?12:0)+(reversal?8:0)+(near?5:0)+(typeof r.relative20==='number'?Math.max(-10,Math.min(10,r.relative20/2)):0);
   return [{r,plans,kinds,reasons,score,second}];
  });
 }
 function filterRows(rows,f){
  return rows.filter(x=>f.kind==='all'||x.kinds.includes(f.kind)).flatMap(x=>{
- const liquid=pos(x.r.trading_eok)&&pos(x.r.one_day_volume_ratio)&&x.r.trading_eok>=f.money&&x.r.one_day_volume_ratio>=f.volume;
- const best=liquid?x.plans.find(y=>y.p.rr>=f.rr&&y.p.risk<=f.risk):null;
- if(best)return [{...x,...best,passes:true}];
- if(f.kind==='breakout')return [{...x,...(x.plans[0]||{}),passes:false}];
+ const moneyKnown=typeof x.r.trading_eok==='number'&&Number.isFinite(x.r.trading_eok)&&x.r.trading_eok>=0;
+ const volumeKnown=typeof x.r.one_day_volume_ratio==='number'&&Number.isFinite(x.r.one_day_volume_ratio)&&x.r.one_day_volume_ratio>=0;
+ const moneyPass=f.money===0||(moneyKnown&&x.r.trading_eok>=f.money), volumePass=f.volume===0||(volumeKnown&&x.r.one_day_volume_ratio>=f.volume);
+ const best=x.plans.find(y=>y.p.rr>=f.rr&&y.p.risk<=f.risk);
+ const missing=(!moneyKnown&&f.money>0)||(!volumeKnown&&f.volume>0);
+ const observedFail=(moneyKnown&&!moneyPass)||(volumeKnown&&!volumePass);
+ if(best&&moneyPass&&volumePass)return [{...x,...best,passes:true,pending:false}];
+ if(best&&missing&&!observedFail)return [{...x,...best,passes:false,pending:true}];
+ if(f.kind==='breakout')return [{...x,...(x.plans[0]||{}),passes:false,pending:false}];
  return [];
- }).sort((a,b)=>Number(b.passes)-Number(a.passes)||b.score-a.score||(b.p?.rr??0)-(a.p?.rr??0)||(a.p?.risk??Infinity)-(b.p?.risk??Infinity)||a.r.code.localeCompare(b.r.code));
+ }).sort((a,b)=>Number(b.passes)-Number(a.passes)||Number(b.pending)-Number(a.pending)||b.score-a.score||(b.p?.rr??0)-(a.p?.rr??0)||(a.p?.risk??Infinity)-(b.p?.risk??Infinity)||a.r.code.localeCompare(b.r.code));
 }
 const $=id=>document.getElementById(id);
-const fmt=x=>x.toLocaleString('ko-KR',{maximumFractionDigits:2});
+const fmt=x=>typeof x==='number'&&Number.isFinite(x)?x.toLocaleString('ko-KR',{maximumFractionDigits:2}):'미확인';
+const metric=(x,unit)=>typeof x==='number'&&Number.isFinite(x)?fmt(x)+unit:'미확인';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 let rows=[],universe=[],filtered=[],shown=30,defaultCount=0,mode='filter';
 const defaults={kind:'all',money:30,volume:1.3,rr:2,risk:5};
@@ -65,14 +71,14 @@ function search(){
 }
 function render(){
  const host=$('results');host.replaceChildren();
- $('count').textContent=filtered.length+'종목 · '+(mode==='name'?'종목명/코드 직접 검색 (조건 무시)':mode==='breakout'?'돌파 신호 전체 · 현재 조건 충족 '+filtered.filter(x=>x.passes).length+'종목 / 미충족 '+filtered.filter(x=>!x.passes).length+'종목':'현재 검색조건 충족 · 거래량/차트/OBV/상대강도 우선순위');
+ $('count').textContent=filtered.length+'종목 · '+(mode==='name'?'종목명/코드 직접 검색 (조건 무시)':(mode==='breakout'?'돌파 신호 전체 · ':'검색 결과 · ')+'현재 조건 충족 '+filtered.filter(x=>x.passes).length+'종목 / 자료 확인 대기 '+filtered.filter(x=>x.pending).length+'종목'+(mode==='breakout'?' / 미충족 '+filtered.filter(x=>!x.passes&&!x.pending).length+'종목':''));
  if(!filtered.length)host.append(el('p',mode==='name'?'일치하는 종목이 없습니다.':mode==='breakout'?'게시 데이터에서 돌파 신호가 확인되지 않았습니다.':'가격·손익비 조건을 모두 충족하는 종목이 없습니다. 검색 조건을 조정하세요.'));
  for(const x of filtered.slice(0,shown)){
  const {r,p}=x,card=el('article',null,'item');
- const heading=el('div',null,'heading');const acceptable=p&&p.rr>=defaults.rr&&p.risk<=defaults.risk&&r.trading_eok>=defaults.money&&r.one_day_volume_ratio>=defaults.volume;heading.append(el('h3',r.name+' ('+r.code+')'),el('strong',!acceptable?'관망':x.entryBasis==='종가'?'매수 검토':'눌림목 대기','decision'));card.append(heading);
- if(x.kinds?.includes('breakout'))card.append(el('p','돌파 신호 · '+(mode==='breakout'?(x.passes?'현재 검색조건 충족':'현재 검색조건 미충족'):'게시 데이터 기준'),'reason'));
+ const heading=el('div',null,'heading');const acceptable=p&&p.rr>=defaults.rr&&p.risk<=defaults.risk&&r.trading_eok>=defaults.money&&r.one_day_volume_ratio>=defaults.volume;const waiting=!!p&&p.rr>=defaults.rr&&p.risk<=defaults.risk&&(r.trading_eok==null||r.one_day_volume_ratio==null)&&!(r.trading_eok!=null&&r.trading_eok<defaults.money)&&!(r.one_day_volume_ratio!=null&&r.one_day_volume_ratio<defaults.volume);heading.append(el('h3',r.name+' ('+r.code+')'),el('strong',waiting?'자료 확인 대기':!acceptable?'관망':x.entryBasis==='종가'?'매수 검토':'눌림목 대기','decision'));card.append(heading);
+ if(x.kinds?.includes('breakout'))card.append(el('p','돌파 신호 · '+(mode==='breakout'?(x.passes?'현재 검색조건 충족':x.pending?'자료 확인 대기':'현재 검색조건 미충족'):'게시 데이터 기준'),'reason'));
  if(!p){if(x.reasons?.length)card.append(el('p',x.reasons.join(' · '),'reason'));card.append(el('p','자동 가격 산출 불가 · 기준일/가격/거래량/지지·저항 또는 신호 조건 부족','warning'));if(pos(r.price))card.append(el('p','게시 기준가 '+fmt(r.price)+'원','sub'));host.append(card);continue;}
- card.append(el('p',r.market+' · 기준가 '+fmt(r.price)+'원 · 거래대금 '+fmt(r.trading_eok)+'억 · 거래량 '+fmt(r.one_day_volume_ratio)+'배','sub'));
+ card.append(el('p',r.market+' · 기준가 '+fmt(r.price)+'원 · 거래대금 '+metric(r.trading_eok,'억')+' · 거래량 '+metric(r.one_day_volume_ratio,'배'),'sub'));
  card.append(el('p',x.reasons.join(' · ')||'이동평균선 지지 후보','reason'));
  const prices=el('div',null,'price-grid'),metrics=el('div',null,'price-grid metrics');
  const secondCandidate=x.second?Math.round(x.second[1]):null;
@@ -81,10 +87,10 @@ function render(){
  for(const [label,v,cls] of priceItems){const d=el('div',null,'price-value');d.append(el('span',label),el('strong',pos(v)?fmt(v)+'원':'산출 불가',cls));if(label==='2차 목표가'&&pos(v))d.append(el('small','+'+((v/p.e-1)*100).toFixed(1)+'%'));prices.append(d);}
  for(const [label,v,cls] of [['예상 손실률','-'+p.risk.toFixed(1)+'%','loss'],['1차 목표 수익률','+'+p.gain.toFixed(1)+'%','gain'],['손익비',p.rr.toFixed(2)+' : 1','ratio']]){const d=el('div');d.append(el('span',label),el('strong',v,cls));metrics.append(d);}
  card.append(prices,metrics,el('p','자동 산출 근거: '+x.entryBasis+' / '+x.stopBasis+' / '+x.targetBasis+(second?' / 2차 '+x.second[0]: ' / 단기 범위 내 추가 저항 미확인'),'sub'));
- if(!acceptable)card.append(el('p','기본 매수조건 미충족 · 가격 참고용','warning'));
+ if(!acceptable)card.append(el('p',waiting?'거래대금 또는 거래량 미확인 · 기본 매수조건 확정 불가 · 가격 참고용':'기본 매수조건 미충족 · 가격 참고용','warning'));
  const warnings=(r.risk_flags||[]).filter(s=>typeof s==='string'&&/추격|위험|주의/.test(s));if(warnings.length)card.append(el('p',warnings.join(' · '),'warning'));
  host.append(card);
  }$('more').hidden=shown>=filtered.length;
 }
 $('search').onclick=search;$('more').onclick=()=>{shown+=30;render();};$('reset').onclick=()=>{$('query').value='';setFilters(defaults);search();};$('clear').onclick=()=>{$('query').value='';setFilters({kind:'all',money:0,volume:0,rr:0,risk:100});search();};$('query').addEventListener('keydown',e=>{if(e.key==='Enter')search();});
-fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('자료 오류');return r.json();}).then(d=>{if(d.status!=='success'||!Array.isArray(d.stocks)||!d.date)throw Error('자료 형식 오류');universe=d.stocks;rows=build(d);defaultCount=filterRows(rows,defaults).length;$('status').textContent=d.date+' 종가 기준';$('total').textContent=fmt(universe.length)+'종목';$('eligible').textContent=fmt(rows.filter(x=>x.plans.length).length)+'종목';$('default-count').textContent=fmt(defaultCount)+'종목';$('unavailable').textContent=fmt(universe.length-rows.filter(x=>x.plans.length).length)+'종목';search();}).catch(e=>{$('status').textContent='자료를 불러오지 못했습니다. '+e.message;});
+fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('자료 오류');return r.json();}).then(d=>{if(d.status!=='success'||!Array.isArray(d.stocks)||!d.date)throw Error('자료 형식 오류');universe=d.stocks;rows=build(d);defaultCount=filterRows(rows,defaults).filter(x=>x.passes).length;const missingMoney=universe.filter(r=>r.trading_eok==null).length;$('status').textContent=d.date+' 종가 기준'+(missingMoney?' · 거래대금 미확인 '+fmt(missingMoney)+'종목 (가격 참고 검색 가능)':'');$('total').textContent=fmt(universe.length)+'종목';$('eligible').textContent=fmt(rows.filter(x=>x.plans.length).length)+'종목';$('default-count').textContent=fmt(defaultCount)+'종목';$('unavailable').textContent=fmt(universe.length-rows.filter(x=>x.plans.length).length)+'종목';search();}).catch(e=>{$('status').textContent='자료를 불러오지 못했습니다. '+e.message;});
