@@ -42,5 +42,38 @@ class ObservedPublicationDispatchTests(unittest.TestCase):
         self.assertNotIn("git push --force", source)
 
 
+    def test_duplicate_gate_uses_exact_checkout_and_short_lived_key(self):
+        source = OBSERVED.read_text(encoding="utf8")
+        gate = source.split("      - name: Look up identical successful no-change replay", 1)[1]
+        gate = gate.split("      - name: Record redundant source replay", 1)[0]
+        self.assertIn("github.event_name == 'workflow_run'", gate)
+        self.assertIn("github.event.workflow_run.name != 'Full-Market 100-Stock Batches'", gate)
+        self.assertIn("lookup-only: true", gate)
+        self.assertIn("continue-on-error: true", gate)
+        self.assertNotIn("restore-keys", gate)
+        self.assertIn("key=current-observed-noop-v1-$(git rev-parse HEAD)-$(date -u +%Y%m%d%H)", source)
+        self.assertLess(source.index("id: cached_noop"),
+                        source.index("Install existing offline source computation dependencies"))
+        self.assertIn("steps.cached_noop.outputs.cache-hit != 'true' && (github.event_name != 'workflow_dispatch' || inputs.mode == 'write')", source)
+        self.assertEqual(source.count("steps.cached_noop.outputs.cache-hit != 'true' && (github.event_name != 'workflow_dispatch' || inputs.mode == 'write')"), 2)
+
+    def test_cache_only_seeded_after_successful_unchanged_publication(self):
+        source = OBSERVED.read_text(encoding="utf8")
+        writer = source.split("      - name: Publish current-day CSV", 1)[1]
+        writer = writer.split("      - name: Recalculate R1d immediately", 1)[0]
+        self.assertIn("if ! git diff --cached --quiet; then", writer)
+        self.assertIn("elif git diff --quiet; then", writer)
+        self.assertLess(writer.index("elif git diff --quiet; then"),
+                        writer.index('echo "unchanged=true"'))
+        save = source.split("      - name: Remember verified no-change replay", 1)[1]
+        self.assertIn("success() && steps.publication.outputs.unchanged == 'true'", save)
+        self.assertIn("steps.cached_noop.outputs.cache-hit != 'true'", save)
+        self.assertIn("continue-on-error: true", save)
+        self.assertIn("actions/cache/save@v4", save)
+        self.assertIn("steps.replay_identity.outputs.key", save)
+        self.assertIn("cancel-in-progress: false", source)
+        self.assertIn("queue: max", source)
+
+
 if __name__ == "__main__":
     unittest.main()
