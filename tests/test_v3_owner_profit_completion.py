@@ -190,16 +190,32 @@ class CompletionTests(unittest.TestCase):
             return proof.snapshot(day,catalog,book,priority,retained),len(selected)
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder)
-            fixture=copy.deepcopy(self.inputs)
-            expanded,source,_,_=completion.extend(*fixture)
-            _,_,expected,_,_=proof.plan(fixture[0],fixture[1],expanded,source)
-            reopened=set(sorted(expected)[:120])
-            source['records']={c:r for c,r in source['records'].items() if c not in reopened}
-            source=proof.snapshot(source['market_asof'],fixture[0],fixture[1],expanded,source['records'])
-            fixture[2]=expanded;fixture[3]=source
+            # The real backlog shrinks as collection succeeds. A fixed
+            # 6 x 20 contract must not depend on today's remaining issuers.
+            day='2026-11-02'
+            codes=[f'{i:06d}' for i in range(1,127)]
+            catalog={'date':day,'listed_total':len(codes),'rows':[
+                {'code':c,'name':'Synthetic '+c,'market':'KOSPI' if i%2 else 'KOSDAQ'}
+                for i,c in enumerate(codes)]}
+            book={'asof':day,'historical_point_in_time_verified':False,
+                'records':[{'code':c,'status':'observed','annual':{
+                    'year':2025,'fs_div':'CFS','currency':'KRW',
+                    'receipt_id':'20260320000001','values':{'owners_profit':None}}}
+                    for c in codes]}
+            priority={'schema':'v3-observed-near100-source-gap-priority-0.1',
+                'asof':day,'no_points_added':True,'official_trade_score_certified':False,
+                'official_2025_owners_profit_missing_priority_codes':codes,
+                'official_2025_owners_profit_missing_priority_count':len(codes)}
+            _,_,expected,_,_=proof.plan(catalog,book,priority)
+            existing={codes[0]:proof.parse_response({'status':'013'},corp='12345678',
+                base=expected[codes[0]],on_day=day)}
+            source=proof.snapshot(day,catalog,book,priority,existing)
+            operational={'asof':day,'source_digest':'a'*64,'rows':{}}
+            fixture=[catalog,book,priority,source,operational,{},{}]
             for name,value in zip(NAMES,fixture):(root/name).write_text(json.dumps(value))
             out=io.StringIO()
             with patch.object(proof,'collect',side_effect=collect) as mocked, \
+                 patch.object(completion,'r1d_public_reconciles',return_value={}), \
                  patch.object(proof,'_read_company_cache_from_root',return_value=None), \
                  patch.dict('sys.modules',{'requests':types.SimpleNamespace(Session=lambda:object())}), \
                  contextlib.redirect_stdout(out):
@@ -210,7 +226,9 @@ class CompletionTests(unittest.TestCase):
             self.assertEqual(len(saved['records'])-len(fixture[3]['records']),120)
             self.assertTrue(all(saved['records'][c]==r for c,r in fixture[3]['records'].items()))
             self.assertEqual(json.loads(out.getvalue().splitlines()[-1])['newly_observed_profit_issuers'],0)
-            self.assertTrue(proof.verify(saved,self.inputs[0],self.inputs[1],json.loads((root/NAMES[2]).read_text())))
+            self.assertTrue(proof.verify(saved,catalog,book,json.loads((root/NAMES[2]).read_text())))
+            self.assertEqual(saved['target_95weight_issuers']-len(saved['records']),5)
+            self.assertNotIn(codes[0],seen)
         with contextlib.redirect_stderr(io.StringIO()),self.assertRaises(SystemExit):
             proof.main(['--batches','7'])
 
