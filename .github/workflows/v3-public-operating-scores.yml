@@ -12,6 +12,7 @@ on:
       - verify_public_operating_scores.py
   schedule:
     - cron: '50 22 * * 1-5' # 07:50 KST Tue-Sat, after the morning refresh guard
+    - cron: '50 23 * * 0-5' # 08:50 KST: confirm the pre-open public snapshot
   workflow_dispatch:
     inputs:
       asof:
@@ -44,6 +45,7 @@ jobs:
         env:
           EXPECTED_ASOF: ${{ inputs.asof }}
           EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
         run: |
           set -euo pipefail
           asof="$EXPECTED_ASOF"
@@ -64,4 +66,8 @@ jobs:
           PY
             )
           fi
-          python verify_public_operating_scores.py --asof "$asof" | tee -a "$GITHUB_STEP_SUMMARY"
+          flags=()
+          if [[ "$EVENT_SCHEDULE" == '50 23 * * 0-5' ]]; then
+            flags+=(--preopen)
+          fi
+          python verify_public_operating_scores.py --asof "$asof" "${flags[@]}" | tee -a "$GITHUB_STEP_SUMMARY"

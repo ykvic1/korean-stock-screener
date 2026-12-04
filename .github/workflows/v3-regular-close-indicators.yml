@@ -20,7 +20,8 @@ on:
       - .github/workflows/v3-regular-close-indicators.yml
   schedule:
     # KRX publishes the prior trading session at 08:00 KST on the next business day.
-    - cron: '25 23 * * 0-4' # 08:25 KST Monday-Friday, first morning collection.
+    - cron: '10 23 * * 0-4' # 08:10 KST Monday-Friday, first morning collection.
+    - cron: '35 23 * * 0-4' # 08:35 KST, retry before the open.
     - cron: '5 0 * * 1-5' # 09:05 KST Monday-Friday, retry delayed availability.
   workflow_dispatch:
 
@@ -134,6 +135,7 @@ jobs:
         run: |
           python v3_current_observed_scorecard.py --mode write --refresh-derived
           cp docs/v3-current-observed-all-listed.csv /tmp/before-momentum.csv
+          cp docs/v3-current-observed-all-listed-summary.json /tmp/before-momentum-summary.json
           python v3_public_saved_close_momentum.py
           python v3_current_observed_scorecard.py --mode write --refresh-derived
           python - <<'PY'
@@ -162,6 +164,8 @@ jobs:
                   assert new['모멘텀_산출배점'] == '15'
                   assert int(new['산출가능배점_100점중']) - int(old['산출가능배점_100점중']) == 7
                   changes += 1
-          assert changes == summary.get('regular_close_momentum_replayed_issuers', 0)
+          prior_summary = json.loads(Path('/tmp/before-momentum-summary.json').read_bytes())
+          previous_replay = prior_summary.get('regular_close_momentum_replayed_issuers', 0)
+          assert changes == summary.get('regular_close_momentum_replayed_issuers', 0) - previous_replay
           print(json.dumps({'public_issuers_recovered': changes, 'weight_increase': changes * 7}))
           PY
