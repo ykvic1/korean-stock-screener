@@ -37,6 +37,7 @@ on:
     # 08:20 KST after KRX publishes, ahead of the 09:00 screen check. 20:45 KST retries older gaps.
     - cron: '45 11 * * 1-5'
     - cron: '20 23 * * 0-5'
+    - cron: '40 23 * * 0-5' # 08:40 KST retry if official or public data arrived late.
   workflow_dispatch:
 
 permissions:
@@ -53,6 +54,7 @@ jobs:
     timeout-minutes: 12
     permissions:
       contents: write
+      pages: write
     concurrency:
       group: v3-forward-krx-entry-evidence
       queue: max
@@ -101,6 +103,24 @@ jobs:
           done
           echo '::error::forward_entry_push_retries_exhausted'
           exit 1
+
+
+      - name: Refresh Pages for the current regular-close display
+        if: github.repository == 'ykvic1/korean-stock-screener'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          file=v3-regular-close-prices.json
+          [[ -f "docs/$file" ]] || exit 0
+          digest=$(sha256sum docs/data.json | cut -d ' ' -f 1)
+          jq -e --arg digest "$digest" '.source_market_sha256 == $digest' "docs/$file" >/dev/null || exit 0
+          site=https://ykvic1.github.io/korean-stock-screener
+          if ! curl --fail --silent --show-error --max-time 15 \
+            "$site/$file?run=$GITHUB_RUN_ID" | cmp -s "docs/$file" -; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq '.status'
+          fi
 
   replay:
     needs: collect
@@ -154,7 +174,7 @@ jobs:
         run: |
           set -euo pipefail
           site=https://ykvic1.github.io/korean-stock-screener
-          for file in v3-forward-validation-{coverage,results}.json v3-regular-close-prices.json; do
+          for file in v3-forward-validation-{coverage,results}.json; do
             if curl --fail --silent --show-error --max-time 15 \
               "$site/$file?run=$GITHUB_RUN_ID" | cmp -s "docs/$file" -; then
               continue
