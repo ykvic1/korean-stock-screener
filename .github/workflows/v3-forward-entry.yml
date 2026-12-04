@@ -34,9 +34,9 @@ on:
     workflows: [V3 Forward Score Observation Capture]
     types: [completed]
   schedule:
-    # 08:45 KST after KRX publishes. 20:45 KST retries older gaps.
+    # 08:20 KST after KRX publishes, ahead of the 09:00 screen check. 20:45 KST retries older gaps.
     - cron: '45 11 * * 1-5'
-    - cron: '45 23 * * 0-5'
+    - cron: '20 23 * * 0-5'
   workflow_dispatch:
 
 permissions:
