@@ -1,8 +1,8 @@
-"""Compare saved closes with two official KRX day responses, aggregate only.
+"""Compare saved closes with KRX and refresh the independently verified public quote display.
 
-This is a *diagnostic* for failed provisional MA recovery, never a price
-replacement or score promotion. KRX ACC_TRDVOL is not certified as regular-
-session-only. No KRX rows, issuer identities, prices or API secrets are saved.
+The audit emits aggregates only. The display file uses dated public quotes
+only after the complete saved cohort matches KRX. Neither path changes scores
+or republishes KRX source rows.
 """
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from collections import Counter
 from hashlib import sha256
 import json
 import os
+import re
 from pathlib import Path
 
 from official_probe.clients import KRXClient, KRXProbeError
@@ -25,6 +26,7 @@ from v3_regular_close_candidate_probe import (
     compare_candidate, NpayDailyPricesProbe, SCHEMA as CANDIDATE_SCHEMA,
 )
 from v3_dated_market_roster import load_dated_listing, DatedRosterError
+from v3_regular_close_prices import OUT as DISPLAY_OUT, SCHEMA as DISPLAY_SCHEMA, public_index
 from v3_fdr_cache_krx_close_corroboration import (
     compare_dated_cache, unavailable as cache_unavailable,
     SCHEMA as CACHE_CORROBORATION_SCHEMA, CacheCorroborationError,
@@ -320,6 +322,76 @@ def current_report(report, *, digest, day):
         return False
 
 
+def build_verified_display(market, market_digest, audit, frame, cache_digest):
+    day = market['date']
+    evidence = audit['dated_public_cache_official_crosscheck']
+    stocks = market['stocks']
+    count = len(stocks)
+    official_hashes = audit.get('krx_market_source_sha256', {})
+    if (not current_report(audit, digest=market_digest, day=day)
+            or evidence.get('regular_close_full_market_corroborated') is not True
+            or evidence.get('public_cache_source_sha256') != cache_digest
+            or evidence['counts']['requested'] != count
+            or evidence['counts']['exact_close'] != count
+            or any(value != 0 for key, value in evidence['counts'].items()
+                   if key not in {'requested', 'exact_close'})
+            or set(official_hashes) != set(MARKETS)
+            or any(not isinstance(value, str) or not re.fullmatch(r'[a-f0-9]{64}', value)
+                   for value in official_hashes.values())):
+        raise CrosscheckError('dated_public_cache_corroboration_invalid')
+
+    closes, _ = public_index(frame)
+    rows = {}
+    for stock in stocks:
+        code, exchange = stock['code'], stock['market']
+        close = closes.get((exchange, code))
+        saved = stock.get('price')
+        if (code in rows or close is None or int(close) != close
+                or stock.get('price_date') != day
+                or type(saved) not in (int, float) or not 0 < saved < 10**12):
+            raise CrosscheckError('dated_public_cache_corroboration_invalid')
+        rows[code] = {'name': stock['name'], 'market': exchange,
+                      'analysis_close': saved, 'close': int(close),
+                      'public_source': 'FDR_DATED_LISTING'}
+    return {
+        'schema': DISPLAY_SCHEMA, 'asof': day,
+        'source': 'PUBLIC_CLOSES_CORROBORATED_WITH_KRX',
+        'source_market_sha256': market_digest, 'public_cache_sha256': cache_digest,
+        'next_session_date': None, 'next_session_cache_sha256': None,
+        'next_session_reference_rules_version': None,
+        'official_source_sha256': official_hashes,
+        'requested_count': count, 'matched_count': count,
+        'matches_by_public_source': {'FDR_DATED_LISTING': count,
+                                    'PUBLISHED_SCREENER_PRICE': 0,
+                                    'FDR_NEXT_SESSION_REFERENCE': 0},
+        'changed_display_price_count': sum(row['analysis_close'] != row['close'] for row in rows.values()),
+        'states': {'matched': count}, 'historical_ohlcv_regular_session_verified': False,
+        'score_recalculated': False, 'rows': rows,
+    }
+
+
+def refresh_verified_display(market, digest, audit, target, load_cache):
+    evidence = audit['dated_public_cache_official_crosscheck']
+    if evidence.get('regular_close_full_market_corroborated') is not True:
+        return
+    try:
+        previous = json.loads(target.read_bytes())
+    except (OSError, ValueError):
+        previous = {}
+    if (previous.get('schema') == DISPLAY_SCHEMA
+            and previous.get('source_market_sha256') == digest
+            and previous.get('matched_count') == len(market['stocks'])):
+        return
+    frame, cache_digest = load_cache(market['date'])
+    if evidence.get('public_cache_source_sha256') != cache_digest:
+        print(json.dumps({'status': 'public_cache_revision_requires_recheck', 'asof': market['date']}))
+        return False
+    report = build_verified_display(market, digest, audit, frame, cache_digest)
+    target.write_text(json.dumps(report, ensure_ascii=False, separators=(',', ':'),
+                                 allow_nan=False) + '\n', encoding='utf-8')
+    print(json.dumps({key: report[key] for key in ('asof', 'matched_count', 'changed_display_price_count')}))
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--mode', choices=('dry-run', 'live'), default='dry-run')
@@ -341,7 +413,17 @@ def main(argv=None):
         previous = json.loads((args.docs/OUT).read_text(encoding='utf-8'))
     except (OSError, ValueError, UnicodeError):
         previous = None
-    if current_report(previous, digest=digest, day=market['date']):
+    loaded_cache = None
+
+    def load_cache(day):
+        nonlocal loaded_cache
+        if loaded_cache is None:
+            loaded_cache = load_dated_listing(day)
+        return loaded_cache
+
+    display = args.docs / DISPLAY_OUT.name
+    if (current_report(previous, digest=digest, day=market['date'])
+            and refresh_verified_display(market, digest, previous, display, load_cache) is not False):
         print(json.dumps({'status':'unchanged_saved_source',
             'asof':market['date'], 'provider_calls':0,'score_points_added':0}))
         return
@@ -352,11 +434,12 @@ def main(argv=None):
         result = check(market, first, second, KRXClient(key),
                        snapshot_sha256=digest,
                        candidate_probe=NpayDailyPricesProbe(),
-                       dated_cache_loader=load_dated_listing)
+                       dated_cache_loader=load_cache)
     except CrosscheckError:
         raise
     except (KRXProbeError, HistoryCollectionError, ProbeError, ValueError) as exc:
         raise CrosscheckError(safe_failure_reason(exc)) from None
+    refresh_verified_display(market, digest, result, display, load_cache)
     target = args.docs/OUT
     target.write_text(json.dumps(result, ensure_ascii=False,
                        sort_keys=True, indent=2, allow_nan=False)+'\n',encoding='utf-8')
@@ -368,7 +451,7 @@ def main(argv=None):
 if __name__ == '__main__':
     try:
         main()
-    except (CrosscheckError, OSError, KeyError, TypeError) as exc:
+    except (CrosscheckError, DatedRosterError, OSError, KeyError, TypeError) as exc:
         print(json.dumps({'status':'blocked','reason':safe_failure_reason(exc),
                           'score_points_added':0}))
         raise SystemExit(1)

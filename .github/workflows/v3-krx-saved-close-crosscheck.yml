@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - v3_krx_saved_close_crosscheck.py
+      - v3_regular_close_prices.py
       - v3_regular_close_candidate_probe.py
       - v3_dated_market_roster.py
       - v3_fdr_cache_krx_close_corroboration.py
@@ -15,6 +16,7 @@ on:
     branches: [main]
     paths:
       - v3_krx_saved_close_crosscheck.py
+      - v3_regular_close_prices.py
       - v3_regular_close_candidate_probe.py
       - v3_dated_market_roster.py
       - v3_fdr_cache_krx_close_corroboration.py
@@ -26,6 +28,8 @@ on:
     # 09:20 KST Monday-Saturday: include Friday's saved session on
     # Saturday morning, when the official KRX daily data can be checked.
     # A matching published source digest skips all official API calls.
+    - cron: '20 23 * * 0-5' # 08:20 KST Monday–Saturday
+    - cron: '40 23 * * 0-5' # 08:40 KST retry before the open
     - cron: '20 0 * * 1-6'
   workflow_dispatch:
     inputs:
@@ -69,8 +73,9 @@ jobs:
     timeout-minutes: 9
     permissions:
       contents: write
+      pages: write
     concurrency:
-      group: v3-saved-close-krx-aggregates-publisher
+      group: v3-forward-krx-entry-evidence
       queue: max
       cancel-in-progress: false
     steps:
@@ -81,21 +86,47 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install 'requests>=2.31,<3' 'numpy>=1.26,<3' 'pandas>=2,<3'
-      - name: Compare two official KRX markets with one dated public cache (aggregate-only)
+      - name: Verify the dated public cache against both KRX markets
         env:
           KRX_API_KEY: ${{ secrets.KRX_API_KEY }}
         run: python v3_krx_saved_close_crosscheck.py --mode live
-      - name: Publish count-only diagnostic only if snapshot remains current
+      - name: Publish the audit and corroborated public prices for the current snapshot
         shell: bash
         run: |
           set -euo pipefail
+          market_blob=$(git rev-parse HEAD:docs/data.json)
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add docs/v3-krx-saved-close-crosscheck.json
+          if [[ -f docs/v3-regular-close-prices.json ]]; then
+            git add docs/v3-regular-close-prices.json
+          fi
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Record official KRX saved-close crosscheck aggregates'
-          git pull --rebase origin main
-          # Abort stale publication if another publisher replaced the saved
-          # market during the official-source read. Never change scores here.
-          python -c 'import hashlib,json,pathlib,sys; p=pathlib.Path("docs"); digest=hashlib.sha256((p/"data.json").read_bytes()).hexdigest(); report=json.loads((p/"v3-krx-saved-close-crosscheck.json").read_text()); sys.exit(0 if report["snapshot_sha256"]==digest else 1)'
-          git push origin HEAD:main
+          git commit -m 'Publish KRX-correlated public close evidence'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if [[ $(git rev-parse origin/main:docs/data.json) != "$market_blob" ]]; then
+              echo '::error::market_snapshot_changed_during_close_validation'
+              exit 1
+            fi
+            git rebase origin/main
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          echo '::error::regular_close_publication_retries_exhausted'
+          exit 1
+      - name: Refresh Pages for the verified display
+        if: github.repository == 'ykvic1/korean-stock-screener'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          file=v3-regular-close-prices.json
+          [[ -f "docs/$file" ]] || exit 0
+          digest=$(sha256sum docs/data.json | cut -d ' ' -f 1)
+          jq -e --arg digest "$digest" '.source_market_sha256 == $digest' "docs/$file" >/dev/null || exit 0
+          site=https://ykvic1.github.io/korean-stock-screener
+          if ! curl --fail --silent --show-error --max-time 15 \
+            "$site/$file?run=$GITHUB_RUN_ID" | cmp -s "docs/$file" -; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq '.status'
+          fi
