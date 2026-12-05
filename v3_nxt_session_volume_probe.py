@@ -16,7 +16,6 @@ import requests
 
 from official_probe.clients import KRXClient, KRXProbeError
 from v3_aftermarket_cutoff import KST, NXT_START, target_policy
-from v3_dated_market_roster import DatedRosterError, load_dated_listing
 from v3_forward_daily_prices import number
 from v3_krx_history_collection import MARKETS as KRX_MARKETS, HistoryCollectionError, _snapshot_market
 
@@ -437,6 +436,8 @@ def main(argv=None):
     if args.compare_krx:
         key = os.getenv('KRX_API_KEY', '').strip()
         if key:
+            from v3_dated_market_roster import DatedRosterError, load_dated_listing
+
             panel_calls = 0
             client = KRXClient(key)
 
