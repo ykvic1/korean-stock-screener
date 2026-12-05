@@ -1,4 +1,4 @@
-"""Audit NXT session coverage without exporting issuer-level volume."""
+"""Audit source sessions and dated OHLCV without exporting issuer-level values."""
 from __future__ import annotations
 
 import argparse
@@ -9,12 +9,14 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+from numbers import Real
 import re
 
 import requests
 
 from official_probe.clients import KRXClient, KRXProbeError
 from v3_aftermarket_cutoff import KST, NXT_START, target_policy
+from v3_dated_market_roster import DatedRosterError, load_dated_listing
 from v3_forward_daily_prices import number
 from v3_krx_history_collection import MARKETS as KRX_MARKETS, HistoryCollectionError, _snapshot_market
 
@@ -136,13 +138,13 @@ def session_observation(session, kind, day):
             raise NXTProbeError('nxt_incomplete_market_rows')
         # The empty envelope observed on the official site has no response
         # date. It cannot distinguish a true zero day from unavailable rows.
-        return {'rows': {}, 'sha256': digest, 'status': 'empty_undated_response'}
+        return {'rows': {}, 'amounts': {}, 'sha256': digest, 'status': 'empty_undated_response'}
     if kind == 'regular_market':
         set_time = envelope.get('setTime', '')
         if (not isinstance(set_time, str) or not set_time.startswith(day)
             or not re.search(r'\b20:\d\d\b', set_time)):
             raise NXTProbeError('nxt_postclose_snapshot_unverified')
-    observed = {}
+    observed, amounts = {}, {}
     for row in rows:
         if not isinstance(row, dict) or str(row.get('aggDd', '')) != date_key:
             raise NXTProbeError('nxt_row_day_unverified')
@@ -157,14 +159,21 @@ def session_observation(session, kind, day):
         if key in observed:
             raise NXTProbeError('nxt_duplicate_market_identity')
         observed[key] = quantity(row.get('bltdAccTdQty' if kind == 'basket' else 'accTdQty'))
-    return {'rows': observed, 'sha256': digest, 'status': 'dated_rows_observed'}
+        if kind != 'basket':
+            try:
+                amount = quantity(row.get('accTrval'))
+            except NXTProbeError:
+                continue
+            if (amount > 0) == (observed[key] > 0):
+                amounts[key] = amount
+    return {'rows': observed, 'amounts': amounts, 'sha256': digest, 'status': 'dated_rows_observed'}
 
 
 def fetch_session(session, kind, day):
     return session_observation(session, kind, day)['rows']
 
 
-def regular_volume_crosscheck(session, day, regular, *, share_capture=None):
+def regular_volume_crosscheck(session, day, regular, *, amounts=None, share_capture=None):
     date_key = canonical_day(day)
     try:
         response = session.post(
@@ -192,15 +201,26 @@ def regular_volume_crosscheck(session, day, regular, *, share_capture=None):
             parts = sum(quantity(row.get(f'{period}AccTdQty')) for period in ('pre', 'main', 'aft'))
             active = quantity(row.get('totalIsuCnt'))
             if total or parts or active:
-                totals.append((total, parts, active, row.get('mktShr')))
+                totals.append((total, parts, active, row))
         if len(totals) != 1:
             raise ValueError()
-        total, parts, active, market_share = totals[0]
+        total, parts, active, active_row = totals[0]
         matches = total == parts == sum(regular.values()) and active == sum(v > 0 for v in regular.values())
         if matches and share_capture is not None:
-            share_capture.update(regular_volume=total, reported_percent=market_share)
+            share_capture.update(regular_volume=total, reported_percent=active_row.get('mktShr'))
+        amount_status = 'unavailable'
+        if amounts is not None and amounts.keys() == regular.keys():
+            try:
+                total_amount = quantity(active_row.get('totalAccTrval'))
+                amount_parts = sum(quantity(active_row.get(f'{period}AccTrval'))
+                                   for period in ('pre', 'main', 'aft'))
+            except NXTProbeError:
+                pass
+            else:
+                amount_status = ('matched' if total_amount == amount_parts == sum(amounts.values())
+                                 else 'mismatch')
         return {'status': 'matched' if matches else 'mismatch', 'aggregate_rows': len(rows),
-                'source_sha256': sha256(response.content).hexdigest()}
+                'amount_status': amount_status, 'source_sha256': sha256(response.content).hexdigest()}
     except (ValueError, TypeError, KeyError, NXTProbeError):
         return {'status': 'unavailable', 'reason': 'nxt_aggregate_schema_or_date_unverified'}
 
@@ -214,7 +234,8 @@ def collect(session, day):
     for key, count in closing.items():
         combined[key] = combined.get(key, 0) + count
     market_share = {}
-    crosscheck = regular_volume_crosscheck(session, day, regular, share_capture=market_share)
+    crosscheck = regular_volume_crosscheck(
+        session, day, regular, amounts=observations['regular_market']['amounts'], share_capture=market_share)
     return {
         'regular_market': regular,
         'closing_price': closing,
@@ -239,7 +260,7 @@ def aggregate(result, day, universe):
         'regular_plus_closing_issuers_in_saved_universe':(
             len(merged.keys() & universe) if universe is not None else None),
         'sessions':{kind: {'status':item['status'], 'issuer_count':len(item['rows']),
-                           'source_sha256':item['sha256']}
+                           'numeric_amount_rows':len(item['amounts']), 'source_sha256':item['sha256']}
                     for kind,item in observations.items()},
         'regular_volume_crosscheck':result['regular_volume_crosscheck'],
         'krx_venue_volume_verified':False,
@@ -275,9 +296,72 @@ def compare_market_share(krx_total, market_share):
     }
 
 
-def compare_krx_panel(daily_market, day, nxt_keys, *, market_share=None):
+PRICE_FIELDS = dict(zip(('Open', 'High', 'Low', 'Close'),
+                        ('TDD_OPNPRC', 'TDD_HGPRC', 'TDD_LWPRC', 'TDD_CLSPRC')))
+ACTIVITY_FIELDS = {'Volume': 'ACC_TRDVOL', 'Amount': 'ACC_TRDVAL'}
+
+
+def public_integer(value):
+    if isinstance(value, Real) and not isinstance(value, bool):
+        return int(value) if 0 <= value <= 10**15 and value == int(value) else None
+    return number({'value': value}, 'value')
+
+
+def compare_fdr_panel(frame, source_sha, official, nxt):
+    fields = PRICE_FIELDS | ACTIVITY_FIELDS
+    if not {'Code', 'Market', *fields}.issubset(frame.columns):
+        return {'status': 'public_cache_fields_missing', 'source_sha256': source_sha}
+    metrics = {field: Counter() for field in fields}
+    both = Counter()
+    ohlc = Counter()
+    regular = nxt['regular_market']
+    closing = nxt['closing_price']
+    for stock in frame.itertuples(index=False):
+        exchange = 'KOSDAQ' if stock.Market == 'KOSDAQ GLOBAL' else stock.Market
+        key = exchange, stock.Code
+        if (exchange not in KRX_MARKETS or not isinstance(stock.Code, str)
+                or not re.fullmatch(r'[0-9A-Z]{6}', stock.Code)):
+            continue
+        row = official.get(key)
+        if row is None:
+            both['absent_in_krx'] += 1
+            continue
+        both['joined'] += 1
+        is_nxt = regular['rows'].get(key, 0) > 0
+        ohlc_states = []
+        for field, krx_field in fields.items():
+            public, krx = public_integer(getattr(stock, field)), number(row, krx_field)
+            counts = metrics[field]
+            if public is None or krx is None or (field in PRICE_FIELDS and (public == 0 or krx == 0)):
+                counts['unusable'] += 1
+                state = 'unusable'
+            else:
+                state = 'exact' if public == krx else 'different'
+                counts[state] += 1
+                if field in ACTIVITY_FIELDS and is_nxt:
+                    component = 'rows' if field == 'Volume' else 'amounts'
+                    regular_value = regular[component].get(key)
+                    closing_value = closing[component].get(key, 0 if key not in closing['rows'] else None)
+                    if (regular_value is not None and closing_value is not None
+                            and closing['status'] == 'dated_rows_observed'):
+                        counts['nxt_known_components_comparable'] += 1
+                        counts['fdr_equals_krx_among_nxt'] += public == krx
+                        counts['fdr_equals_krx_plus_nxt_regular_and_closing'] += (
+                            public == krx + regular_value + closing_value)
+            if field in PRICE_FIELDS:
+                ohlc_states.append(state)
+        ohlc['unusable' if 'unusable' in ohlc_states else
+             'different' if 'different' in ohlc_states else 'exact'] += 1
+    return {'status': 'compared' if both['joined'] else 'no_shared_identities',
+            'source_sha256': source_sha, 'identity': dict(both), 'fields': metrics,
+            'complete_ohlc': dict(ohlc), 'regular_ohlcv_scope_verified': False,
+            'full_venue_consolidation_verified': False}
+
+
+def compare_krx_panel(daily_market, day, nxt_keys, *, market_share=None,
+                      dated_listing=None, nxt_observations=None):
     """Check dated identities and numeric coverage without inferring venue scope."""
-    counts, hashes, by_code = {}, {}, {}
+    counts, hashes, by_code, official = {}, {}, {}, {}
     for market in KRX_MARKETS:
         rows, raw = daily_market(market, day)
         stats = _snapshot_market(rows, raw, market=market, asof=day)
@@ -291,7 +375,10 @@ def compare_krx_panel(daily_market, day, nxt_keys, *, market_share=None):
             counts[market]['rows'] += 1
             counts[market]['numeric_volume_rows'] += volume is not None
             counts[market]['zero_volume_rows'] += volume == 0
+            counts[market]['numeric_amount_rows'] += number(row, 'ACC_TRDVAL') is not None
             by_code[code] = market, volume
+            if dated_listing is not None:
+                official[market, code] = row
     joined = Counter()
     for market, code in sorted(nxt_keys):
         entry = by_code.get(code)
@@ -303,10 +390,14 @@ def compare_krx_panel(daily_market, day, nxt_keys, *, market_share=None):
              (joined['absent'] or joined['market_mismatch']
               or any(panel['rows'] != panel['numeric_volume_rows'] for panel in counts.values()))
              else {'status': 'unavailable'})
-    return {'status':'dated_krx_openapi_rows_observed', 'source_sha256':hashes,
+    report = {'status':'dated_krx_openapi_rows_observed', 'source_sha256':hashes,
             'by_market':counts, 'nxt_identity_join':dict(joined),
             'market_share_denominator_check':scope,
             'krx_accumulated_volume_session_scope_verified':False}
+    if dated_listing is not None:
+        report['fdr_daily_corroboration'] = compare_fdr_panel(
+            *dated_listing, official, nxt_observations)
+    return report
 
 
 def eligible_day(day, now, explicitly_requested):
@@ -355,12 +446,20 @@ def main(argv=None):
                 return client.daily_market(market, day)
 
             try:
+                dated_listing = load_dated_listing(day)
+            except DatedRosterError:
+                dated_listing = None
+            report['provider_calls'] += 1
+            try:
                 nxt_keys = set().union(*(item['rows'] for item in result['observations'].values()))
                 report['krx_panel'] = compare_krx_panel(
-                    counted_daily_market, day, nxt_keys, market_share=result['market_share_inputs'])
+                    counted_daily_market, day, nxt_keys, market_share=result['market_share_inputs'],
+                    dated_listing=dated_listing, nxt_observations=result['observations'])
             except (KRXProbeError, HistoryCollectionError, NXTProbeError) as exc:
                 report['krx_panel'] = {'status':'unavailable', 'reason':(
                     exc.reason if isinstance(exc, KRXProbeError) else str(exc))}
+            if dated_listing is None:
+                report['krx_panel']['fdr_daily_corroboration'] = {'status': 'public_cache_unavailable'}
             report['provider_calls'] += panel_calls
         else:
             report['krx_panel'] = {'status':'unavailable', 'reason':'krx_key_unavailable'}
