@@ -2,6 +2,6 @@
   "schema": "v3-forward-signal-close-comparison-1",
   "score_asof": "2026-12-04",
   "score_observation_sha256": "61f8f032ad72929cc5517f0db00b133373ce6911adb115175ef96bea980980aa",
-  "last_attempt_at_utc": "2026-12-05T04:23:25.863029+00:00",
+  "last_attempt_at_utc": "2026-12-05T04:42:35.012227+00:00",
   "status": "waiting_for_signal_daily_archive"
 }
