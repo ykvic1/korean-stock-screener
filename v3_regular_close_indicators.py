@@ -328,6 +328,22 @@ def build(catalog, catalog_digest, days, panels, *, face_notices=None):
             'rows': rows}
 
 
+def official_close_already_observed(root, asof):
+    """Accept early provider availability only for the audited saved revision."""
+    from v3_krx_saved_close_crosscheck import OUT as AUDIT_OUT, current_report
+
+    try:
+        market_raw = (root / 'data.json').read_bytes()
+        if json.loads(market_raw)['date'] != asof:
+            return False
+        audit = json.loads((root / AUDIT_OUT).read_bytes())
+        return (current_report(audit, digest=sha256(market_raw).hexdigest(), day=asof)
+                and audit['dated_public_cache_official_crosscheck'].get(
+                    'regular_close_full_market_corroborated') is True)
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
 def main():
     root = Path('docs')
     catalog = json.loads((root / 'v22-market-catalog.json').read_bytes())
@@ -337,7 +353,7 @@ def main():
     if regular_close_utc(source_day) > now:
         raise CloseHistoryError('regular_close_history_asof_not_complete')
     publish_at = official_publish_time(source_day)
-    if now < publish_at:
+    if now < publish_at and not official_close_already_observed(root, asof):
         print(json.dumps({'status': 'waiting_for_official_publish_window',
                           'asof': asof,
                           'official_publish_candidate_utc': publish_at.isoformat(),

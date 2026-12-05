@@ -1,13 +1,16 @@
 """KRX close crosscheck never silently changes market evidence or scores."""
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 from v3_krx_saved_close_crosscheck import (
-    check, current_report, CrosscheckError, safe_failure_reason,
+    build_verified_display, check, current_report, CrosscheckError, safe_failure_reason,
 )
 from v3_krx_history_collection import HistoryCollectionError
 from v3_price_session_capture import capture_window
 from official_probe.clients import KRXProbeError
+from v3_regular_close_indicators import official_close_already_observed
 
 DAY = '2026-11-10'
 
@@ -40,6 +43,38 @@ def saved():
 
 
 class SavedCloseSourceTests(unittest.TestCase):
+    def test_complete_audit_and_pinned_cache_publish_only_the_public_close(self):
+        from hashlib import sha256
+        import pandas as pd
+
+        market = saved()
+        for stock in market['stocks']:
+            stock['name'] = stock['code']
+        raw = json.dumps(market).encode()
+        market_digest = sha256(raw).hexdigest()
+        frame = pd.DataFrame([
+            {'Code': '000001', 'Market': 'KOSPI', 'Name': '000001', 'Close': 100},
+            {'Code': '000002', 'Market': 'KOSPI', 'Name': '000002', 'Close': 220},
+            {'Code': '000003', 'Market': 'KOSDAQ', 'Name': '000003', 'Close': 300},
+        ])
+        cache_digest = 'c' * 64
+        audit = check(market, [], [], Provider(), snapshot_sha256=market_digest,
+                      dated_cache_loader=lambda day: (frame, cache_digest))
+        display = build_verified_display(market, market_digest, audit, frame, cache_digest)
+        self.assertEqual(display['rows']['000002']['close'], 220)
+        self.assertEqual(display['rows']['000002']['analysis_close'], 200)
+        self.assertEqual(display['changed_display_price_count'], 1)
+        self.assertFalse(display['score_recalculated'])
+        with self.assertRaises(CrosscheckError):
+            build_verified_display(market, market_digest, audit, frame, 'd' * 64)
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'data.json').write_bytes(raw)
+            (root / 'v3-krx-saved-close-crosscheck.json').write_text(json.dumps(audit))
+            self.assertTrue(official_close_already_observed(root, DAY))
+            (root / 'data.json').write_bytes(raw + b'\n')
+            self.assertFalse(official_close_already_observed(root, DAY))
+
     def test_provider_failure_classification_is_bounded_and_has_no_raw_data(self):
         self.assertEqual(safe_failure_reason(KRXProbeError('KOSPI', 'empty_market_rows', 200)),
                          'krx_empty_market_rows')

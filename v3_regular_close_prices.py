@@ -142,6 +142,11 @@ def publish_regular_closes(get_storage, *, retry_public_cache=False, now=None):
     if status.get('schema') != DAILY_SCHEMA or status.get('date') != market['date']:
         raise RegularCloseError('invalid_regular_close_daily_status')
     prior = json.loads(OUT.read_bytes()) if OUT.exists() else {}
+    if (prior.get('schema') == SCHEMA and prior.get('asof') == market['date']
+            and prior.get('source_market_sha256') == digest
+            and prior.get('matched_count') == prior.get('requested_count') == len(market['stocks'])
+            and len(prior.get('rows', {})) == len(market['stocks'])):
+        return
     same_inputs = (prior.get('schema') in (SCHEMA, PREVIOUS_SCHEMA)
             and prior.get('asof') == market['date']
             and prior.get('source_market_sha256') == digest
