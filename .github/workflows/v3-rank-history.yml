@@ -17,7 +17,7 @@ on:
       - 'docs/v3-rank-history.js'
       - '.github/workflows/v3-rank-history.yml'
   workflow_run:
-    workflows: ['V3 Operational Research Score R1d (Saved Sources Only)']
+    workflows: ['V3 Operational Research Score R1d (Saved Sources Only)', 'V3 Saved Close KRX Official Crosscheck (Aggregates Only)']
     types: [completed]
   workflow_dispatch:
 permissions:
@@ -36,7 +36,7 @@ jobs:
           node --check docs/workspace.js
           node tests/test_v3_rank_history.cjs
   publish:
-    if: github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository))
+    if: github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
