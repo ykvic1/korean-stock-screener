@@ -3,8 +3,10 @@ from datetime import datetime
 import json
 import unittest
 
+import pandas as pd
+
 from v3_nxt_session_volume_probe import (
-    KST, NXTProbeError, aggregate, collect, compare_krx_panel, compare_market_share, eligible_day,
+    KST, NXTProbeError, aggregate, collect, compare_fdr_panel, compare_krx_panel, compare_market_share, eligible_day,
     fetch_session, quantity, regular_volume_crosscheck, session_observation,
 )
 
@@ -62,6 +64,48 @@ class NXTVolumeProbeTests(unittest.TestCase):
         self.assertFalse(report['combined_krx_nxt_volume_verified'])
         self.assertNotIn('0008Z0',json.dumps(report))
         self.assertEqual(report['regular_volume_crosscheck']['status'],'matched')
+
+    def test_amount_is_reconciled_independently_in_won(self):
+        key = ('KOSPI', '000001')
+        for amount, expected in ((120_000, 'matched'), (12_000, 'mismatch'), (None, 'unavailable')):
+            session = Session([], [])
+            response = session.responses[-1]
+            session.responses = [response]
+            row = response.payload['dailyInfoList'][0]
+            row.update(totalIsuCnt=1, totalAccTrval=120_000, preAccTrval=10_000,
+                       mainAccTrval=100_000, aftAccTrval=10_000)
+            with self.subTest(amount=amount):
+                report = regular_volume_crosscheck(session, DAY, {key: 1200},
+                                                   amounts={key: amount} if amount is not None else {})
+                self.assertEqual(report['status'], 'matched')
+                self.assertEqual(report['amount_status'], expected)
+                self.assertNotIn('120000', json.dumps(report))
+
+    def test_ohlc_match_and_volume_scope_are_reported_independently(self):
+        key = ('KOSDAQ', '0008Z0')
+        frame = pd.DataFrame([
+            {'Code':'0008Z0','Market':'KOSDAQ GLOBAL','Open':100,'High':115,'Low':95,
+             'Close':110,'Volume':140,'Amount':15_000},
+            {'Code':'000002','Market':'KOSPI','Open':None,'High':115,'Low':95,
+             'Close':110,'Volume':100,'Amount':10_000},
+        ])
+        krx = {'TDD_OPNPRC':'100','TDD_HGPRC':'120','TDD_LWPRC':'95','TDD_CLSPRC':'110',
+               'ACC_TRDVOL':'100','ACC_TRDVAL':'10000'}
+        official = {key: krx, ('KOSPI','000002'): krx}
+        observations = {
+            'regular_market': {'rows':{key:30}, 'amounts':{key:3800}, 'status':'dated_rows_observed'},
+            'closing_price': {'rows':{key:10}, 'amounts':{key:1200}, 'status':'dated_rows_observed'},
+        }
+        report = compare_fdr_panel(frame, 'f'*64, official, observations)
+        self.assertEqual(report['complete_ohlc'], {'different':1, 'unusable':1})
+        self.assertEqual(report['fields']['Close']['exact'], 2)
+        self.assertEqual(report['fields']['Volume']['fdr_equals_krx_plus_nxt_regular_and_closing'], 1)
+        self.assertEqual(report['fields']['Amount']['fdr_equals_krx_plus_nxt_regular_and_closing'], 1)
+        observations['closing_price'] = {'rows':{}, 'amounts':{}, 'status':'empty_undated_response'}
+        report = compare_fdr_panel(frame, 'f'*64, official, observations)
+        self.assertNotIn('nxt_known_components_comparable', report['fields']['Volume'])
+        self.assertFalse(report['full_venue_consolidation_verified'])
+        self.assertNotIn('0008Z0', json.dumps(report))
 
     def test_regular_volume_crosscheck_rejects_duplicate_positive_aggregate(self):
         session=Session([],[])

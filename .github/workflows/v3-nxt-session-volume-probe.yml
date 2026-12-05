@@ -41,7 +41,7 @@ jobs:
       - run: python -m pip install 'requests>=2.31,<3' 'pandas>=2,<3'
       - name: Test source boundaries without vendor requests
         run: python -m unittest tests.test_v3_nxt_session_volume_probe -v
-      - name: Compare NXT sessions with the KRX OpenAPI panel (counts only)
+      - name: Compare NXT sessions and dated FDR OHLCV with KRX (counts only)
         if: github.event_name != 'pull_request'
         env:
           PROBE_MODE: ${{ github.event_name != 'workflow_dispatch' && 'live' || inputs.mode }}
@@ -51,3 +51,9 @@ jobs:
           args=(--mode "$PROBE_MODE" --compare-krx)
           if [[ -n "$PROBE_ASOF" ]]; then args+=(--asof "$PROBE_ASOF"); fi
           python v3_nxt_session_volume_probe.py "${args[@]}"
+
+      - name: Compare the retained November 20 baseline with the same source contract
+        if: github.event_name == 'push'
+        env:
+          KRX_API_KEY: ${{ secrets.KRX_API_KEY }}
+        run: python v3_nxt_session_volume_probe.py --mode live --compare-krx --asof 2026-11-20
