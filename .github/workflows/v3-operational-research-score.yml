@@ -13,6 +13,8 @@ on:
       - v3_dart_revenue_2022.py
       - tests/test_v3_dart_revenue_2022.py
       - v3_pages_deployment_retry.py
+      - v3_pages_request_diagnostic.py
+      - tests/test_v3_pages_request_diagnostic.py
       - tests/test_v3_pages_deployment_retry.py
       - v3_revenue_growth_evidence.py
       - tests/test_v3_revenue_growth_evidence.py
@@ -155,7 +157,7 @@ jobs:
       - run: |
           node --check docs/operational-score.js
           node tests/test_v3_trading_status.cjs
-          python -m unittest tests.test_v3_trading_status
+          python -m unittest tests.test_v3_trading_status tests.test_v3_pages_request_diagnostic
   publish:
     needs: offline
     outputs:
@@ -272,7 +274,19 @@ jobs:
         if: steps.publish_scores.outputs.changed == 'true' || steps.pages_recovery.outputs.retry == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          PAGES_PARENT_RUN: ${{ github.event.workflow_run.id }}
+          SCORE_CHANGED: ${{ steps.publish_scores.outputs.changed }}
+        run: |
+          reason=score_recovery
+          if [[ "$SCORE_CHANGED" == true ]]; then reason=score_changed; fi
+          python v3_pages_request_diagnostic.py before "$reason" || true
+          if gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent; then
+            python v3_pages_request_diagnostic.py after "$reason" --post-result accepted || true
+          else
+            rc=$?
+            python v3_pages_request_diagnostic.py after "$reason" --post-result failed || true
+            exit "$rc"
+          fi
       - name: Check for a missing forward capture on the aligned score date
         id: capture_preflight
         if: >-
