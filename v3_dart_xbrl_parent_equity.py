@@ -104,11 +104,12 @@ def digest(code,annual,cash):return base.cf.fingerprint([READER,base.input_diges
 
 
 def choices(catalog,book,cash,report,comparison,saved,api_reviews,reviews):
-    base.verify(saved,catalog,book,cash);base.verify_reviews(api_reviews,catalog);base.verify_reviews(reviews,catalog)
+    active=base.active_proofs(saved,catalog,book,cash)
+    base.verify_reviews(api_reviews,catalog);base.verify_reviews(reviews,catalog)
     eligible,_=base.pilot.eligible_targets(report,comparison,catalog,book,cash,include_partial=True)
     selected=[]
     for code,annual in eligible:
-        if code in saved['records']:continue
+        if code in active:continue
         api=api_reviews['records'].get(code)
         if not api or api['input_digest']!=base.input_digest(code,annual,cash):continue
         old=reviews['records'].get(code)
@@ -135,8 +136,9 @@ def main():
     empty={'schema':base.REVIEW_SCHEMA,'records':{}}
     api_reviews=read(base.REVIEW_FILE) if (root/base.REVIEW_FILE).exists() else empty
     reviews=read(FILE) if review_target.exists() else {'schema':base.REVIEW_SCHEMA,'records':{}}
-    base.verify(saved,catalog,book,cash);base.verify_reviews(reviews,catalog)
-    if a.mode=='verify':print(json.dumps({'verified':len(saved['records']),'source_reviews':len(reviews['records']),'provider_calls':0}));return
+    active=base.active_proofs(saved,catalog,book,cash)
+    base.verify_reviews(reviews,catalog)
+    if a.mode=='verify':print(json.dumps({'verified':len(active),'source_reviews':len(reviews['records']),'provider_calls':0}));return
     base.verify_reviews(api_reviews,catalog)
     if not base.priority_ready(report,comparison,catalog,book,cash):
         print(json.dumps({'status':'waiting_same_day_parent_equity_priority',
@@ -189,8 +191,10 @@ def main():
     def checkpoint(result):
         code,found,row=result
         if found:
-            if code in saved['records']:raise base.ParentEquityRecoveryError('duplicate_original_parent_equity')
-            saved['records'][code]=found;base.verify(saved,catalog,book,cash);write_json(target,saved);output['new_recoveries']+=1
+            if code in active:raise base.ParentEquityRecoveryError('duplicate_original_parent_equity')
+            saved['records'][code]=found
+            active[code]=base.active_proofs(saved,catalog,book,cash)[code]
+            write_json(target,saved);output['new_recoveries']+=1
         reviews['records'][code]=row;base.verify_reviews(reviews,catalog);write_json(review_target,reviews)
         counts[row['reason']]+=1;output['reviewed']+=1
     try:collect(queue[:12],fetch,checkpoint,workers=4,deadline=time.monotonic()+480)

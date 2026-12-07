@@ -83,7 +83,8 @@ def _original_statement_url(url, receipt):
     ) is not None
 
 
-def verify(saved,catalog,book,cash):
+def active_proofs(saved,catalog,book,cash):
+    """Validate saved proofs and return only those for the active annual filings."""
     if (type(saved) is not dict or saved.get('schema')!=SCHEMA
         or saved.get('investment_score_certified') is not False
         or saved.get('historical_PIT_certified') is not False
@@ -98,6 +99,7 @@ def verify(saved,catalog,book,cash):
         raise ParentEquityRecoveryError('invalid_parent_equity_observed_day') from None
     book_rows=_annuals(book)
     members={r['code'] for r in catalog['rows']}
+    verified={}
     for code,proof in saved['records'].items():
         if type(proof) is not dict:
             raise ParentEquityRecoveryError('invalid_parent_equity_proof')
@@ -123,16 +125,22 @@ def verify(saved,catalog,book,cash):
             raise ParentEquityRecoveryError('invalid_parent_equity_proof_date') from None
         annual=book_rows.get(code)
         total=proof['equity_anchor_krw'];nci=proof['explicit_nci_krw'];owner=proof['owners_equity_krw']
+        receipt=proof['receipt_id']
         if (type(annual) is not dict or annual.get('year')!=2025
-            or annual.get('fs_div')!='CFS' or annual.get('currency')!='KRW'
-            or annual.get('values',{}).get('owners_equity') is not None
-            or contract not in (CONTRACT,DIRECT_CONTRACT,ORIGINAL_CONTRACT,*BALANCE_ANCHORED_CONTRACTS)
-            or proof['year']!=2025
-            or proof['scope']!='CFS'
-            or proof['receipt_id']!=annual.get('receipt_id')
+            or annual.get('fs_div')!='CFS' or annual.get('currency')!='KRW'):
+            raise ParentEquityRecoveryError('untrusted_parent_equity_recovery')
+        current_receipt=annual.get('receipt_id')
+        superseded=(_valid_receipt(receipt,2025,proof_date)
+                    and _valid_receipt(current_receipt,2025,date.fromisoformat(catalog['date']))
+                    and current_receipt[:8]>receipt[:8])
+        values=annual.get('values',{})
+        if (contract not in (CONTRACT,DIRECT_CONTRACT,ORIGINAL_CONTRACT,*BALANCE_ANCHORED_CONTRACTS)
+            or proof['year']!=2025 or proof['scope']!='CFS'
             or type(total) is not int
-            or (total!=annual.get('values',{}).get('equity')
-                and not (contract==EQUITY_STATEMENT_CONTRACT and annual['values'].get('equity') is None))
+            or (not superseded and
+                (receipt!=current_receipt or values.get('owners_equity') is not None
+                 or (total!=values.get('equity')
+                     and not (contract==EQUITY_STATEMENT_CONTRACT and values.get('equity') is None))))
             or type(owner) is not int or not 0<owner<=10**18
             or (contract in (CONTRACT,BALANCE_SHEET_CONTRACT) and
                 (type(nci) is not int or abs(nci)>10**18 or total-nci!=owner))
@@ -151,7 +159,8 @@ def verify(saved,catalog,book,cash):
             url=proof['source_url']
             if (not _valid_receipt(receipt,2025,date.fromisoformat(proof['observed_on']))
                 or not _original_statement_url(url,receipt)
-                or type(liabilities) is not int or liabilities!=annual['values'].get('liabilities')
+                or type(liabilities) is not int
+                or (not superseded and liabilities!=values.get('liabilities'))
                 or type(assets) is not int or not 0<=liabilities<assets<=10**18
                 or assets!=liabilities+total):
                 raise ParentEquityRecoveryError('untrusted_original_balance_sheet_proof')
@@ -165,10 +174,10 @@ def verify(saved,catalog,book,cash):
                     raise ParentEquityRecoveryError('untrusted_original_equity_statement_proof')
         else:
             anchor=cash.get('records',{}).get(code,{}).get('years',{}).get('2025',{})
-            if (anchor.get('major_annual_receipt_matched') is not True
-                or anchor.get('annual_receipt_id')!=proof['receipt_id'] or anchor.get('scope')!='CFS'
-                or type(proof['cfo_anchor_krw']) is not int
-                or proof['cfo_anchor_krw']!=anchor.get('operating_cashflow_krw')):
+            if (type(proof['cfo_anchor_krw']) is not int or
+                (not superseded and (anchor.get('major_annual_receipt_matched') is not True
+                 or anchor.get('annual_receipt_id')!=receipt or anchor.get('scope')!='CFS'
+                 or proof['cfo_anchor_krw']!=anchor.get('operating_cashflow_krw')))):
                 raise ParentEquityRecoveryError('untrusted_parent_equity_recovery')
         if contract==ORIGINAL_CONTRACT:
             original=proof['original_xbrl']
@@ -179,7 +188,13 @@ def verify(saved,catalog,book,cash):
                 or (nci is not None and (type(nci) is not int or abs(nci)>10**18 or total-nci!=owner))
                 or (original['basis']=='total_minus_explicit_nci' and nci is None)):
                 raise ParentEquityRecoveryError('untrusted_original_parent_equity_proof')
-    return len(saved['records'])
+        if not superseded:
+            verified[code]=proof
+    return verified
+
+
+def verify(saved,catalog,book,cash):
+    return len(active_proofs(saved,catalog,book,cash))
 
 
 def blank(day):
@@ -190,7 +205,7 @@ def blank(day):
 
 def merge(saved,code,annual,cfo,payload,*,corp,day,catalog,book,cash):
     out=deepcopy(saved)
-    if code in out['records']:
+    if code in active_proofs(out,catalog,book,cash):
         raise ParentEquityRecoveryError('duplicate_parent_equity_recovery')
     value,basis=pilot.parse(payload,corp=corp,code=code,receipt=annual['receipt_id'],
                             year=2025,scope='CFS',expected_equity=annual['values']['equity'])
@@ -210,13 +225,13 @@ def merge(saved,code,annual,cfo,payload,*,corp,day,catalog,book,cash):
 
 
 def overlay(book,catalog,saved,cash):
-    """Build an in-memory audited book; the published raw book is untouched."""
-    verify(saved,catalog,book,cash)
+    """Replay current receipts, retaining superseded proofs in the saved archive."""
+    verified=active_proofs(saved,catalog,book,cash)
     patched=deepcopy(book)
     records={row['code']:row for row in patched['records']}
     observations={row['code']:row for row in patched['observations']}
     members={row['code']:row for row in catalog['rows']}
-    for code,proof in saved['records'].items():
+    for code,proof in verified.items():
         annual=records[code]['annual']
         annual['values']['owners_equity']=proof['owners_equity_krw']
         cap=members[code].get('reference_market_cap_eok')
@@ -267,14 +282,15 @@ def verify_reviews(reviews,catalog):
 
 
 def pending(report,comparison,catalog,book,cash,saved,reviews):
-    verify(saved,catalog,book,cash);verify_reviews(reviews,catalog)
+    active=active_proofs(saved,catalog,book,cash)
+    verify_reviews(reviews,catalog)
     eligible,needed=pilot.eligible_targets(report,comparison,catalog,book,cash,include_partial=True)
     if any(r['reason']=='verified_reported_parent_equity' and code not in saved['records']
         for code,r in reviews['records'].items()):
         raise ParentEquityRecoveryError('parent_equity_review_without_proof')
     queue=[]
     for code,annual in eligible:
-        if code in saved['records']:continue
+        if code in active:continue
         prior=reviews['records'].get(code)
         if (prior and prior['input_digest']==input_digest(code,annual,cash)
             and not (prior['reason'] in ('official_corp_mapping_missing','source_identity_or_receipt_rejected',
@@ -312,7 +328,8 @@ def main():
     if a.mode=='verify':
         print(json.dumps({'verified_recoveries':verify(saved,catalog,book,cash),
             'source_reviews':verify_reviews(reviews,catalog),'provider_calls':0}));return
-    verify(saved,catalog,book,cash);verify_reviews(reviews,catalog)
+    active=active_proofs(saved,catalog,book,cash)
+    verify_reviews(reviews,catalog)
     ready=priority_ready(report,comparison,catalog,book,cash)
     if os.getenv('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf8') as out:
@@ -325,7 +342,7 @@ def main():
             'queue_evaluated':False,'previous_evidence_preserved':True}));return
     queue,eligible,needed=pending(report,comparison,catalog,book,cash,saved,reviews)
     output={'selected':min(MAX_CAPTURE,len(queue)),'remaining':len(queue),'eligible':eligible,
-        'pbr_missing_issuers':needed,'verified_recoveries':len(saved['records']),
+        'pbr_missing_issuers':needed,'verified_recoveries':len(active),
         'reviewed':0,'new_recoveries':0,'provider_calls':0,'source_readers':4,'reasons':{},'investment_score_certified':False}
     if a.mode=='dry-run' or not queue:print(json.dumps(output,sort_keys=True));return
     key=os.getenv('DART_API_KEY','')
@@ -371,15 +388,16 @@ def main():
     def checkpoint(result):
         code,proof,review=result
         if proof is not None:
-            if code in saved['records']:raise ParentEquityRecoveryError('duplicate_parent_equity_recovery')
-            saved['records'][code]=proof;verify(saved,catalog,book,cash)
+            if code in active:raise ParentEquityRecoveryError('duplicate_parent_equity_recovery')
+            saved['records'][code]=proof
+            active[code]=active_proofs(saved,catalog,book,cash)[code]
             write_json(target,saved);output['new_recoveries']+=1
         reviews['records'][code]=review;verify_reviews(reviews,catalog);write_json(review_target,reviews)
         reasons[review['reason']]+=1;output['reviewed']+=1
     try:collect(queue[:MAX_CAPTURE],fetch,checkpoint,workers=4,deadline=time.monotonic()+360)
     finally:
         for client in sessions:client.close()
-    output['verified_recoveries']=len(saved['records']);output['reasons']=dict(reasons)
+    output['verified_recoveries']=len(active);output['reasons']=dict(reasons)
     output['remaining']=len(pending(report,comparison,catalog,book,cash,saved,reviews)[0])
     print(json.dumps(output,sort_keys=True))
 
