@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'v3_rank_history.py'
+      - 'v3_pages_request_diagnostic.py'
+      - 'tests/test_v3_pages_request_diagnostic.py'
       - 'tests/test_v3_rank_history.py'
       - 'tests/test_v3_rank_history.cjs'
       - 'docs/v3-rank-history.js'
@@ -32,6 +34,7 @@ jobs:
           persist-credentials: false
       - run: |
           python -m unittest discover -s tests -p 'test_v3_rank_history.py' -v
+          python -m unittest discover -s tests -p 'test_v3_pages_request_diagnostic.py' -v
           node --check docs/v3-rank-history.js
           node --check docs/workspace.js
           node tests/test_v3_rank_history.cjs
@@ -42,6 +45,7 @@ jobs:
     permissions:
       contents: write
       pages: write
+      actions: read
     concurrency:
       group: v3-global-rank-history
       cancel-in-progress: false
@@ -52,6 +56,7 @@ jobs:
       - name: Update display-only history from published sources
         env:
           GH_TOKEN: ${{ github.token }}
+          PAGES_PARENT_RUN: ${{ github.event.workflow_run.id }}
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
@@ -68,7 +73,14 @@ jobs:
             if git diff --cached --quiet; then exit 0; fi
             git commit -m 'Publish latest global operational rank history'
             if git push origin HEAD:main; then
-              gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+              python v3_pages_request_diagnostic.py before rank_changed || true
+              if gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent; then
+                python v3_pages_request_diagnostic.py after rank_changed --post-result accepted || true
+              else
+                rc=$?
+                python v3_pages_request_diagnostic.py after rank_changed --post-result failed || true
+                exit "$rc"
+              fi
               exit 0
             fi
           done
