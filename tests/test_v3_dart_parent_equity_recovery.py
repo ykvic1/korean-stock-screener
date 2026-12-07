@@ -1,5 +1,6 @@
 """No-network proofs for parent equity and current-cap PBR replay."""
 import copy
+from datetime import date, timedelta
 import json
 from pathlib import Path
 import unittest
@@ -96,11 +97,12 @@ class ParentEquityRecoveryTests(unittest.TestCase):
         saved['records'][sibling]=copy.deepcopy(saved['records'][code])
         self.assertEqual(source.verify(saved,catalog,book,cash),2)
         # The updated book contains a later receipt for the original issuer.
-        catalog['date']='2026-12-04'
+        catalog['date']=(date.fromisoformat(catalog['date'])+timedelta(days=1)).isoformat()
         for row in book['observations']:
             if row['code'] in saved['records']:
                 row['market_cap_reference_day']=catalog['date']
-        record['annual']['receipt_id']=observation['receipt_id']='20261201000290'
+        corrected_receipt=catalog['date'].replace('-','')+'000001'
+        record['annual']['receipt_id']=observation['receipt_id']=corrected_receipt
         before_book=copy.deepcopy(book)
         before_saved=copy.deepcopy(saved)
         result=source.overlay(book,catalog,saved,cash)
@@ -110,11 +112,21 @@ class ParentEquityRecoveryTests(unittest.TestCase):
         self.assertEqual(owners[sibling],saved['records'][sibling]['owners_equity_krw'])
         self.assertEqual(book,before_book)
         self.assertEqual(saved,before_saved)
+        self.assertEqual(source.active_proofs(saved,catalog,book,cash).keys(),{sibling})
+        self.assertEqual(source.verify(saved,catalog,book,cash),1)
+        tampered=copy.deepcopy(saved)
+        tampered['records'][code]['digest']='0'*64
         with self.assertRaises(source.ParentEquityRecoveryError):
-            source.verify(saved,catalog,book,cash)
-        saved['records'][code]['digest']='0'*64
-        with self.assertRaises(source.ParentEquityRecoveryError):
-            source.overlay(book,catalog,saved,cash)
+            source.overlay(book,catalog,tampered,cash)
+        anchor=cash['records'][code]['years']['2025']
+        anchor['annual_receipt_id']=corrected_receipt
+        annual=record['annual']
+        refreshed,reason=source.merge(
+            saved,code,annual,anchor['operating_cashflow_krw'],payload(code,annual,1),
+            corp='00100001',day=catalog['date'],catalog=catalog,book=book,cash=cash)
+        self.assertEqual(reason,'verified_reported_parent_equity')
+        self.assertEqual(refreshed['records'][code]['receipt_id'],corrected_receipt)
+        self.assertEqual(source.verify(refreshed,catalog,book,cash),2)
 
     def test_absent_nci_never_mints_pbr_evidence(self):
         catalog,book,cash,_,code,annual=data()
