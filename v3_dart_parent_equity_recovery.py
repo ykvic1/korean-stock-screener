@@ -83,7 +83,7 @@ def _original_statement_url(url, receipt):
     ) is not None
 
 
-def verify(saved,catalog,book,cash):
+def _verified_records(saved,catalog,book,cash,*,allow_superseded=False):
     if (type(saved) is not dict or saved.get('schema')!=SCHEMA
         or saved.get('investment_score_certified') is not False
         or saved.get('historical_PIT_certified') is not False
@@ -98,6 +98,7 @@ def verify(saved,catalog,book,cash):
         raise ParentEquityRecoveryError('invalid_parent_equity_observed_day') from None
     book_rows=_annuals(book)
     members={r['code'] for r in catalog['rows']}
+    verified={}
     for code,proof in saved['records'].items():
         if type(proof) is not dict:
             raise ParentEquityRecoveryError('invalid_parent_equity_proof')
@@ -123,16 +124,22 @@ def verify(saved,catalog,book,cash):
             raise ParentEquityRecoveryError('invalid_parent_equity_proof_date') from None
         annual=book_rows.get(code)
         total=proof['equity_anchor_krw'];nci=proof['explicit_nci_krw'];owner=proof['owners_equity_krw']
+        receipt=proof['receipt_id']
         if (type(annual) is not dict or annual.get('year')!=2025
-            or annual.get('fs_div')!='CFS' or annual.get('currency')!='KRW'
-            or annual.get('values',{}).get('owners_equity') is not None
-            or contract not in (CONTRACT,DIRECT_CONTRACT,ORIGINAL_CONTRACT,*BALANCE_ANCHORED_CONTRACTS)
-            or proof['year']!=2025
-            or proof['scope']!='CFS'
-            or proof['receipt_id']!=annual.get('receipt_id')
+            or annual.get('fs_div')!='CFS' or annual.get('currency')!='KRW'):
+            raise ParentEquityRecoveryError('untrusted_parent_equity_recovery')
+        current_receipt=annual.get('receipt_id')
+        superseded=(allow_superseded and _valid_receipt(receipt,2025,proof_date)
+                    and _valid_receipt(current_receipt,2025,date.fromisoformat(catalog['date']))
+                    and current_receipt[:8]>receipt[:8])
+        values=annual.get('values',{})
+        if (contract not in (CONTRACT,DIRECT_CONTRACT,ORIGINAL_CONTRACT,*BALANCE_ANCHORED_CONTRACTS)
+            or proof['year']!=2025 or proof['scope']!='CFS'
             or type(total) is not int
-            or (total!=annual.get('values',{}).get('equity')
-                and not (contract==EQUITY_STATEMENT_CONTRACT and annual['values'].get('equity') is None))
+            or (not superseded and
+                (receipt!=current_receipt or values.get('owners_equity') is not None
+                 or (total!=values.get('equity')
+                     and not (contract==EQUITY_STATEMENT_CONTRACT and values.get('equity') is None))))
             or type(owner) is not int or not 0<owner<=10**18
             or (contract in (CONTRACT,BALANCE_SHEET_CONTRACT) and
                 (type(nci) is not int or abs(nci)>10**18 or total-nci!=owner))
@@ -151,7 +158,8 @@ def verify(saved,catalog,book,cash):
             url=proof['source_url']
             if (not _valid_receipt(receipt,2025,date.fromisoformat(proof['observed_on']))
                 or not _original_statement_url(url,receipt)
-                or type(liabilities) is not int or liabilities!=annual['values'].get('liabilities')
+                or type(liabilities) is not int
+                or (not superseded and liabilities!=values.get('liabilities'))
                 or type(assets) is not int or not 0<=liabilities<assets<=10**18
                 or assets!=liabilities+total):
                 raise ParentEquityRecoveryError('untrusted_original_balance_sheet_proof')
@@ -165,10 +173,10 @@ def verify(saved,catalog,book,cash):
                     raise ParentEquityRecoveryError('untrusted_original_equity_statement_proof')
         else:
             anchor=cash.get('records',{}).get(code,{}).get('years',{}).get('2025',{})
-            if (anchor.get('major_annual_receipt_matched') is not True
-                or anchor.get('annual_receipt_id')!=proof['receipt_id'] or anchor.get('scope')!='CFS'
-                or type(proof['cfo_anchor_krw']) is not int
-                or proof['cfo_anchor_krw']!=anchor.get('operating_cashflow_krw')):
+            if (type(proof['cfo_anchor_krw']) is not int or
+                (not superseded and (anchor.get('major_annual_receipt_matched') is not True
+                 or anchor.get('annual_receipt_id')!=receipt or anchor.get('scope')!='CFS'
+                 or proof['cfo_anchor_krw']!=anchor.get('operating_cashflow_krw')))):
                 raise ParentEquityRecoveryError('untrusted_parent_equity_recovery')
         if contract==ORIGINAL_CONTRACT:
             original=proof['original_xbrl']
@@ -179,7 +187,13 @@ def verify(saved,catalog,book,cash):
                 or (nci is not None and (type(nci) is not int or abs(nci)>10**18 or total-nci!=owner))
                 or (original['basis']=='total_minus_explicit_nci' and nci is None)):
                 raise ParentEquityRecoveryError('untrusted_original_parent_equity_proof')
-    return len(saved['records'])
+        if not superseded:
+            verified[code]=proof
+    return verified
+
+
+def verify(saved,catalog,book,cash):
+    return len(_verified_records(saved,catalog,book,cash))
 
 
 def blank(day):
@@ -210,13 +224,13 @@ def merge(saved,code,annual,cfo,payload,*,corp,day,catalog,book,cash):
 
 
 def overlay(book,catalog,saved,cash):
-    """Build an in-memory audited book; the published raw book is untouched."""
-    verify(saved,catalog,book,cash)
+    """Replay current receipts, retaining superseded proofs in the saved archive."""
+    verified=_verified_records(saved,catalog,book,cash,allow_superseded=True)
     patched=deepcopy(book)
     records={row['code']:row for row in patched['records']}
     observations={row['code']:row for row in patched['observations']}
     members={row['code']:row for row in catalog['rows']}
-    for code,proof in saved['records'].items():
+    for code,proof in verified.items():
         annual=records[code]['annual']
         annual['values']['owners_equity']=proof['owners_equity_krw']
         cap=members[code].get('reference_market_cap_eok')
