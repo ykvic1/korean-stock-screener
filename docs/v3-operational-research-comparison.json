@@ -29,14 +29,14 @@
       "old_kospi": 48
     },
     "200": {
-      "overlap": 148,
-      "new_kospi": 94,
+      "overlap": 147,
+      "new_kospi": 95,
       "old_kospi": 90
     }
   },
   "operational_coverage": {
     "status": "provisional_operational",
-    "source_digest": "d7a7f12692e43f3e185be6ef2e813cff0f5d3562e4ac3e41ab9aa6aaf4e390ad",
+    "source_digest": "5d664a8111e618139b209d03d49225d1fb47a56114a6eb6fe5eef5b212dadd80",
     "listed_total": 2594,
     "ranked_count": 2575,
     "available_100_count": 1448,
