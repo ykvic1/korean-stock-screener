@@ -25,7 +25,7 @@ from v3_forward_share_actions import load_forward_actions, normalized_name
 from v3_forward_signal_close import compare_closes, frozen_market
 from v3_krx_private_github_backfill import PrivateGitStorage
 from v3_krx_regular_close import KST
-from v3_score_observation_capture import ARCHIVE
+from v3_score_observation_capture import ARCHIVE, liquidity_policy
 from v33_r1e_fcf_exclusions import TOP_SIZES, prepare as prepare_fcf
 
 OUT = Path('ops/forward-price-outcomes')
@@ -438,13 +438,15 @@ def replay_next(root, now, get_storage, *, readiness=None):
             if market is None:
                 raise ValueError('horizon_frozen_market_unavailable')
             _, cases = compare_closes(observation, market, signal)
+        exact_score = frozen_score(root, observation)
         report = {
             **identity,
+            'liquidity_policy': liquidity_policy(exact_score),
             'groups': aggregate_paths(observation, evidence['rows'], days, panels,
                                       inputs['notices'], signal=signal, cases=cases,
                                       dividends=inputs['dividends'],
                                       settlements=inputs['settlements'],
-                                      factor_scores=frozen_score(root, observation)),
+                                      factor_scores=exact_score),
             'cash_distributions_and_costs_included': False,
             'dividend_coverage_complete': False,
             'delisting_settlement_coverage_complete': False,
@@ -535,6 +537,7 @@ def pages_results(root, readiness, now, *, refresh_index=False):
         # ready_windows is ordered by evaluation session within the selected group.
         observed['latest'] = {
             'score_asof': score_day, 'entry_session': outcome['entry_session'],
+            'liquidity_policy': outcome.get('liquidity_policy', liquidity_policy(None)),
             'evaluation_session': outcome['evaluation_session_candidate'],
             'confirmed_opening_count': top['entry_status_counts']['official_open_observed'],
             'valued_count': coverage['valued_count'],

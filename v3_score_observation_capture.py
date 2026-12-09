@@ -21,6 +21,42 @@ def positive(value):
     return type(value) in (int, float) and math.isfinite(value) and value > 0
 
 
+def liquidity_policy(score):
+    """Label the actual frozen score regime, never infer it from calendar dates."""
+    unknown = {"regime": "unknown", "source": None, "observed_count": None}
+    if not isinstance(score, dict) or not isinstance(score.get("rows"), dict):
+        return unknown
+    rows = score["rows"]
+    meta = score.get("liquidity_adjustment")
+    try:
+        if meta is None:
+            if any("liquidity_points" in r for r in rows.values()):
+                return unknown
+            return {"regime": "base_pre_overlay", "source": None, "observed_count": 0}
+        if (not isinstance(meta, dict) or meta.get("asof") != score.get("asof")
+                or meta.get("listed_count") != len(rows)
+                or meta.get("venue_scope_verified") is not False):
+            return unknown
+        points = [r.get("liquidity_points") for r in rows.values()]
+        if any(p is not None and (type(p) is not int or p not in (-5, -3, -1, 1, 3, 5))
+               for p in points):
+            return unknown
+        observed = sum(p is not None for p in points)
+        if type(meta.get("observed_count")) is not int or meta["observed_count"] != observed:
+            return unknown
+        source = meta.get("source")
+        if meta.get("status") == "pending" and source is None and observed == 0:
+            return {"regime": "overlay_pending", "source": None, "observed_count": 0}
+        if meta.get("status") == "applied" and observed:
+            regime = {"saved_operating_catalog": "overlay_same_source_applied",
+                      "saved_catalog_plus_dec03_KRX_reference": "overlay_mixed_source_applied"}.get(source)
+            if regime:
+                return {"regime": regime, "source": source, "observed_count": observed}
+    except (TypeError, AttributeError):
+        pass
+    return unknown
+
+
 def capture(score_bytes, market_bytes, *, captured_at, source_commit, run_id, run_attempt,
             model_version=VERSION):
     """Use the published scores as supplied, including partial and unranked rows."""
@@ -73,6 +109,7 @@ def capture(score_bytes, market_bytes, *, captured_at, source_commit, run_id, ru
         'workflow_run_attempt': run_attempt,
         'source_commit': source_commit,
         'source_score_sha256': sha256(score_bytes).hexdigest(),
+        'liquidity_policy': liquidity_policy(score),
         'source_market_sha256': market_digest,
         'source_price_feed': market.get('price_feed'),
         'market_regular_session_verified': market.get('price_regular_session_verified') is True,
