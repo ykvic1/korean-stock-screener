@@ -1,0 +1,28 @@
+name: One-time NXT turnover window scope audit
+on:
+  push:
+    branches: [probe/liquidity-nxt-dec08-20261209]
+    paths: [.github/workflows/one-time-liquidity-nxt-dec08.yml]
+permissions:
+  contents: read
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'requests>=2.31,<3' 'pandas>=2,<3'
+      - name: Verify dates and NXT reported turnover totals (aggregate only; no repeated KRX calls)
+        run: |
+          failures=0
+          for day in 2026-12-02 2026-12-03 2026-12-04 2026-12-07 2026-12-08; do
+            echo "NXT_SCOPE_DAY=$day"
+            python v3_nxt_session_volume_probe.py --mode live --asof "$day" || failures=$((failures+1))
+          done
+          echo "NXT_SCOPE_FAILED_DAYS=$failures"
+          test "$failures" -eq 0
