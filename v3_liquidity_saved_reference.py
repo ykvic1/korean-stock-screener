@@ -54,14 +54,16 @@ def diagnose(catalogs, expected_sessions):
             statuses[code] = "reference_observed"
             sums[code] = sum(values)
     n = len(sums)
-    rows = {k: {"status": v, "points": None, "top_percentile": None,\n                "average_reference_eok": None}
+    rows = {k: {"status": v, "points": None, "top_percentile": None,
+                "average_reference_eok": None}
             for k, v in statuses.items()}
     start = 0
     for _, group in groupby(sorted(sums, key=lambda k: -sums[k]), key=sums.get):
         codes = list(group)
         p = Decimal(100) * (Decimal(start) + Decimal(len(codes))/2) / n
         for k in codes:
-            rows[k].update(points=band(p), top_percentile=round(float(p), 6),\n                           average_reference_eok=float(sums[k] / 5))
+            rows[k].update(points=band(p), top_percentile=round(float(p), 6),
+                           average_reference_eok=float(sums[k] / 5))
         start += len(codes)
     return {"schema": SCHEMA, "asof": days[-1], "sessions": days,
             "day_reference_counts": day_counts,
