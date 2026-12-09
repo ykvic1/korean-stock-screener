@@ -2,7 +2,8 @@ import copy
 import unittest
 from unittest.mock import patch
 from tests.test_v3_liquidity_saved_reference import DAYS, catalogs
-from v3_liquidity_operational import apply_points, make_ledger, refresh_ledger, pending_ledger
+from v3_liquidity_operational import (apply_points, make_ledger, refresh_ledger, pending_ledger,
+                                      refresh_if_changed, input_digest)
 
 
 def report(data):
@@ -71,6 +72,65 @@ class TestOperatingLiquidity(unittest.TestCase):
         self.assertEqual(ledger["source"], "saved_operating_catalog")
         self.assertTrue(apply_points(report(data), ledger))
 
+
+    def test_exact_cache_hit_skips_history_replay(self):
+        data = catalogs()
+        with patch("v3_liquidity_operational.input_digest", return_value="key"), \
+             patch("v3_liquidity_operational.saved_git_catalogs", return_value=data) as replay:
+            ledger, hit = refresh_if_changed(data[-1], DAYS, repo_dir=".")
+            self.assertFalse(hit)
+            again, hit = refresh_if_changed(data[-1], DAYS, repo_dir=".", previous=ledger)
+            self.assertTrue(hit)
+            self.assertEqual(again, ledger)
+            self.assertEqual(replay.call_count, 1)
+            self.assertTrue(apply_points(report(data), again))
+
+    def test_changed_history_or_corrupt_cache_recomputes(self):
+        data = catalogs()
+        with patch("v3_liquidity_operational.input_digest", return_value="old"), \
+             patch("v3_liquidity_operational.saved_git_catalogs", return_value=data):
+            ledger, _ = refresh_if_changed(data[-1], DAYS, repo_dir=".")
+        with patch("v3_liquidity_operational.input_digest", return_value="new"), \
+             patch("v3_liquidity_operational.saved_git_catalogs", return_value=data) as replay:
+            fresh, hit = refresh_if_changed(data[-1], DAYS, repo_dir=".", previous=ledger)
+            self.assertFalse(hit)
+            fresh["rows"]["000010"]["points"] = -5
+            fixed, hit = refresh_if_changed(data[-1], DAYS, repo_dir=".", previous=fresh)
+            self.assertFalse(hit)
+            self.assertEqual(fixed["rows"]["000010"]["points"], 3)
+            self.assertEqual(replay.call_count, 2)
+
+    def test_incomplete_window_cached_but_missing_history_retries(self):
+        data = catalogs()
+        for row in data[1]["rows"]:
+            row["reference_trading_value_eok"] = None
+        with patch("v3_liquidity_operational.input_digest", return_value="key"), \
+             patch("v3_liquidity_operational.saved_git_catalogs", return_value=data) as replay:
+            pending, hit = refresh_if_changed(data[-1], DAYS, repo_dir=".")
+            self.assertFalse(hit)
+            self.assertEqual(pending["status"], "pending")
+            self.assertTrue(refresh_if_changed(data[-1], DAYS, repo_dir=".", previous=pending)[1])
+            self.assertEqual(replay.call_count, 1)
+        with patch("v3_liquidity_operational.input_digest", return_value="key"), \
+             patch("v3_liquidity_operational.saved_git_catalogs", side_effect=ValueError("missing")) as replay:
+            pending, _ = refresh_if_changed(data[-1], DAYS, repo_dir=".")
+            self.assertNotIn("input_cache", pending)
+            self.assertFalse(refresh_if_changed(data[-1], DAYS, repo_dir=".", previous=pending)[1])
+            self.assertEqual(replay.call_count, 2)
+
+    def test_digest_changes_with_revision_working_catalog_or_window(self):
+        data = catalogs()
+        with patch("v3_liquidity_operational.subprocess.check_output",
+                   return_value="revision-a\\n"):
+            original = input_digest(data[-1], DAYS, repo_dir=".")
+            self.assertIsNotNone(original)
+            self.assertNotEqual(original, input_digest(data[-1], DAYS[1:], repo_dir="."))
+            changed = copy.deepcopy(data[-1])
+            changed["rows"][0]["reference_trading_value_eok"] = 99
+            self.assertNotEqual(original, input_digest(changed, DAYS, repo_dir="."))
+        with patch("v3_liquidity_operational.subprocess.check_output",
+                   return_value="revision-b\\n"):
+            self.assertNotEqual(original, input_digest(data[-1], DAYS, repo_dir="."))
 
 
 if __name__=="__main__":
