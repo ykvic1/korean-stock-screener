@@ -36,14 +36,31 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
+      # Only upstream events clearly outside the existing recovery window
+      # can skip setup. Preserve all scheduled/manual/push checks and leave
+      # the 01:xx boundary to the original time check after setup.
+      - name: Skip daytime upstream events before checkout and dependency setup
+        id: window
+        shell: bash
+        run: |
+          set -euo pipefail
+          hour=$(TZ=Asia/Seoul date +%H)
+          proceed=true
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]] && (( 10#$hour >= 9 || 10#$hour == 0 )); then
+            proceed=false
+          fi
+          printf 'proceed=%s\n' "$proceed" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
+        if: steps.window.outputs.proceed == 'true'
         with:
           ref: main
           persist-credentials: false
       - uses: actions/setup-python@v5
+        if: steps.window.outputs.proceed == 'true'
         with:
           python-version: '3.11'
       - name: Check prior KRX session, not an intraday quote
+        if: steps.window.outputs.proceed == 'true'
         id: target
         env:
           EVENT_NAME: ${{ github.event_name }}
