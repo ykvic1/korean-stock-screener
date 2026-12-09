@@ -85,6 +85,41 @@ def _amount(row):
         return None
 
 
+def select_saved_catalogs(expected_sessions, snapshots):
+    """Select the latest already-saved catalog for each exact session.
+
+    Snapshots are newest first. An absent date is not replaced with an older
+    trading day; a present catalog with missing money remains a missing day.
+    """
+    days = list(expected_sessions)
+    if len(days) != 5 or days != sorted(set(days)):
+        raise ValueError("invalid_reference_window")
+    selected = {}
+    for catalog in snapshots:
+        day = catalog.get("date")
+        if day in days and day not in selected:
+            selected[day] = catalog
+        if len(selected) == 5:
+            break
+    if set(selected) != set(days):
+        raise ValueError("missing_saved_catalog_session")
+    return [selected[d] for d in days]
+
+
+def saved_git_catalogs(expected_sessions, *, repo_dir="."):
+    """Read existing catalog revisions locally, with no fetch/provider calls."""
+    import json
+    import subprocess
+    path = "docs/v22-market-catalog.json"
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(repo_dir), *args],
+                                       text=True, encoding="utf-8")
+    commits = git("log", "-n", "60", "--format=%H", "HEAD", "--", path).splitlines()
+    return select_saved_catalogs(expected_sessions,
+        (json.loads(git("show", f"{commit}:{path}")) for commit in commits))
+
+
+
 def repair_dec03(catalogs, replacement):
     """Fill only missing Dec 3 turnover from an existing same-basis catalog.
 
@@ -161,7 +196,10 @@ def main():
     import json
     from pathlib import Path
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--catalogs", nargs=5, type=Path, required=True)
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--catalogs", nargs=5, type=Path)
+    inputs.add_argument("--from-git", action="store_true", help="Reuse local saved catalog revisions")
+    parser.add_argument("--repo-dir", type=Path, default=Path("."))
     parser.add_argument("--sessions", nargs=5, required=True)
     parser.add_argument("--dec03-turnover-catalog", type=Path, help="Existing verified same-basis Dec 3 catalog only")
     parser.add_argument("--score", type=Path, required=True)
@@ -169,7 +207,8 @@ def main():
     args = parser.parse_args()
     def read(path):
         return json.loads(path.read_text(encoding="utf-8"))
-    catalogs = [read(p) for p in args.catalogs]
+    catalogs = (saved_git_catalogs(args.sessions, repo_dir=args.repo_dir)
+                if args.from_git else [read(p) for p in args.catalogs])
     if args.dec03_turnover_catalog:
         catalogs = repair_dec03(catalogs, read(args.dec03_turnover_catalog))
     result = compare_reference(read(args.score), catalogs, args.sessions)
