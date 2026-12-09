@@ -173,6 +173,40 @@ def compare_reference(report, catalogs, expected_sessions):
     return result
 
 
+def candidate_operational_report(report, catalogs, expected_sessions):
+    """Build an operational-format candidate from the saved reference window.
+
+    This is a staging output, not permission to publish or change R1e.
+    A missing whole market day must never generate an adjusted ranking.
+    """
+    from copy import deepcopy
+    result = compare_reference(report, catalogs, expected_sessions)
+    if (not all(result["day_reference_counts"].values())
+            or result["status"] != "reference_comparison"):
+        return None
+    candidate = deepcopy(report)
+    candidate["liquidity_adjustment"] = {
+        "status": "staged_reference_only",
+        "sessions": result["sessions"],
+        "source": result["source"],
+        "observed_count": result["observed_count"],
+        "listed_count": result["listed_count"],
+        "production_applied": False,
+    }
+    for code, row in candidate["rows"].items():
+        v = result["rows"][code]
+        liq = v["liquidity"]
+        row["baseline_operational_score"] = row["score"]
+        row["baseline_operational_rank"] = row["rank"]
+        row["liquidity_points"] = liq["points"]
+        row["liquidity_status"] = liq["status"]
+        row["liquidity_average_reference_eok"] = liq.get("average_reference_eok")
+        row["liquidity_top_percentile"] = liq["top_percentile"]
+        row["score"] = v["candidate_score"]
+        row["rank"] = v["candidate_rank"]
+    return candidate
+
+
 def to_csv(result):
     import csv
     from io import StringIO
@@ -217,6 +251,12 @@ def main():
         json.dumps(result, ensure_ascii=False, allow_nan=False)+"\n", encoding="utf-8")
     (args.outdir / "v3-liquidity-reference-comparison.csv").write_text(
         to_csv(result), encoding="utf-8-sig")
+    candidate_path = args.outdir / "v3-liquidity-operational-candidate.json"
+    candidate = candidate_operational_report(read(args.score), catalogs, args.sessions)
+    if candidate is None:
+        candidate_path.unlink(missing_ok=True)
+    else:
+        candidate_path.write_text(json.dumps(candidate, ensure_ascii=False, allow_nan=False)+"\\n", encoding="utf-8")
     print(json.dumps({k:v for k,v in result.items() if k != "rows"}, ensure_ascii=False))
 
 
