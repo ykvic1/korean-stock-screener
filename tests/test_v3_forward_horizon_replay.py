@@ -152,6 +152,9 @@ class ForwardHorizonReplayTests(unittest.TestCase):
                 published = pages_results(root, readiness, now)
                 self.assertFalse(published['performance_validated'])
                 latest = published['horizons']['1']['latest']
+                self.assertEqual(report['liquidity_policy'],
+                                 {'regime': 'unknown', 'source': None, 'observed_count': None})
+                self.assertEqual(latest.pop('liquidity_policy'), report['liquidity_policy'])
                 self.assertEqual(latest.pop('factor_validation'),
                                  {'status': 'frozen_factor_source_unavailable'})
                 self.assertEqual(latest.pop('v33_fcf_exclusions'),
