@@ -4,19 +4,24 @@ A missing whole session or stale ledger leaves the ordinary score unchanged.
 """
 import argparse
 from datetime import date, timedelta
+import gzip
 import json
-from hashlib import sha256
+import os
+from hashlib import sha1, sha256
 import subprocess
 from pathlib import Path
 
-from v3_liquidity_saved_reference import diagnose, saved_git_catalogs
+from v3_liquidity_saved_reference import diagnose, repair_dec03, saved_git_catalogs
 from v3_personal_score_adjustments import rounded
 
 FILE = "v3-liquidity-points.json"
 SCHEMA = "v33-liquidity-points-1"
 SOURCE = "saved_operating_catalog"
-LEGACY_MIXED_SOURCE = "saved_catalog_plus_dec03_KRX_reference"
-SOURCES = (SOURCE,)
+DEC03_SOURCE = "saved_catalog_plus_dec03_KRX_reference"
+DEC03_DAY = "2026-12-03"
+# User-approved one-time repair, already stored by #1217. No provider retry.
+DEC03_BLOB_SHA = "c8ab5407b2a57322b4ebcc5e6f3cb61d7f019480"
+SOURCES = (SOURCE, DEC03_SOURCE)
 POINTS = (-5, -3, -1, 1, 3, 5)
 STATES = ("reference_observed", "missing", "all_rounded_zero")
 
@@ -32,6 +37,9 @@ def validate(ledger, report):
             or days[-1] != report["asof"]
             or any(date.fromisoformat(d).isoformat() != d for d in days)):
         raise ValueError("invalid_liquidity_sessions")
+    if ledger["source"] == DEC03_SOURCE and (
+            DEC03_DAY not in days or ledger.get("repair_blob_sha") != DEC03_BLOB_SHA):
+        raise ValueError("unapproved_dec03_repair")
     rows = ledger.get("rows")
     if not isinstance(rows, dict) or set(rows) != set(report["rows"]):
         raise ValueError("invalid_liquidity_roster")
@@ -55,11 +63,12 @@ def validate(ledger, report):
 
 def apply_points(report, ledger):
     """Modify a newly built operating report, never a previously adjusted score."""
-    # Previously published mixed-source points are evidence, not admissible input.
+    # Accept only the newly verified, pinned Dec03 exception, not an old mixed ledger.
     # A pending or stale ledger must never alter a newly built baseline.
     applied = (ledger is not None and ledger.get("asof") == report["asof"]
                and ledger.get("status") != "pending"
-               and ledger.get("source") != LEGACY_MIXED_SOURCE)
+               and (ledger.get("source") != DEC03_SOURCE
+                    or ledger.get("repair_blob_sha") == DEC03_BLOB_SHA))
     if applied:
         validate(ledger, report)
     meta = {"status":"applied" if applied else "pending",
@@ -86,14 +95,15 @@ def apply_points(report, ledger):
 
 
 def make_ledger(catalogs, days, *, repaired=False):
-    if repaired:
-        raise ValueError("mixed_source_liquidity_not_admitted")
+    if repaired and DEC03_DAY not in days:
+        raise ValueError("repair_outside_dec03_window")
     result = diagnose(catalogs, days)
     if not all(result["day_reference_counts"].values()) or not result["observed_count"]:
         return None
     roster = {r["code"]:r for r in catalogs[-1]["rows"]}
     return {"schema":SCHEMA,"asof":days[-1],"sessions":days,
-            "source":SOURCE,
+            "source":DEC03_SOURCE if repaired else SOURCE,
+            **({"repair_blob_sha": DEC03_BLOB_SHA} if repaired else {}),
             "venue_scope_verified":False,"observed_count":result["observed_count"],
             "listed_count":result["listed_count"],
             "rows":{k:{"name":roster[k]["name"],"market":roster[k]["market"],
@@ -108,13 +118,52 @@ def pending_ledger(day, reason):
             "venue_scope_verified": False, "observed_count": 0, "rows": {}}
 
 
+def private_dec03():
+    """Read only the immutable, previously saved rounded KRX reference."""
+    from v3_krx_private_github_backfill import PrivateGitStorage
+    repo = os.environ.get("V3_PRIVATE_ARCHIVE_REPO")
+    token = os.environ.get("V3_PRIVATE_ARCHIVE_TOKEN")
+    if repo != "ykvic1/korean-stock-private-data" or not token:
+        return None
+    storage = PrivateGitStorage(repo, token)
+    storage.verify_private()
+    raw, blob_sha = storage.get_content("derived/liquidity-dec03-repair/2026-12-03.json.gz")
+    if raw is None:
+        return None
+    if (blob_sha != DEC03_BLOB_SHA
+            or sha1(b"blob " + str(len(raw)).encode("ascii") + b"\\0" + raw).hexdigest() != DEC03_BLOB_SHA):
+        raise ValueError("unapproved_dec03_blob")
+    data = json.loads(gzip.decompress(raw))
+    if (data.get("schema") != "v33-private-dec03-rounded-reference-1"
+            or data.get("source") != "KRX_ACC_TRDVAL_reference"
+            or data.get("venue_scope_verified") is not False):
+        raise ValueError("invalid_private_dec03_reference")
+    replacement = data["catalog"]
+    if replacement.get("date") != DEC03_DAY:
+        raise ValueError("replacement_must_be_dec03")
+    return replacement
+
+
 def refresh_ledger(catalog, days, *, repo_dir):
-    """Use only existing FDR catalog revisions; never fetch a substitute source."""
+    """Prefer the normal saved window; permit only the approved Dec03 repair."""
     day = catalog["date"]
     try:
         catalogs = saved_git_catalogs(days, repo_dir=repo_dir)
         catalogs[-1] = catalog
         ledger = make_ledger(catalogs, days)
+        if ledger is None and DEC03_DAY in days:
+            counts = diagnose(catalogs, days)["day_reference_counts"]
+            # Do not replace any normal day or silently excuse another missing day.
+            if counts[DEC03_DAY] == 0 and all(counts[d] for d in days if d != DEC03_DAY):
+                try:
+                    replacement = private_dec03()
+                    if replacement is not None:
+                        ledger = make_ledger(repair_dec03(catalogs, replacement), days, repaired=True)
+                except Exception:
+                    # A private storage failure must not block ordinary publication.
+                    return pending_ledger(day, "approved_dec03_reference_unavailable")
+                if ledger is None:
+                    return pending_ledger(day, "approved_dec03_reference_unavailable")
     except (ValueError, OSError, subprocess.CalledProcessError, KeyError, TypeError):
         return pending_ledger(day, "missing_or_invalid_saved_sessions")
     if ledger is None:
@@ -171,12 +220,15 @@ def _cache_valid(ledger, catalog, key):
 
 
 def refresh_if_changed(catalog, days, *, repo_dir, previous=None):
-    """Reuse only an exact, intact same-source result; missing history retries."""
+    """Reuse exact results; a transient Dec03 repair failure must retry."""
     key = input_digest(catalog, days, repo_dir=repo_dir)
-    if _cache_valid(previous, catalog, key):
+    retry_pending = (DEC03_DAY in days and isinstance(previous, dict)
+                     and previous.get("status") == "pending")
+    if not retry_pending and _cache_valid(previous, catalog, key):
         return previous, True
     ledger = refresh_ledger(catalog, days, repo_dir=repo_dir)
-    if key and ledger.get("reason") != "missing_or_invalid_saved_sessions":
+    if (key and ledger.get("reason") != "missing_or_invalid_saved_sessions"
+            and not (DEC03_DAY in days and ledger.get("status") == "pending")):
         ledger["input_cache"] = {"input_sha256": key, "ledger_sha256": _digest(ledger)}
     return ledger, False
 

@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 from tests.test_v3_liquidity_saved_reference import DAYS, catalogs
 from v3_liquidity_operational import (apply_points, make_ledger, refresh_ledger, pending_ledger,
-                                      refresh_if_changed, input_digest)
+                                      refresh_if_changed, input_digest, DEC03_BLOB_SHA, DEC03_SOURCE)
 
 
 def report(data):
@@ -48,17 +48,23 @@ class TestOperatingLiquidity(unittest.TestCase):
         self.assertEqual(base["liquidity_adjustment"]["status"], "pending")
         self.assertTrue(all(r["score"] == 50 and r["liquidity_points"] is None
                             for r in base["rows"].values()))
-        with self.assertRaisesRegex(ValueError, "mixed_source_liquidity_not_admitted"):
-            make_ledger(data, DAYS, repaired=True)
+        approved = make_ledger(data, DAYS, repaired=True)
+        self.assertEqual(approved["repair_blob_sha"], DEC03_BLOB_SHA)
+        self.assertTrue(apply_points(report(data), approved))
+        approved["sessions"][1] = "2026-12-01"
+        approved["sessions"].sort()
+        with self.assertRaisesRegex(ValueError, "unapproved_dec03_repair"):
+            apply_points(report(data), approved)
 
     def test_missing_day_replaces_previous_ledger_without_provider(self):
         data = catalogs()
         for row in data[1]["rows"]:
             row["reference_trading_value_eok"] = None
-        with patch("v3_liquidity_operational.saved_git_catalogs", return_value=data):
+        with patch("v3_liquidity_operational.saved_git_catalogs", return_value=data), \
+             patch("v3_liquidity_operational.private_dec03", return_value=None):
             ledger = refresh_ledger(data[-1], DAYS, repo_dir=".")
         self.assertEqual(ledger["status"], "pending")
-        self.assertEqual(ledger["reason"], "incomplete_same_source_window")
+        self.assertEqual(ledger["reason"], "approved_dec03_reference_unavailable")
         self.assertFalse(apply_points(report(data), ledger))
 
     def test_missing_archive_and_restored_same_source(self):
@@ -100,23 +106,72 @@ class TestOperatingLiquidity(unittest.TestCase):
             self.assertEqual(fixed["rows"]["000010"]["points"], 3)
             self.assertEqual(replay.call_count, 2)
 
-    def test_incomplete_window_cached_but_missing_history_retries(self):
+    def test_dec03_pending_retries_but_success_is_cached(self):
         data = catalogs()
+        replacement = copy.deepcopy(data[1])
         for row in data[1]["rows"]:
             row["reference_trading_value_eok"] = None
         with patch("v3_liquidity_operational.input_digest", return_value="key"), \
-             patch("v3_liquidity_operational.saved_git_catalogs", return_value=data) as replay:
+             patch("v3_liquidity_operational.saved_git_catalogs", return_value=data) as replay, \
+             patch("v3_liquidity_operational.private_dec03", side_effect=[None, replacement]) as repair:
             pending, hit = refresh_if_changed(data[-1], DAYS, repo_dir=".")
             self.assertFalse(hit)
             self.assertEqual(pending["status"], "pending")
-            self.assertTrue(refresh_if_changed(data[-1], DAYS, repo_dir=".", previous=pending)[1])
-            self.assertEqual(replay.call_count, 1)
+            self.assertNotIn("input_cache", pending)
+            approved, hit = refresh_if_changed(data[-1], DAYS, repo_dir=".", previous=pending)
+            self.assertFalse(hit)
+            self.assertEqual(approved["source"], DEC03_SOURCE)
+            self.assertTrue(apply_points(report(data), approved))
+            self.assertTrue(refresh_if_changed(data[-1], DAYS, repo_dir=".", previous=approved)[1])
+            self.assertEqual(replay.call_count, 2)
+            self.assertEqual(repair.call_count, 2)
         with patch("v3_liquidity_operational.input_digest", return_value="key"), \
              patch("v3_liquidity_operational.saved_git_catalogs", side_effect=ValueError("missing")) as replay:
             pending, _ = refresh_if_changed(data[-1], DAYS, repo_dir=".")
             self.assertNotIn("input_cache", pending)
             self.assertFalse(refresh_if_changed(data[-1], DAYS, repo_dir=".", previous=pending)[1])
             self.assertEqual(replay.call_count, 2)
+
+    def test_repair_only_missing_dec03_and_preserves_identity(self):
+        data = catalogs()
+        replacement = copy.deepcopy(data[1])
+        replacement["rows"][3]["name"] = "wrong issuer"
+        for row in data[1]["rows"]:
+            row["reference_trading_value_eok"] = None
+        before = copy.deepcopy(data)
+        with patch("v3_liquidity_operational.saved_git_catalogs", return_value=data), \
+             patch("v3_liquidity_operational.private_dec03", return_value=replacement) as repair:
+            ledger = refresh_ledger(data[-1], DAYS, repo_dir=".")
+            self.assertEqual(data, before)
+            self.assertEqual(ledger["source"], DEC03_SOURCE)
+            self.assertIsNone(ledger["rows"]["000040"]["points"])
+            self.assertTrue(apply_points(report(data), ledger))
+            self.assertEqual(repair.call_count, 1)
+            for row in data[0]["rows"]:
+                row["reference_trading_value_eok"] = None
+            self.assertEqual(refresh_ledger(data[-1], DAYS, repo_dir=".")["status"], "pending")
+            self.assertEqual(repair.call_count, 1)
+
+    def test_complete_window_does_not_read_repair_and_other_window_pending_is_cached(self):
+        data = catalogs()
+        with patch("v3_liquidity_operational.saved_git_catalogs", return_value=data), \
+             patch("v3_liquidity_operational.private_dec03") as repair:
+            self.assertEqual(refresh_ledger(data[-1], DAYS, repo_dir=".")["source"], "saved_operating_catalog")
+            repair.assert_not_called()
+        days = ["2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10"]
+        for day, item in zip(days, data):
+            item["date"] = day
+        for row in data[1]["rows"]:
+            row["reference_trading_value_eok"] = None
+        with patch("v3_liquidity_operational.input_digest", return_value="key"), \
+             patch("v3_liquidity_operational.saved_git_catalogs", return_value=data) as replay, \
+             patch("v3_liquidity_operational.private_dec03") as repair:
+            pending, hit = refresh_if_changed(data[-1], days, repo_dir=".")
+            self.assertFalse(hit)
+            self.assertEqual(pending["status"], "pending")
+            self.assertTrue(refresh_if_changed(data[-1], days, repo_dir=".", previous=pending)[1])
+            self.assertEqual(replay.call_count, 1)
+            repair.assert_not_called()
 
     def test_digest_changes_with_revision_working_catalog_or_window(self):
         data = catalogs()
