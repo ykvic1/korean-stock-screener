@@ -1,4 +1,4 @@
-name: V3 liquidity Dec 3 only recovery
+name: V3 liquidity final targeted checks (Dec 3 recovery complete)
 on:
   push:
     branches: [v33-five-session-liquidity-overlay]
@@ -6,128 +6,35 @@ on:
 permissions:
   contents: read
 jobs:
-  repair:
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install 'requests>=2.31,<3' 'pandas>=2,<3' 'exchange-calendars==4.13.1'
-      - run: python -m unittest tests.test_v3_liquidity_saved_reference -v
-      - name: Recover only Dec 3 using existing KRX API; retain comparison privately
-        env:
-          KRX_API_KEY: ${{ secrets.KRX_API_KEY }}
-          V3_PRIVATE_ARCHIVE_REPO: ${{ secrets.V3_PRIVATE_ARCHIVE_REPO }}
-          V3_PRIVATE_ARCHIVE_TOKEN: ${{ secrets.V3_PRIVATE_ARCHIVE_TOKEN }}
+      - name: Recompute from saved data only
         run: |
-          python - <<'PY'
-          import gzip, json, os, subprocess
-          from collections import Counter
-          from decimal import Decimal
-          from official_probe.clients import KRXClient
-          from v3_krx_history_collection import _snapshot_market
-          from v3_krx_money_5day import _row_values
-          from v3_krx_private_github_backfill import PrivateGitStorage
-          from v3_liquidity_saved_reference import repair_dec03, compare_reference
-
-          days = ["2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08"]
-          refs = ["4be81ddb8d0dd7296ba543720b67975c04acf0fa",
-                  "b261005cca053196c468656c803f9546d290f894",
-                  "7c17e353c735f9410e8d862b4fb0dfcb7344fea6",
-                  "5b205e39378ef28329a124f645301635a8f9ab02",
-                  "816d2f888aeb020810d2eaf739dac5b3f51018f7"]
-          def read_git(ref, path):
-              return json.loads(subprocess.check_output(["git","show",f"{ref}:{path}"]))
-          try:
-              catalogs = [read_git(r,"docs/v22-market-catalog.json") for r in refs]
-              if [c["date"] for c in catalogs] != days:
-                  raise ValueError("saved_date_mismatch")
-              score = read_git("df3002a4a66757187ef7830a8ed56bd801da92a5","docs/v3-operational-research-scores.json")
-              if score["asof"] != days[-1] or set(score["rows"]) != {r["code"] for r in catalogs[-1]["rows"]}:
-                  raise ValueError("score_roster_mismatch")
-              dest = "derived/liquidity-reference-dec03-repair/2026-12-08.json.gz"
-              if os.environ.get("V3_PRIVATE_ARCHIVE_REPO") != "ykvic1/korean-stock-private-data":
-                  raise ValueError("private_destination_unavailable")
-              storage = PrivateGitStorage(os.environ["V3_PRIVATE_ARCHIVE_REPO"],os.environ["V3_PRIVATE_ARCHIVE_TOKEN"])
-              storage.verify_private()
-              existing,_ = storage.get_content(dest)
-              repair_dest = "derived/liquidity-dec03-repair/2026-12-03.json.gz"
-              existing_repair,_ = storage.get_content(repair_dest)
-              if existing is not None and existing_repair is not None:
-                  print(json.dumps({"status":"private_repair_and_comparison_already_saved","new_provider_calls":0}))
-                  raise SystemExit(0)
-              if not os.environ.get("KRX_API_KEY"):
-                  raise ValueError("missing_existing_key")
-              client=KRXClient(os.environ["KRX_API_KEY"])
-              replacement={"date":days[1],"rows":[]}
-              originals={(r["market"],r["code"]):r for r in catalogs[1]["rows"]}
-              counts={}
-              for market in ("KOSPI","KOSDAQ"):
-                  rows,raw=client.daily_market(market,days[1])
-                  _snapshot_market(rows,raw,market=market,asof=days[1])
-                  counts[market]=0
-                  for row in rows:
-                      original=originals.get((market,row["ISU_CD"]))
-                      if original is None or row.get("ISU_NM","").strip()!=original["name"]:
-                          continue
-                      pair=_row_values(row)
-                      if pair is None:
-                          continue
-                      amount=Decimal(str(pair[1]))
-                      if amount < 0:
-                          continue
-                      replacement["rows"].append({"code":original["code"],"market":market,
-                           "name":original["name"],"reference_trading_value_eok":float(round(amount/Decimal(100000000),2))})
-                      counts[market]+=1
-                  del rows,raw
-              if not all(counts.values()):
-                  raise ValueError("missing_market")
-              repaired=repair_dec03(catalogs,replacement)
-              comparison=compare_reference(score,repaired,days)
-              if not comparison["observed_count"]:
-                  raise ValueError("no_comparable_issuers")
-              summary={"status":"private_reference_comparison_saved","asof":days[-1],
-                       "dec03_matched_counts":counts,"observed_count":comparison["observed_count"],
-                       "listed_count":comparison["listed_count"],"new_provider_calls":2,
-                       "tier_counts":dict(Counter(str(r["liquidity"]["points"]) for r in comparison["rows"].values()
-                                               if r["liquidity"]["points"] is not None)),
-                       "production_applied":False,"venue_scope_verified":False}
-              # Retain derived adjustment points and scores only; not original or
-              # reconstructed daily source values, amounts, or public artifacts.
-              private={"summary":summary,"sessions":days,
-                       "source":"four_saved_public_catalogs_plus_dec03_KRX_ACC_TRDVAL_reference",
-                       "rows":{k:{f:r[f] for f in ("legacy_score","legacy_rank","candidate_score","candidate_rank","available")}
-                               | {"points":r["liquidity"]["points"],"status":r["liquidity"]["status"]}
-                               for k,r in comparison["rows"].items()}}
-              blob=gzip.compress(json.dumps(private,ensure_ascii=False,allow_nan=False,separators=(",",":")).encode(),mtime=0)
-              if existing is None:
-                  storage.put_new(dest,blob,"Retain Dec 3 only liquidity comparison")
-                  stored,_=storage.get_content(dest)
-                  if stored!=blob:
-                      raise ValueError("private_readback_mismatch")
-              else:
-                  previous=json.loads(gzip.decompress(existing))
-                  if previous["rows"]!=private["rows"]:
-                      raise ValueError("private_reference_changed")
-              # The user requested recovery of this single missing day. Keep only
-              # rounded reference values privately for reuse in overlapping windows.
-              # Do not persist raw API response, exact won amount or public daily data.
-              snapshot={"schema":"v33-private-dec03-rounded-reference-1",
-                        "source":"KRX_ACC_TRDVAL_reference","venue_scope_verified":False,
-                        "catalog":replacement}
-              repair_blob=gzip.compress(json.dumps(snapshot,ensure_ascii=False,allow_nan=False,separators=(",",":")).encode(),mtime=0)
-              if existing_repair is None:
-                  storage.put_new(repair_dest,repair_blob,"Save single missing Dec 3 rounded reference privately")
-              if storage.get_content(repair_dest)[0]!=repair_blob:
-                  raise ValueError("repair_readback_mismatch")
-              summary["private_single_day_rounded_reference_saved"]=True
-              print(json.dumps(summary,sort_keys=True))
-          except Exception:
-              print(json.dumps({"status":"dec03_recovery_or_private_save_failed","production_applied":False}))
-              raise SystemExit(1) from None
-          PY
+          python v3_dart_cashflow_factor_preview.py --mode write --defer-source-lag
+          python v3_dart_cashflow_gap_audit.py --mode write --defer-source-lag --issuer-out docs/v3-dart-cashflow-issuer-evidence.json
+          python v3_unscored_path_coverage.py --daily docs/data.json
+          python v3_current_observed_scorecard.py --mode write --refresh-derived
+          python v3_all_listed_scorecard.py --mode write
+          python v3_operational_research_score.py
+          python v3_operational_evidence_priority.py
+          python v3_operational_model_diagnostics.py
+          python v3_price_outcome_triage.py --mode write
+          python v3_trading_status.py --mode write
+          python v3_operational_publication_audit.py
+      - name: Check affected Python and browser contracts without any provider calls
+        run: |
+          python -m unittest tests.test_v3_liquidity_operational tests.test_v3_liquidity_saved_reference tests.test_v33_r1e_fcf_exclusions
+          node --check docs/workspace.js
+          node --check docs/operational-score.js
+          node tests/test_v3_stop_evidence.cjs
+          node tests/test_v3_unified_workspace.cjs
+          node tests/test_v31_performance.cjs
+          node tests/test_v32_market_sector.cjs
