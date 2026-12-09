@@ -69,6 +69,28 @@ class ScoreObservationTests(unittest.TestCase):
         self.assertEqual(result['reference_count'], 0)
         self.assertIsNone(result['rows']['005930'][-1])
 
+    def test_liquidity_policy_uses_original_score_not_calendar(self):
+        self.assertEqual(self.capture()["liquidity_policy"]["regime"], "base_pre_overlay")
+        for row in self.score["rows"].values():
+            row["liquidity_points"] = None
+        meta = {"asof": self.score["asof"], "listed_count": 2,
+                "venue_scope_verified": False, "status": "pending",
+                "source": None, "observed_count": 0}
+        self.score["liquidity_adjustment"] = meta
+        self.assertEqual(self.capture()["liquidity_policy"]["regime"], "overlay_pending")
+        self.score["rows"]["005930"]["liquidity_points"] = 5
+        meta.update(status="applied", source="saved_operating_catalog", observed_count=1)
+        self.assertEqual(self.capture()["liquidity_policy"]["regime"], "overlay_same_source_applied")
+        meta["source"] = "saved_catalog_plus_dec03_KRX_reference"
+        self.assertEqual(self.capture()["liquidity_policy"]["regime"], "overlay_mixed_source_applied")
+        meta["observed_count"] = 2
+        self.assertEqual(self.capture()["liquidity_policy"]["regime"], "unknown")
+
+    def test_no_frozen_evidence_is_not_legacy_or_pending(self):
+        self.assertEqual(observation.liquidity_policy(None)["regime"], "unknown")
+        self.score["rows"]["005930"]["liquidity_points"] = 5
+        self.assertEqual(observation.liquidity_policy(self.score)["regime"], "unknown")
+
     def test_same_date_capture_is_never_replaced(self):
         with TemporaryDirectory() as folder, patch.object(observation, 'ARCHIVE', Path(folder)):
             with patch('sys.argv', ['capture', '--run-id', '42', '--run-attempt', '1']), patch(
