@@ -1,9 +1,6 @@
 name: Recover 2026-12-03 regular close archive
 
 on:
-  push:
-    branches: [main]
-    paths: [.github/workflows/v3-recover-dec03-regular-close.yml]
   workflow_dispatch:
 
 permissions:
@@ -72,7 +69,7 @@ jobs:
           output.with_suffix('.json').write_text(
               json.dumps(report, ensure_ascii=False, separators=(',', ':'), allow_nan=False) + '\n',
               encoding='utf-8')
-          with output.with_suffix('.csv').open('w', encoding='utf-8-sig', newline='') as handle:
+          with Path(f'docs/regular-close-{day}.csv').open('w', encoding='utf-8-sig', newline='') as handle:
               writer = csv.writer(handle)
               writer.writerow(['기준일', '종목코드', '종목명', '시장', 'KRX 대조 정규장 종가', '공개 대조 출처'])
               for code, row in sorted(report['rows'].items()):
@@ -81,7 +78,7 @@ jobs:
           index = Path('docs/index.html')
           html = index.read_text(encoding='utf-8')
           anchor = '<p id="regularCloseNote" class="u-research-note" role="status" hidden></p>'
-          link = ('<p class="u-research-note"><a href="archive/regular-close-2026-12-03.csv">'
+          link = ('<p class="u-research-note"><a href="regular-close-2026-12-03.csv">'
                   '2026년 12월 3일 KRX 대조 정규장 종가 (CSV)</a></p>')
           if link not in html:
               if html.count(anchor) != 1:
@@ -95,7 +92,7 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add docs/archive/regular-close-2026-12-03.{json,csv} docs/index.html
+          git add docs/archive/regular-close-2026-12-03.json docs/regular-close-2026-12-03.csv docs/index.html
           if ! git diff --cached --quiet; then
             git commit -m 'Publish recovered December 3 KRX-corroborated closes'
             for attempt in 1 2 3; do
