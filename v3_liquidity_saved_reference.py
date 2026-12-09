@@ -85,6 +85,38 @@ def _amount(row):
         return None
 
 
+def repair_dec03(catalogs, replacement):
+    """Fill only missing Dec 3 turnover from an existing same-basis catalog.
+
+    The caller must verify the replacement uses the operating daily data
+    basis. No network access, price*volume estimates or other-day replacement.
+    Preserve existing valid values and all other sessions.
+    """
+    day = "2026-12-03"
+    if replacement.get("date") != day:
+        raise ValueError("replacement_must_be_dec03")
+    matches = [i for i, c in enumerate(catalogs) if c.get("date") == day]
+    if len(matches) != 1:
+        raise ValueError("missing_or_duplicate_dec03_catalog")
+    i = matches[0]
+    original = catalogs[i]
+    source = replacement["rows"]
+    index = {r["code"]: r for r in source}
+    if len(index) != len(source):
+        raise ValueError("duplicate_replacement_code")
+    rows = []
+    for row in original["rows"]:
+        item = index.get(row["code"])
+        if (_amount(row) is None and item is not None
+                and (item["market"], item["name"]) == (row["market"], row["name"])
+                and _amount(item) is not None):
+            row = dict(row, reference_trading_value_eok=item["reference_trading_value_eok"])
+        rows.append(row)
+    output = list(catalogs)
+    output[i] = dict(original, rows=rows)
+    return output
+
+
 def compare_reference(report, catalogs, expected_sessions):
     """Same-date shadow comparison; never change production or history."""
     diagnostic = diagnose(catalogs, expected_sessions)
@@ -131,12 +163,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalogs", nargs=5, type=Path, required=True)
     parser.add_argument("--sessions", nargs=5, required=True)
+    parser.add_argument("--dec03-turnover-catalog", type=Path, help="Existing verified same-basis Dec 3 catalog only")
     parser.add_argument("--score", type=Path, required=True)
     parser.add_argument("--outdir", type=Path, required=True)
     args = parser.parse_args()
     def read(path):
         return json.loads(path.read_text(encoding="utf-8"))
-    result = compare_reference(read(args.score), [read(p) for p in args.catalogs], args.sessions)
+    catalogs = [read(p) for p in args.catalogs]
+    if args.dec03_turnover_catalog:
+        catalogs = repair_dec03(catalogs, read(args.dec03_turnover_catalog))
+    result = compare_reference(read(args.score), catalogs, args.sessions)
     args.outdir.mkdir(parents=True, exist_ok=True)
     (args.outdir / "v3-liquidity-reference-comparison.json").write_text(
         json.dumps(result, ensure_ascii=False, allow_nan=False)+"\n", encoding="utf-8")
