@@ -75,6 +75,7 @@ class ShortTermTest(unittest.TestCase):
     def test_latest_spike_separate_from_wick(self):
         df=self.wick_frame(days=5)
         df.loc[df.index[-1],'Volume']=500
+        df.loc[df.index[-1],'High']=df['Close'].iloc[-1]+.1  # second spike is not a long upper wick
         ctx=observe(df,df.index[-1].date().isoformat())['candle_context']
         self.assertEqual(ctx['latest_spike']['age_sessions'],0)
         self.assertEqual(ctx['latest_long_upper_wick_spike']['age_sessions'],5)
