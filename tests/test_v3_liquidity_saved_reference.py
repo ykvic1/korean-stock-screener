@@ -1,6 +1,6 @@
 import copy
 import unittest
-from v3_liquidity_saved_reference import diagnose, compare_reference, to_csv, repair_dec03
+from v3_liquidity_saved_reference import diagnose, compare_reference, to_csv, repair_dec03, select_saved_catalogs
 
 DAYS = ["2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08"]
 
@@ -36,6 +36,14 @@ class ReferenceTest(unittest.TestCase):
         self.assertEqual(result["day_reference_counts"][DAYS[1]], 0)
         self.assertEqual(result["observed_count"], 0)
         self.assertTrue(all(r["points"] is None for r in result["rows"].values()))
+
+    def test_select_exact_saved_sessions_without_substitution(self):
+        data = catalogs()
+        older = copy.deepcopy(data[1])
+        data[1]["rows"][0]["reference_trading_value_eok"] = None
+        self.assertEqual(select_saved_catalogs(DAYS, list(reversed(data)) + [older]), data)
+        with self.assertRaisesRegex(ValueError, "missing_saved_catalog_session"):
+            select_saved_catalogs(DAYS, [data[0]] + data[2:])
 
     def test_dec03_only_repair_preserves_other_days_and_valid_values(self):
         data = catalogs()
