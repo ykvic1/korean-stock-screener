@@ -1,6 +1,6 @@
 import copy
 import unittest
-from v3_liquidity_saved_reference import diagnose, compare_reference, to_csv, repair_dec03, select_saved_catalogs
+from v3_liquidity_saved_reference import diagnose, compare_reference, to_csv, repair_dec03, select_saved_catalogs, candidate_operational_report
 
 DAYS = ["2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08"]
 
@@ -74,6 +74,25 @@ class ReferenceTest(unittest.TestCase):
         data[0]["date"] = DAYS[1]
         with self.assertRaises(ValueError):
             diagnose(data, DAYS)
+
+    def test_candidate_operational_rows_and_missing_day(self):
+        data = catalogs()
+        report = {"asof": DAYS[-1], "rows": {
+            row["code"]: {"name": row["name"], "market": row["market"],
+                          "score": 50, "base": 50, "capital_deduction": 0,
+                          "risk_deduction": 0, "available": 100, "rank": i+1}
+            for i, row in enumerate(data[-1]["rows"])}}
+        before = copy.deepcopy(report)
+        c = candidate_operational_report(report, data, DAYS)
+        self.assertEqual(report, before)
+        self.assertFalse(c["liquidity_adjustment"]["production_applied"])
+        self.assertEqual(c["rows"]["000010"]["score"], 53)
+        self.assertEqual(c["rows"]["000010"]["baseline_operational_score"], 50)
+        self.assertEqual(c["rows"]["000010"]["available"], 100)
+        self.assertIsNone(c["rows"]["000030"]["liquidity_points"])
+        for row in data[1]["rows"]:
+            row["reference_trading_value_eok"] = None
+        self.assertIsNone(candidate_operational_report(report, data, DAYS))
 
     def test_reference_export(self):
         data = catalogs()
