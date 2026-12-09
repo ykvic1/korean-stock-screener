@@ -43,15 +43,20 @@ class PrivateDartBackfillPriorityTests(unittest.TestCase):
                         "group: v3-dart-private-historical-event-receipts",
                         workflow)
 
-    def test_historical_collectors_and_existing_market_schedule_remain_intact(self):
+    def test_manual_historical_recovery_and_existing_market_schedule_remain_intact(self):
         regular = (ROOT / ".github/workflows/"
                    "v3-dart-historical-event-receipts.yml").read_text()
         fast = (ROOT / ".github/workflows/"
                 "v3-dart-historical-direct-fastlane.yml").read_text()
         legacy = (ROOT / ".github/workflows/full-market-batches.yml").read_text()
-        self.assertEqual(len(re.findall(r"^    - cron:", regular, re.M)), 12)
-        self.assertIn("'31 * * * *'", fast)
+        # Completed fixed archive: manual recovery only; preserve the lock.
         for workflow in (regular, fast):
+            self.assertNotIn("  schedule:", workflow)
+            self.assertNotIn("  workflow_run:", workflow)
+            self.assertIn("  workflow_dispatch:", workflow)
+            self.assertIn("default: dry_run", workflow)
+            self.assertIn("github.event_name == 'workflow_dispatch' && inputs.mode == 'live'", workflow)
+            self.assertNotIn("github.event_name == 'schedule'", workflow)
             self.assertIn(
                 "group: v3-dart-private-historical-event-receipts",
                 workflow)
