@@ -11,7 +11,7 @@ const finite=n=>typeof n==='number'&&Number.isFinite(n);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const near=(a,b)=>finite(a)&&finite(b)&&Math.abs(a-b)<.00002;
 const round=n=>Math.round((n+Number.EPSILON)*10)/10;
-function validRow(r,day,version=VERSION){
+function validRow(r,day,version=VERSION,liquidityApplied=false){
  if(!r||typeof r.name!=='string'||!['KOSPI','KOSDAQ'].includes(r.market)||
     !finite(r.available)||r.available<0||r.available>100||!r.areas||!r.parts||
     !['unknown','partial'].includes(r.risk_status)||!Array.isArray(r.risk_warnings)||
@@ -34,9 +34,12 @@ function validRow(r,day,version=VERSION){
   points+=p;available+=w;
  }
  if(!near(available,r.available))return false;
+ const lp=r.liquidity_points??null;
+ if(lp!==null&&(!liquidityApplied||version!==VERSION||![-5,-3,-1,1,3,5].includes(lp)||r.liquidity_status!=='reference_observed'))return false;
+ if(lp===null&&Object.hasOwn(r,'liquidity_status')&&!['missing','all_rounded_zero'].includes(r.liquidity_status))return false;
  if(!available)return r.score===null&&r.base===null;
  const legacyStop=version===VERSION?0:r.stop_adjustment;
- return near(points,r.base)&&near(r.score,round(Math.max(0,Math.min(100,r.base-r.capital_deduction+legacyStop-r.risk_deduction))));
+ return near(points,r.base)&&near(r.score,round(Math.max(0,Math.min(100,r.base-r.capital_deduction+legacyStop-r.risk_deduction+(lp??0)))));
 }
 
 function validSessionScope(scope){
@@ -50,6 +53,14 @@ function validSessionScope(scope){
   scope.regular_only_market_history_verified===false&&scope.numeric_agreement_proves_session===false;
 }
 
+function validLiquidity(report){
+ const m=report?.liquidity_adjustment;if(m===undefined)return true;
+ if(!m||m.asof!==report.asof||m.listed_count!==report.listed_total||m.venue_scope_verified!==false||!['applied','pending'].includes(m.status))return false;
+ const n=Object.values(report.rows||{}).filter(r=>r.liquidity_points!=null).length;
+ if(m.observed_count!==n)return false;
+ if(m.status==='pending')return n===0&&m.source===null&&Array.isArray(m.sessions)&&m.sessions.length===0;
+ return n>0&&report.version===VERSION&&['saved_operating_catalog','saved_catalog_plus_dec03_KRX_reference'].includes(m.source)&&Array.isArray(m.sessions)&&m.sessions.length===5&&m.sessions.every((d,i)=>isDay(d)&&(i===0||d>m.sessions[i-1]))&&m.sessions[4]===report.asof;
+}
 function attach(model,report){
  if(!model||!Array.isArray(model.rows)||!report||!ACCEPTED_VERSIONS.has(report.version)||
     report.format!=='compact-parts-v1'||report.status!=='provisional_operational'||
@@ -58,7 +69,7 @@ function attach(model,report){
     (report.session_scope!==undefined&&!validSessionScope(report.session_scope))||
     report.provider_calls!==0||!Number.isInteger(report.listed_total)||report.listed_total<1||report.listed_total>10000||!report.rows||Object.keys(report.rows).some(k=>!/^[0-9A-Z]{6}$/.test(k))||Object.keys(report.rows).length!==report.listed_total||
     Object.entries(BUDGET).some(([k,v])=>report.budgets?.[k]!==v)||
-    Object.values(report.rows).some(r=>!validRow(r,report.asof,report.version)))return 0;
+    !validLiquidity(report)||Object.values(report.rows).some(r=>!validRow(r,report.asof,report.version,report.liquidity_adjustment?.status==='applied')))return 0;
  // A new listing or a renamed/reclassified issuer must never blank the
  // entire market. Quarantine disputed identities, never assign by code alone.
  let n=0;
@@ -84,7 +95,7 @@ function attach(model,report){
   r.v3_operational=v;r.v3_operational_version=report.version;
   r.v3_operational_session_scope=report.session_scope||null;r.v3_operational_market_asof=model.date;n++;
  }
- model.operationalVersion=report.version;return n;
+ model.operationalVersion=report.version;model.operationalLiquidity=report.liquidity_adjustment||null;return n;
 }
 // The price snapshot intentionally omits suspended/newly listed/unpriced
 // issuers. Append them only if today's source date, roster size and every
@@ -155,7 +166,7 @@ function scoreReconciliation(v){
  if(!v||![v.base,v.score,v.capital_deduction,v.stop_adjustment,v.risk_deduction].every(finite))return null;
  const oldStop=v.stop_adjustment;
  return {gross:v.base,capital:v.capital_deduction,stop:oldStop,
-  risk:v.risk_deduction,netDeduction:v.capital_deduction-oldStop+v.risk_deduction,
+  risk:v.risk_deduction,liquidity:v.liquidity_points??null,netDeduction:v.capital_deduction-oldStop+v.risk_deduction-(v.liquidity_points??0),
   final:v.score};
 }
 function reconciliationMarkup(v,compact=false){
@@ -170,6 +181,7 @@ function reconciliationMarkup(v,compact=false){
   '<span class="'+(s.capital>0?'u-score-deduction':'')+'">시총 '+(s.capital>0?'−':'')+n(s.capital)+'</span>'+
   (s.stop!==0?'<span class="'+(s.stop<0?'u-score-deduction':'u-score-bonus')+'">과거 모델 손절보정 '+signed(s.stop)+'</span>':'')+
   '<span class="'+(s.risk>0?'u-score-deduction':'')+'">재무위험 '+(s.risk>0?'−':'')+n(s.risk)+'</span>'+
+  (Object.hasOwn(v,'liquidity_points')?'<span class="'+(s.liquidity<0?'u-score-deduction':s.liquidity>0?'u-score-bonus':'')+'">5거래일 거래대금 '+(s.liquidity===null?'미관측':signed(s.liquidity))+'</span>':'')+
   '<span class="u-score-adjustment">'+netLabel+'</span>'+
   (clamped?'<span class="u-score-clip">0~100점 범위 적용</span>':'')+
   '<strong>최종 '+n(s.final)+'점</strong></div>';
@@ -256,7 +268,7 @@ function markup(r,currentOnly=false){const v=r?.v3_operational;if(!v&&currentOnl
   '<table><thead><tr><th>영역</th><th>점수</th><th>확보/전체</th></tr></thead><tbody>'+Object.entries(BUDGET).map(([a,max])=>
    '<tr><td>'+LABELS[a]+'</td><td>'+(v.areas[a].available>0?v.areas[a].points.toFixed(2):'— (미관측)')+'</td><td>'+v.areas[a].available.toFixed(1)+' / '+max+'</td></tr>').join('')+
   (scoreReconciliation(v)?'<tr class="u-score-table-gross"><th scope="row">영역 합계 (감점 전)</th><td>'+v.base.toFixed(2)+'</td><td>'+v.available.toFixed(1)+' / 100</td></tr>'+
-   '<tr class="u-score-table-deduction"><th scope="row">'+(r.v3_operational_version===VERSION?'시총·재무위험 순감점 (손절 미반영)':'시총·재무위험·과거 손절보정 순감점')+'</th><td>'+
+   '<tr class="u-score-table-deduction"><th scope="row">'+(r.v3_operational_version===VERSION?(Object.hasOwn(v,'liquidity_points')?'시총·재무위험·5일 거래대금 순가감점':'시총·재무위험 순감점 (손절 미반영)'):'시총·재무위험·과거 손절보정 순감점')+'</th><td>'+
     (scoreReconciliation(v).netDeduction>0?'−':scoreReconciliation(v).netDeduction<0?'+':'')+
     Math.abs(scoreReconciliation(v).netDeduction).toFixed(2)+'</td><td>점수 조정 (확보배점 아님)</td></tr>'+
    '<tr class="u-score-table-final"><th scope="row">최종 운영점수</th><td>'+v.score.toFixed(1)+'</td><td>/ 100</td></tr>':'')+

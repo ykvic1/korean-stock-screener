@@ -3280,7 +3280,8 @@ async function load(){
   }
   if($('operationalModelNote'))$('operationalModelNote').textContent=operationalLink.linked?
     (model.operationalVersion?.includes('r1e')?'R1e 잠정 운영모델(손절 미반영)':'R1d 과거 잠정 운영모델(손절 가감점 포함)')+' · 25/30/12.5/12.5/20 · '+operationalLink.linked+
-    '종목 연결 (가격 미관측 '+operationalLink.unpriced+'종목 포함) · 미관측 가점은 보류 · 기존 모델 비교 가능':
+    '종목 연결 (가격 미관측 '+operationalLink.unpriced+'종목 포함) · 미관측 가점은 보류 · 기존 모델 비교 가능'+
+    (model.operationalLiquidity?.status==='applied'?' · 5거래일 거래대금 가감점 반영 '+model.operationalLiquidity.observed_count+'종목 (참고 원천·집계 범위 미확인'+(model.operationalLiquidity.source==='saved_catalog_plus_dec03_KRX_reference'?' · 12/3 KRX 보완':'')+')':model.operationalLiquidity?' · 5거래일 거래대금 가감점 자료 대기':''):
     '신규 운영점수 연결 대기 · 기존 모델을 표시합니다.';
   $('industryResearchContent').innerHTML=
     (industryPrice?industryPrice.html:'<p class="u-muted">동일 시장일 업종 상대강도 집계 자료 동기화 대기 중입니다.</p>')+
