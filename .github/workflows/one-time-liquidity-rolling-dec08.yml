@@ -1,0 +1,27 @@
+name: One-time rolling KRX turnover reference audit
+on:
+  push:
+    branches: [probe/liquidity-rolling-dec08-20261209]
+    paths: [.github/workflows/one-time-liquidity-rolling-dec08.yml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'requests>=2.31,<3' 'pandas>=2,<3' 'exchange-calendars==4.13.1'
+      - name: Offline tests and exact date preflight
+        run: |
+          python -m unittest discover -s tests -p 'test_v3_liquidity_krx_reference.py' -v
+          python v3_liquidity_krx_reference.py --mode dry-run --asof 2026-12-08
+      - name: Compare actual reported amounts for exactly five sessions (aggregates only)
+        env:
+          KRX_API_KEY: ${{ secrets.KRX_API_KEY }}
+        run: python v3_liquidity_krx_reference.py --mode live --asof 2026-12-08
