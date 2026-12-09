@@ -4,20 +4,8 @@ on:
   pull_request:
     paths:
       - .github/workflows/v3-dart-historical-direct-fastlane.yml
-  # Existing hourly fast lane owns the catch-up lock while processing consecutive
-  # 72-call private checkpoint segments. Once 120 months are done, it is a no-op.
-  # One five-hour run may complete the remaining archive; standard short jobs
-  # remain a fail-safe if quota or transport forces another attempt.
-  schedule:
-    - cron: '31 * * * *' # hourly UTC fallback; active long run supersedes short slots
-  # GitHub may delay/drop scheduled events. A successfully completed short
-  # official DART collection is also a safe, source-locked catch-up trigger.
-  # No loop: the short collector does not listen to this workflow.
-  workflow_run:
-    workflows:
-      - V3 Private Historical OpenDART Filing Receipts (Research Only)
-    types: [completed]
-    branches: [main]
+  # Fixed 120-month catch-up is complete. Keep offline validation and
+  # explicit manual resume; no repeating schedule or short-run fan-out.
   push:
     branches: [main]
     paths:
@@ -56,14 +44,8 @@ jobs:
   additional-private-collection:
     needs: offline-safety
     if: >-
-      ${{ github.event_name == 'schedule' ||
-          (github.event_name == 'workflow_dispatch' && inputs.mode == 'live') ||
-          (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'feat(v3.0b): continuous direct DART fast-lane until 120 months')) ||
-          (github.event_name == 'workflow_run' &&
-           github.event.workflow_run.conclusion == 'success' &&
-           github.event.workflow_run.event == 'schedule' &&
-           github.event.workflow_run.head_branch == 'main' &&
-           github.event.workflow_run.head_repository.full_name == github.repository) }}
+      ${{ (github.event_name == 'workflow_dispatch' && inputs.mode == 'live') ||
+          (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'feat(v3.0b): continuous direct DART fast-lane until 120 months')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     # Offline tests never wait for or occupy the private ingestion queue.

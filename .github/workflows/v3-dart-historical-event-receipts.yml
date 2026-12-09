@@ -10,22 +10,9 @@ on:
       - v3_dart_historical_event_receipts.py
       - tests/test_v3_dart_historical_event_receipts.py
       - .github/workflows/v3-dart-historical-event-receipts.yml
-  # Twelve equally spaced private metadata batches per day; max 72 official DART calls
-  # per scheduled run (864/day). Shared private checkpoint; no investment scores.
-  # Push only validates offline; private checkpoints survive interrupted runs.
-  schedule:
-    - cron: '19 0 * * *'  # 09:19 KST
-    - cron: '19 2 * * *'  # 11:19 KST
-    - cron: '19 4 * * *'  # 13:19 KST
-    - cron: '19 6 * * *'  # 15:19 KST
-    - cron: '19 8 * * *'  # 17:19 KST
-    - cron: '19 10 * * *' # 19:19 KST
-    - cron: '19 12 * * *' # 21:19 KST
-    - cron: '19 14 * * *' # 23:19 KST
-    - cron: '19 16 * * *' # 01:19 KST
-    - cron: '19 18 * * *' # 03:19 KST
-    - cron: '19 20 * * *' # 05:19 KST
-    - cron: '19 22 * * *' # 07:19 KST
+  # Fixed 2016-10..2026-09 archive: 120/120 months checkpointed and
+  # selected receipt-metadata structure audited. Retain offline validation
+  # and explicit manual recovery; post-120 months use their own workflow.
   workflow_dispatch:
     inputs:
       mode:
@@ -58,7 +45,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_v3_dart_historical_event_receipts.py' -v
   historical-filing-receipts:
     needs: offline-safety
-    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'live') }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'live' }}
     runs-on: ubuntu-latest
     timeout-minutes: 17
     # Serialize only live writes to the shared receipt checkpoint.
