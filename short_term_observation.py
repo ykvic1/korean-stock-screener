@@ -1,6 +1,64 @@
 """Short-term research observations only; no operational score changes."""
 import numpy as np
 
+def _candle_context(o, h, l, c, v, index):
+    """Small dated aggregates only; never export bars or change scores."""
+    n = len(c)
+    def rounded(x):
+        return round(float(x), 4)
+    def candle(i):
+        span = h[i] - l[i]
+        return {
+            'upper_wick_pct': rounded(100 * (h[i] - max(o[i], c[i])) / span) if span > 0 else None,
+            'close_position_pct': rounded(100 * (c[i] - l[i]) / span) if span > 0 else None,
+            'body_pct': rounded(100 * abs(c[i] - o[i]) / span) if span > 0 else None,
+            'volume_ratio20': rounded(v[i] / np.mean(v[i-20:i])),
+        }
+    def event(i):
+        before = c[i-1]
+        change60 = 100 * (before / c[i-61] - 1)
+        low60 = min(l[i-60:i])
+        high60 = max(h[i-60:i])
+        bottom = change60 <= -10 and before / low60 <= 1.12
+        top = change60 >= 10 and before / high60 >= .90
+        windows = {}
+        for days in (1, 3, 5):
+            if i + days >= n:
+                windows[str(days)] = None
+                continue
+            end = i + days
+            sl = slice(i+1, end+1)
+            windows[str(days)] = {
+                'volume_vs_event_pct': rounded(100 * np.mean(v[sl]) / v[i]),
+                'close_change_pct': rounded(100 * (c[end] / c[i] - 1)),
+                'min_low_vs_event_pct': rounded(100 * (min(l[sl]) / l[i] - 1)),
+                'max_high_vs_event_pct': rounded(100 * (max(h[sl]) / h[i] - 1)),
+                'higher_high_days': int(np.sum(h[i+1:end+1] > h[i:end])),
+                'higher_low_days': int(np.sum(l[i+1:end+1] > l[i:end])),
+                'lower_high_days': int(np.sum(h[i+1:end+1] < h[i:end])),
+                'lower_low_days': int(np.sum(l[i+1:end+1] < l[i:end])),
+                'close_gain_retention_pct': rounded(100 * (c[end] - before) / (c[i] - before)) if c[i] > before else None,
+                'intraday_gain_retention_pct': rounded(100 * (c[end] - before) / (h[i] - before)) if h[i] > before else None,
+            }
+        return {
+            'date': index[i].date().isoformat(), 'age_sessions': n-1-i,
+            **candle(i), 'pre_event_return60_pct': rounded(change60),
+            'pre_event_low60_gap_pct': rounded(100 * (before / low60 - 1)),
+            'pre_event_high60_gap_pct': rounded(100 * (before / high60 - 1)),
+            'location': 'bottom' if bottom else 'top' if top else 'other',
+            'followup': windows,
+        }
+    # The baseline ends BEFORE each event; select events without future information.
+    spikes = [i for i in range(n-10, n) if v[i] / np.mean(v[i-20:i]) >= 2]
+    wicks = [i for i in spikes if h[i] > l[i] and (h[i]-max(o[i], c[i]))/(h[i]-l[i]) >= .5]
+    return {
+        'schema': 'short-term-candle-context-v1',
+        'asof': index[-1].date().isoformat(),
+        'latest': candle(n-1),
+        'latest_spike': event(spikes[-1]) if spikes else None,
+        'latest_long_upper_wick_spike': event(wicks[-1]) if wicks else None,
+    }
+
 def observe(df, asof):
     if len(df)<75 or df.index.has_duplicates or not df.index.is_monotonic_increasing or df.index[-1].date().isoformat()!=asof:
         return None
@@ -48,7 +106,8 @@ def observe(df, asof):
         if not(stop is not None and target is not None and 0<stop<entry<target):
             entry=stop=target=None
     else: entry=None
-    return {'schema':'short-term-observation-v1','asof':asof,'kind':kind,'cross_age':age,
+    return {'candle_context':_candle_context(o,h,l,c,v,df.index[-n:]),
+            'schema':'short-term-observation-v1','asof':asof,'kind':kind,'cross_age':age,
             'body_ratio':ratio,'ma20':round(ma20,2),'ma60':round(ma60,2),
             'volume_day_ratio':round(vr,3),'volume5_vs_prior15':round(float(np.mean(v[-5:])/np.mean(v[-20:-5])),3),
             'obv5_signed_share':round(obv5,4),'money':money,'entry':entry,'stop':stop,'target':target,
