@@ -101,7 +101,7 @@ def make_ledger(catalogs, days, *, repaired=False):
     if not all(result["day_reference_counts"].values()) or not result["observed_count"]:
         return None
     roster = {r["code"]:r for r in catalogs[-1]["rows"]}
-    return {"schema":SCHEMA,"asof":days[-1],"sessions":days,
+    return {"schema":SCHEMA,"asof":days[-1],"sessions":list(days),
             "source":DEC03_SOURCE if repaired else SOURCE,
             **({"repair_blob_sha": DEC03_BLOB_SHA} if repaired else {}),
             "venue_scope_verified":False,"observed_count":result["observed_count"],

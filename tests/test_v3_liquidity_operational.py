@@ -3,7 +3,8 @@ import gzip
 import json
 import unittest
 from hashlib import sha1
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 from tests.test_v3_liquidity_saved_reference import DAYS, catalogs
 from v3_liquidity_operational import (apply_points, make_ledger, refresh_ledger, pending_ledger,
                                       refresh_if_changed, input_digest, DEC03_BLOB_SHA, DEC03_SOURCE, private_dec03)
@@ -142,9 +143,12 @@ class TestOperatingLiquidity(unittest.TestCase):
                 "venue_scope_verified": False, "catalog": replacement}
         raw = gzip.compress(json.dumps(data).encode("utf-8"))
         blob = sha1(b"blob " + str(len(raw)).encode("ascii") + bytes([0]) + raw).hexdigest()
+        storage = Mock()
+        # Offline test runner intentionally has no requests dependency.
+        module = SimpleNamespace(PrivateGitStorage=storage)
         with patch.dict("os.environ", {"V3_PRIVATE_ARCHIVE_REPO": "ykvic1/korean-stock-private-data",
-                                       "V3_PRIVATE_ARCHIVE_TOKEN": "test-only"}), patch(
-                "v3_krx_private_github_backfill.PrivateGitStorage") as storage, patch(
+                                       "V3_PRIVATE_ARCHIVE_TOKEN": "test-only"}), patch.dict(
+                "sys.modules", {"v3_krx_private_github_backfill": module}), patch(
                 "v3_liquidity_operational.DEC03_BLOB_SHA", blob):
             client = storage.return_value
             client.get_content.return_value = (raw, blob)
