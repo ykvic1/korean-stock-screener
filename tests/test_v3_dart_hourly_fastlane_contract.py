@@ -27,18 +27,23 @@ class DartFastLaneContractTests(unittest.TestCase):
                 self.assertIn("needs: offline-safety", live)
                 self.assertRegex(live, r"(?m)^    if:")
                 self.assertIn("inputs.mode == 'live'", live)
-                self.assertIn("github.event_name == 'schedule'", live)
+                self.assertNotIn("github.event_name == 'schedule'", live)
+                self.assertNotIn("schedule:", source)
+                self.assertNotIn("workflow_run:", source)
+                self.assertIn("github.event_name == 'workflow_dispatch'", live)
                 self.assertIn("group: v3-dart-private-historical-event-receipts", live)
                 self.assertIn("cancel-in-progress: false", live)
                 self.assertIn("queue: max", live)
                 self.assertIn("persist-credentials: false", live)
                 self.assertIn("secrets.DART_API_KEY", live)
 
-    def test_hourly_collection_keeps_shared_lock_and_private_stop_gates(self):
+    def test_manual_collection_keeps_shared_lock_and_private_stop_gates(self):
         path=ROOT / ".github/workflows/v3-dart-historical-direct-fastlane.yml"
         source=path.read_text(encoding="utf8")
         collector=(ROOT / "v3_dart_historical_event_receipts.py").read_text(encoding="utf8")
-        self.assertIn("cron: '31 * * * *'",source)
+        self.assertNotIn("schedule:",source)
+        self.assertNotIn("workflow_run:",source)
+        self.assertIn("inputs.mode == 'live'",source)
         self.assertIn("group: v3-dart-private-historical-event-receipts",source)
         self.assertIn("cancel-in-progress: false",source)
         self.assertIn("public_progress_complete",source)

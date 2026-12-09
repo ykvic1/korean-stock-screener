@@ -187,25 +187,27 @@ class ContinuousDARTCatchupTests(unittest.TestCase):
                 max_batches=2)
 
 
-    def test_trusted_short_collector_completion_starts_long_catchup(self):
+    def test_completed_fixed_archive_does_not_fan_out_and_retains_manual_catchup(self):
         fast = Path(".github/workflows/v3-dart-historical-direct-fastlane.yml").read_text(
             encoding="utf-8")
         short = Path(".github/workflows/v3-dart-historical-event-receipts.yml").read_text(
             encoding="utf-8")
-        self.assertIn("V3 Private Historical OpenDART Filing Receipts (Research Only)", fast)
-        self.assertIn("workflow_run:", fast)
-        self.assertIn("types: [completed]", fast)
+        self.assertNotIn("workflow_run:", fast)
+        self.assertNotIn("schedule:", fast)
+        self.assertNotIn("github.event.workflow_run.", fast)
+        self.assertIn("workflow_dispatch:", fast)
+        self.assertIn("default: dry_run", fast)
+        self.assertIn("github.event_name == 'workflow_dispatch' && inputs.mode == 'live'", fast)
         self.assertIn("branches: [main]", fast)
-        self.assertIn("github.event.workflow_run.conclusion == 'success'", fast)
-        self.assertIn("github.event.workflow_run.event == 'schedule'", fast)
-        self.assertIn("github.event.workflow_run.head_branch == 'main'", fast)
-        self.assertIn("github.event.workflow_run.head_repository.full_name == github.repository", fast)
+        self.assertIn("public_progress_complete", fast)
+        self.assertIn("steps.completion.outputs.done == 'false'", fast)
         self.assertIn("group: v3-dart-private-historical-event-receipts", fast)
         self.assertIn("queue: max", fast)
         self.assertIn("cancel-in-progress: false", fast)
         self.assertIn("python v3_dart_continuous_catchup.py", fast)
-        # A one-way completion trigger must not recursively spawn short runs.
+        # Neither retired collector may recursively spawn scheduled runs.
         self.assertNotIn("workflow_run:", short)
+        self.assertNotIn("schedule:", short)
 
 
 if __name__ == "__main__":

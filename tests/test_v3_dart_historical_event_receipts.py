@@ -509,11 +509,9 @@ class HistoricalDARTReceiptTests(unittest.TestCase):
         wf = (base / ".github/workflows/v3-dart-historical-event-receipts.yml").read_text()
         self.assertIn("workflow_dispatch:", wf)
         self.assertIn("default: dry_run", wf)
-        # Code pushes still run offline checks but do not silently spend
-        # another 72 provider calls beyond the twelve scheduled daily budgets.
+        # Completed fixed-window collection is manual-only; pushes validate offline.
         self.assertIn(
-            "if: ${{ github.event_name == 'schedule' || "
-            "(github.event_name == 'workflow_dispatch' && inputs.mode == 'live') }}",
+            "if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'live' }}",
             wf)
         self.assertNotIn("github.event_name == 'push' ||", wf)
         self.assertIn("DART_API_KEY: ${{ secrets.DART_API_KEY }}", wf)
@@ -522,10 +520,10 @@ class HistoricalDARTReceiptTests(unittest.TestCase):
         self.assertIn("Install private Git storage import dependencies", wf)
         self.assertIn("requests>=2.31,<3", wf)
         self.assertIn("group: v3-dart-private-historical-event-receipts", wf)
-        self.assertIn("max 72 official DART calls", wf)
-        self.assertEqual(wf.count("    - cron:"), 12)
-        for hour in range(0, 24, 2):
-            self.assertIn("cron: '19 %d * * *'" % hour, wf)
+        self.assertNotIn("schedule:", wf)
+        self.assertNotIn("workflow_run:", wf)
+        self.assertIn("python -m unittest", wf)
+        self.assertIn("MAX_API_CALLS = 72", (base / "v3_dart_historical_event_receipts.py").read_text())
         self.assertIn("timeout-minutes: 17", wf)
         self.assertIn("cancel-in-progress: false", wf)
         self.assertIn("contents: read", wf)
@@ -541,7 +539,9 @@ class HistoricalDARTReceiptTests(unittest.TestCase):
         self.assertIn("python v3_dart_historical_event_receipts.py", direct)
         self.assertNotIn("schedule:", direct)
         fast = (base / ".github/workflows/v3-dart-historical-direct-fastlane.yml").read_text()
-        self.assertIn("cron: '31 * * * *'", fast)
+        self.assertNotIn("schedule:", fast)
+        self.assertNotIn("workflow_run:", fast)
+        self.assertIn("inputs.mode == 'live'", fast)
         self.assertIn("default: dry_run", fast)
         self.assertIn("startsWith(github.event.head_commit.message", fast)
         self.assertIn("group: v3-dart-private-historical-event-receipts", fast)
