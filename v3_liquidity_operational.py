@@ -5,6 +5,7 @@ A missing whole session or stale ledger leaves the ordinary score unchanged.
 import argparse
 from datetime import date, timedelta
 import json
+from hashlib import sha256
 import subprocess
 from pathlib import Path
 
@@ -121,6 +122,65 @@ def refresh_ledger(catalog, days, *, repo_dir):
     return ledger
 
 
+def _digest(value):
+    return sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,
+                             allow_nan=False, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def input_digest(catalog, days, *, repo_dir):
+    """Bind cache to the exact history search, working catalog and calculator.
+
+    A commit SHA list is cheap to read and binds all historical catalog blobs
+    that saved_git_catalogs could select. Do not rely on date or HEAD alone.
+    """
+    try:
+        revisions = subprocess.check_output(
+            ["git", "-C", str(repo_dir), "log", "-n", "60", "--format=%H",
+             "HEAD", "--", "docs/v22-market-catalog.json"],
+            text=True, encoding="utf-8").splitlines()
+        if not revisions:
+            return None
+        modules = ("v3_liquidity_operational.py", "v3_liquidity_saved_reference.py",
+                   "v3_liquidity_overlay.py", "v3_personal_score_adjustments.py")
+        implementation = {name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+                          for name in modules}
+        return _digest({"sessions": days, "catalog": catalog,
+                        "catalog_revisions": revisions, "implementation": implementation})
+    except (ValueError, OSError, subprocess.CalledProcessError):
+        return None
+
+
+def _cache_valid(ledger, catalog, key):
+    if not key or not isinstance(ledger, dict):
+        return False
+    try:
+        cache = ledger.get("input_cache")
+        body = {k: v for k, v in ledger.items() if k != "input_cache"}
+        if (not isinstance(cache, dict) or cache.get("input_sha256") != key
+                or cache.get("ledger_sha256") != _digest(body)):
+            return False
+        if body.get("status") == "pending":
+            return body == pending_ledger(catalog["date"], "incomplete_same_source_window")
+        roster = {r["code"]: r for r in catalog["rows"]}
+        if len(roster) != len(catalog["rows"]) or len(roster) != catalog["listed_total"]:
+            return False
+        validate(body, {"asof": catalog["date"], "rows": roster})
+        return True
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return False
+
+
+def refresh_if_changed(catalog, days, *, repo_dir, previous=None):
+    """Reuse only an exact, intact same-source result; missing history retries."""
+    key = input_digest(catalog, days, repo_dir=repo_dir)
+    if _cache_valid(previous, catalog, key):
+        return previous, True
+    ledger = refresh_ledger(catalog, days, repo_dir=repo_dir)
+    if key and ledger.get("reason") != "missing_or_invalid_saved_sessions":
+        ledger["input_cache"] = {"input_sha256": key, "ledger_sha256": _digest(ledger)}
+    return ledger, False
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--docs",type=Path,default=Path("docs"))
@@ -136,12 +196,19 @@ def main():
     if len(days)!=5 or days[-1]!=day:
         raise ValueError("invalid_saved_session_window")
     path=root/FILE
-    ledger = refresh_ledger(catalog, days, repo_dir=root.resolve().parent)
-    # Always replace a same-date stale/mixed ledger, even when data are missing.
-    # Keep the file tracked so the existing single publisher can stage it.
-    path.write_text(json.dumps(ledger, ensure_ascii=False, allow_nan=False,
-                               separators=(",", ":")) + "\n", encoding="utf-8")
+    previous = None
+    try:
+        previous = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        pass
+    ledger, hit = refresh_if_changed(catalog, days, repo_dir=root.resolve().parent,
+                                     previous=previous)
+    # Retain the tracked path; do not rewrite an unchanged, validated result.
+    if not hit or not path.is_file():
+        path.write_text(json.dumps(ledger, ensure_ascii=False, allow_nan=False,
+                                   separators=(",", ":")) + "\n", encoding="utf-8")
     print(json.dumps({"status": "pending" if ledger.get("status") == "pending" else "points_saved",
+                      "input_cache_hit": hit,
                       "asof": day, "observed": ledger["observed_count"],
                       "source": ledger["source"], "reason": ledger.get("reason"),
                       "provider_calls": 0}))
