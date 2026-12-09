@@ -151,9 +151,9 @@ function renderCandleContext(card,c){
    card.append(el('p',d+'일 후 · 거래량 '+pct(f.volume_vs_event_pct)+' (급증일 대비) · 종가 '+pct(f.close_change_pct)+' · 최저가 '+pct(f.min_low_vs_event_pct)+' · 최고가 '+pct(f.max_high_vs_event_pct)+' (급증일 각 가격 대비) · 고점 상승/하락 '+f.higher_high_days+'/'+f.lower_high_days+'일 · 저점 상승/하락 '+f.higher_low_days+'/'+f.lower_low_days+'일 · 종가 상승분 유지 '+pct(f.close_gain_retention_pct)+' · 장중 상승분 유지 '+pct(f.intraday_gain_retention_pct),'sub'));
   }
   if(long){
-   const last=[5,3,1].map(d=>e.followup[d]).find(Boolean);
+   const lastDays=[5,3,1].find(d=>e.followup[d]);const last=e.followup[lastDays];
    const hint=e.location==='top'?'고점권 대량 거래 긴 윗꼬리: 매도 압력 경계':e.location==='bottom'?'저점권 대량 거래 긴 윗꼬리: 매물 소화 가능성 관찰':'추세상 위치 불명확: 추가 확인';
-   card.append(el('p',hint+(last?(last.min_low_vs_event_pct<0?' · 급증일 저가 하회 관측':last.volume_vs_event_pct<=85?' · 저가 유지·거래량 완화 관측':' · 저가 유지 관측'):' · 후속 관찰 대기')+' · 실제 매집 확정 아님','warning'));
+   card.append(el('p',hint+(last?(' · '+lastDays+'일 관찰 구간'+(last.min_low_vs_event_pct<0?' · 급증일 저가 하회 관측':last.volume_vs_event_pct<=85?' · 저가 유지·거래량 완화 관측':' · 저가 유지 관측')):' · 후속 관찰 대기')+' · 실제 매집 확정 아님','warning'));
   }
  }
 }
