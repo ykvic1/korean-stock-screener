@@ -1,6 +1,6 @@
 import copy
 import unittest
-from v3_liquidity_saved_reference import diagnose
+from v3_liquidity_saved_reference import diagnose, compare_reference, to_csv
 
 DAYS = ["2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08"]
 
@@ -48,6 +48,27 @@ class ReferenceTest(unittest.TestCase):
         data[0]["date"] = DAYS[1]
         with self.assertRaises(ValueError):
             diagnose(data, DAYS)
+
+    def test_reference_export(self):
+        data = catalogs()
+        report = {"asof": DAYS[-1], "rows": {
+            row["code"]: {"name": row["name"], "market": row["market"],
+                          "score": 50, "base": 50, "capital_deduction": 0,
+                          "risk_deduction": 0, "rank": i+1, "available": 100}
+            for i, row in enumerate(data[-1]["rows"])}}
+        before = copy.deepcopy(report)
+        result = compare_reference(report, data, DAYS)
+        self.assertEqual(result["status"], "reference_comparison")
+        self.assertEqual(result["rows"]["000010"]["candidate_score"], 53)
+        self.assertEqual(result["rows"]["000010"]["liquidity"]["average_reference_eok"], 30)
+        self.assertIn("000010", to_csv(result))
+        self.assertEqual(before, report)
+        for row in data[1]["rows"]:
+            row["reference_trading_value_eok"] = None
+        result = compare_reference(report, data, DAYS)
+        self.assertEqual(result["status"], "waiting_for_complete_window")
+        self.assertTrue(all(r["candidate_rank"] is None and r["candidate_score"] is None
+                            for r in result["rows"].values()))
 
 
 if __name__ == "__main__":
