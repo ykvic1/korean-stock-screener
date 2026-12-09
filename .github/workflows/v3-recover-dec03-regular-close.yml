@@ -1,0 +1,107 @@
+name: Recover 2026-12-03 regular close archive
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/v3-recover-dec03-regular-close.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: v3-recover-dec03-regular-close
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'requests>=2.31,<3' 'numpy>=1.26,<3' 'pandas>=2,<3'
+      - name: Verify dated public price candidates against the private KRX archive
+        env:
+          V3_PRIVATE_ARCHIVE_REPO: ${{ secrets.V3_PRIVATE_ARCHIVE_REPO }}
+          V3_PRIVATE_ARCHIVE_TOKEN: ${{ secrets.V3_PRIVATE_ARCHIVE_TOKEN }}
+        run: |
+          python - <<'PY'
+          import csv
+          from hashlib import sha256
+          import json
+          import os
+          from pathlib import Path
+
+          from v3_dated_market_roster import DatedRosterError, load_dated_listing
+          from v3_forward_daily_prices import OUT as DAILY_STATUS, read_daily
+          from v3_forward_entry import PRIVATE_REPO
+          from v3_krx_private_github_backfill import PrivateGitStorage
+          from v3_regular_close_prices import build
+
+          day, next_day = '2026-12-03', '2026-12-04'
+          raw = Path('docs/archive/data_before_20261205_035226.json').read_bytes()
+          market = json.loads(raw)
+          if market['date'] != day or len(market['stocks']) != 2439:
+              raise SystemExit('historical_market_snapshot_mismatch')
+          if os.getenv('V3_PRIVATE_ARCHIVE_REPO') != PRIVATE_REPO:
+              raise SystemExit('private_destination_unavailable')
+          storage = PrivateGitStorage(PRIVATE_REPO, os.environ['V3_PRIVATE_ARCHIVE_TOKEN'])
+          storage.verify_private()
+          daily = read_daily(day, storage)
+          status = json.loads((DAILY_STATUS / f'{day}.json').read_bytes())
+          if daily is None or status['status'] != 'archived_privately' or daily['source_sha256'] != status['source_sha256']:
+              raise SystemExit('historical_official_source_mismatch')
+          try:
+              frame, digest = load_dated_listing(day)
+          except DatedRosterError as error:
+              if str(error) != 'dated_roster_unavailable':
+                  raise
+              frame, digest = None, None
+          next_frame, next_digest = load_dated_listing(next_day)
+          report = build(market, sha256(raw).hexdigest(), frame, digest, daily,
+                         next_listing=(next_day, next_frame, next_digest))
+          print(json.dumps({key: report[key] for key in
+                            ('asof', 'matched_count', 'requested_count', 'states', 'matches_by_public_source')}))
+          if report['matched_count'] <= 399:
+              raise SystemExit('historical_public_close_coverage_did_not_improve')
+          output = Path(f'docs/archive/regular-close-{day}')
+          output.with_suffix('.json').write_text(
+              json.dumps(report, ensure_ascii=False, separators=(',', ':'), allow_nan=False) + '\n',
+              encoding='utf-8')
+          with output.with_suffix('.csv').open('w', encoding='utf-8-sig', newline='') as handle:
+              writer = csv.writer(handle)
+              writer.writerow(['기준일', '종목코드', '종목명', '시장', 'KRX 대조 정규장 종가', '공개 대조 출처'])
+              for code, row in sorted(report['rows'].items()):
+                  writer.writerow([day, code, row['name'], row['market'], row['close'], row['public_source']])
+
+          index = Path('docs/index.html')
+          html = index.read_text(encoding='utf-8')
+          anchor = '<p id="regularCloseNote" class="u-research-note" role="status" hidden></p>'
+          link = ('<p class="u-research-note"><a href="archive/regular-close-2026-12-03.csv">'
+                  '2026년 12월 3일 KRX 대조 정규장 종가 (CSV)</a></p>')
+          if link not in html:
+              if html.count(anchor) != 1:
+                  raise SystemExit('regular_close_display_anchor_missing')
+              index.write_text(html.replace(anchor, anchor + '\n' + link), encoding='utf-8')
+          PY
+      - name: Publish the historical archive and screener link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/archive/regular-close-2026-12-03.{json,csv} docs/index.html
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish recovered December 3 KRX-corroborated closes'
+            for attempt in 1 2 3; do
+              git pull --rebase origin main
+              if git push origin HEAD:main; then break; fi
+              if [[ "$attempt" == 3 ]]; then exit 1; fi
+            done
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq '.status'
