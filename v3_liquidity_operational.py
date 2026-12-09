@@ -131,7 +131,7 @@ def private_dec03():
     if raw is None:
         return None
     if (blob_sha != DEC03_BLOB_SHA
-            or sha1(b"blob " + str(len(raw)).encode("ascii") + b"\\0" + raw).hexdigest() != DEC03_BLOB_SHA):
+            or sha1(b"blob " + str(len(raw)).encode("ascii") + bytes([0]) + raw).hexdigest() != DEC03_BLOB_SHA):
         raise ValueError("unapproved_dec03_blob")
     data = json.loads(gzip.decompress(raw))
     if (data.get("schema") != "v33-private-dec03-rounded-reference-1"
