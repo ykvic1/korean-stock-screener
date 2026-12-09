@@ -112,3 +112,54 @@ def collect_reference(client, catalog, report, sessions):
     result = compare_krx_reference(catalog, report, days, cohort)
     result["new_provider_calls"] = 10
     return result
+
+
+def main(argv=None):
+    import argparse
+    import json
+    import os
+    from datetime import date, datetime, timedelta, timezone
+    from pathlib import Path
+    from v3_forward_daily_prices import completed_sessions, official_publish_time
+    from official_probe.clients import KRXClient
+
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--mode", choices=("dry-run", "live"), default="dry-run")
+    p.add_argument("--docs", type=Path, default=Path("docs"))
+    p.add_argument("--asof", required=True, help="Explicit completed market date")
+    args = p.parse_args(argv)
+    now = datetime.now(timezone.utc)
+    end = date.fromisoformat(args.asof)
+    if now < official_publish_time(end):
+        raise ValueError("official_market_day_not_yet_available")
+    days = list(completed_sessions(end-timedelta(days=21), end, now))[-5:]
+    if len(days) != 5 or days[-1] != args.asof:
+        raise ValueError("invalid_calendar_window")
+    def read(name):
+        return json.loads((args.docs/name).read_bytes())
+    catalog = read("v22-market-catalog.json")
+    report = read("v3-operational-research-scores.json")
+    _inputs(catalog, report, days)
+    if args.mode == "dry-run":
+        result = {"status":"ready_for_bounded_reference_audit", "asof":args.asof,
+                  "sessions":days, "listed_count":catalog["listed_total"],
+                  "new_provider_calls":0, "production_scoring_allowed":False}
+    else:
+        key = os.getenv("KRX_API_KEY", "").strip()
+        if not key:
+            raise ValueError("krx_api_key_not_configured")
+        result = collect_reference(KRXClient(key), catalog, report, days)
+    print(json.dumps(result, sort_keys=True, allow_nan=False))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        # Never log private response contents, credentials, or individual amounts.
+        from v3_krx_money_backfill import _safe_source_failure_diagnostics
+        print(__import__("json").dumps({"status":"blocked",
+            "reason": "rolling_reference_audit_failed",
+            **_safe_source_failure_diagnostics(exc),
+            "production_scoring_allowed":False}, sort_keys=True))
+        raise SystemExit(1) from None
