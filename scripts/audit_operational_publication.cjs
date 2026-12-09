@@ -49,7 +49,7 @@ function audit(docs){
  for(const {r} of model.rows){
   const source=report.rows[r.code],v=r.v3_operational;
   assert.strictEqual(v,source,'same score object in details');
-  assert.equal(operational.validRow(v,report.asof,report.version),true,'detail validator');
+  assert.equal(operational.validRow(v,report.asof,report.version,report.liquidity_adjustment?.status==='applied'),true,'detail validator');
   const composite=operational.composite(r);
   assert.equal(composite.available,source.available,'displayed available');
   assert.equal(composite.earned,source.base,'displayed total');

@@ -7,6 +7,7 @@ from datetime import date, timedelta
 import gzip
 import json
 import os
+import subprocess
 from pathlib import Path
 
 from v3_liquidity_saved_reference import diagnose, saved_git_catalogs, repair_dec03
@@ -130,7 +131,7 @@ def main():
     path=root/FILE
     try:
         catalogs=saved_git_catalogs(days,repo_dir=root.resolve().parent)
-    except (ValueError, OSError):
+    except (ValueError, OSError, subprocess.CalledProcessError):
         print(json.dumps({"status":"pending_missing_saved_sessions","asof":day}))
         return
     # The current working catalog may have been refreshed in this run.

@@ -37,6 +37,9 @@ on:
       - scripts/audit_operational_publication.cjs
       - tests/test_v3_operational_publication_audit.py
       - v3_operational_research_score.py
+      - v3_liquidity_operational.py
+      - v3_liquidity_saved_reference.py
+      - tests/test_v3_liquidity_operational.py
       - v3_noncalendar_annual_parts.py
       - docs/v3-noncalendar-verified-metrics.json
       - v3_price_outcome_triage.py
@@ -89,6 +92,9 @@ on:
       - scripts/audit_operational_publication.cjs
       - tests/test_v3_operational_publication_audit.py
       - v3_operational_research_score.py
+      - v3_liquidity_operational.py
+      - v3_liquidity_saved_reference.py
+      - tests/test_v3_liquidity_operational.py
       - v3_noncalendar_annual_parts.py
       - docs/v3-noncalendar-verified-metrics.json
       - v3_price_outcome_triage.py
@@ -137,6 +143,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Test the changed liquidity calculation only
+        run: python -m unittest tests.test_v3_liquidity_operational tests.test_v3_liquidity_saved_reference
       - name: Reconcile the retained issuer ledger in the offline workspace
         run: |
           python v3_dart_cashflow_factor_preview.py --mode write --defer-source-lag
@@ -186,12 +194,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Install existing exchange-calendar dependency
+        run: python -m pip install 'exchange-calendars==4.13.1' 'requests>=2.31,<3'
       - name: Recompute from saved ledgers without provider calls or collection locks
         id: recompute
+        env:
+          V3_PRIVATE_ARCHIVE_REPO: ${{ secrets.V3_PRIVATE_ARCHIVE_REPO }}
+          V3_PRIVATE_ARCHIVE_TOKEN: ${{ secrets.V3_PRIVATE_ARCHIVE_TOKEN }}
         run: |
+          python v3_liquidity_operational.py
           result=$(python v3_operational_research_score.py)
           echo "$result"
           if [[ $(jq -r '.status // empty' <<< "$result") == waiting_for_aligned_daily_sources ]]; then
@@ -208,17 +223,21 @@ jobs:
       - name: Publish parallel model and append versioned observations
         id: publish_scores
         if: steps.recompute.outputs.waiting != 'true'
+        env:
+          V3_PRIVATE_ARCHIVE_REPO: ${{ secrets.V3_PRIVATE_ARCHIVE_REPO }}
+          V3_PRIVATE_ARCHIVE_TOKEN: ${{ secrets.V3_PRIVATE_ARCHIVE_TOKEN }}
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add docs/v3-operational-research-scores.json docs/v3-operational-research-scores.csv docs/v3-operational-research-comparison.json docs/v3-operational-evidence-priority.json docs/v3-operational-model-diagnostics.json docs/v3-price-outcome-triage.json docs/v3-trading-status.json docs/score-history/
+          git add docs/v3-liquidity-points.json docs/v3-operational-research-scores.json docs/v3-operational-research-scores.csv docs/v3-operational-research-comparison.json docs/v3-operational-evidence-priority.json docs/v3-operational-model-diagnostics.json docs/v3-price-outcome-triage.json docs/v3-trading-status.json docs/score-history/
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'Publish R1d operational research scores and recovery bounds'
           for attempt in 1 2 3; do
             git pull --rebase origin main
             # Re-read newly merged input data before publishing; a failure
             # leaves the previously published scores untouched.
+            python v3_liquidity_operational.py
             result=$(python v3_operational_research_score.py)
             echo "$result"
             if [[ $(jq -r '.status // empty' <<< "$result") == waiting_for_aligned_daily_sources ]]; then
@@ -232,7 +251,7 @@ jobs:
             python v3_trading_status.py --mode write
             python v3_trading_status.py --mode verify
             python v3_operational_publication_audit.py
-            git add docs/v3-operational-research-scores.json docs/v3-operational-research-scores.csv docs/v3-operational-research-comparison.json docs/v3-operational-evidence-priority.json docs/v3-operational-model-diagnostics.json docs/v3-price-outcome-triage.json docs/v3-trading-status.json docs/score-history/
+            git add docs/v3-liquidity-points.json docs/v3-operational-research-scores.json docs/v3-operational-research-scores.csv docs/v3-operational-research-comparison.json docs/v3-operational-evidence-priority.json docs/v3-operational-model-diagnostics.json docs/v3-price-outcome-triage.json docs/v3-trading-status.json docs/score-history/
             if ! git diff --cached --quiet; then git commit --amend --no-edit; fi
             if git push origin HEAD:main; then
               echo "changed=true" >> "$GITHUB_OUTPUT"
