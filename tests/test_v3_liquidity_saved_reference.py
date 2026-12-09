@@ -1,6 +1,6 @@
 import copy
 import unittest
-from v3_liquidity_saved_reference import diagnose, compare_reference, to_csv
+from v3_liquidity_saved_reference import diagnose, compare_reference, to_csv, repair_dec03
 
 DAYS = ["2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08"]
 
@@ -36,6 +36,24 @@ class ReferenceTest(unittest.TestCase):
         self.assertEqual(result["day_reference_counts"][DAYS[1]], 0)
         self.assertEqual(result["observed_count"], 0)
         self.assertTrue(all(r["points"] is None for r in result["rows"].values()))
+
+    def test_dec03_only_repair_preserves_other_days_and_valid_values(self):
+        data = catalogs()
+        replacement = copy.deepcopy(data[1])
+        data[1]["rows"][0]["reference_trading_value_eok"] = None
+        replacement["rows"][1]["reference_trading_value_eok"] = 99
+        data[1]["rows"][3]["reference_trading_value_eok"] = None
+        replacement["rows"][3]["name"] = "wrong issuer"
+        before = copy.deepcopy(data)
+        repaired = repair_dec03(data, replacement)
+        self.assertEqual(data, before)
+        self.assertEqual(repaired[1]["rows"][0]["reference_trading_value_eok"], 30)
+        self.assertEqual(repaired[1]["rows"][1]["reference_trading_value_eok"], .3)
+        self.assertIsNone(repaired[1]["rows"][3]["reference_trading_value_eok"])
+        self.assertEqual(repaired[0], data[0])
+        self.assertEqual(repaired[2:], data[2:])
+        with self.assertRaises(ValueError):
+            repair_dec03(data, data[0])
 
     def test_identity_date_and_rounded_ties(self):
         data = catalogs()
