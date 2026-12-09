@@ -56,8 +56,10 @@ jobs:
               storage = PrivateGitStorage(os.environ["V3_PRIVATE_ARCHIVE_REPO"],os.environ["V3_PRIVATE_ARCHIVE_TOKEN"])
               storage.verify_private()
               existing,_ = storage.get_content(dest)
-              if existing is not None:
-                  print(json.dumps({"status":"private_comparison_already_saved","new_provider_calls":0}))
+              repair_dest = "derived/liquidity-dec03-repair/2026-12-03.json.gz"
+              existing_repair,_ = storage.get_content(repair_dest)
+              if existing is not None and existing_repair is not None:
+                  print(json.dumps({"status":"private_repair_and_comparison_already_saved","new_provider_calls":0}))
                   raise SystemExit(0)
               if not os.environ.get("KRX_API_KEY"):
                   raise ValueError("missing_existing_key")
@@ -103,10 +105,27 @@ jobs:
                                | {"points":r["liquidity"]["points"],"status":r["liquidity"]["status"]}
                                for k,r in comparison["rows"].items()}}
               blob=gzip.compress(json.dumps(private,ensure_ascii=False,allow_nan=False,separators=(",",":")).encode(),mtime=0)
-              storage.put_new(dest,blob,"Retain Dec 3 only liquidity comparison")
-              stored,_=storage.get_content(dest)
-              if stored!=blob:
-                  raise ValueError("private_readback_mismatch")
+              if existing is None:
+                  storage.put_new(dest,blob,"Retain Dec 3 only liquidity comparison")
+                  stored,_=storage.get_content(dest)
+                  if stored!=blob:
+                      raise ValueError("private_readback_mismatch")
+              else:
+                  previous=json.loads(gzip.decompress(existing))
+                  if previous["rows"]!=private["rows"]:
+                      raise ValueError("private_reference_changed")
+              # The user requested recovery of this single missing day. Keep only
+              # rounded reference values privately for reuse in overlapping windows.
+              # Do not persist raw API response, exact won amount or public daily data.
+              snapshot={"schema":"v33-private-dec03-rounded-reference-1",
+                        "source":"KRX_ACC_TRDVAL_reference","venue_scope_verified":False,
+                        "catalog":replacement}
+              repair_blob=gzip.compress(json.dumps(snapshot,ensure_ascii=False,allow_nan=False,separators=(",",":")).encode(),mtime=0)
+              if existing_repair is None:
+                  storage.put_new(repair_dest,repair_blob,"Save single missing Dec 3 rounded reference privately")
+              if storage.get_content(repair_dest)[0]!=repair_blob:
+                  raise ValueError("repair_readback_mismatch")
+              summary["private_single_day_rounded_reference_saved"]=True
               print(json.dumps(summary,sort_keys=True))
           except Exception:
               print(json.dumps({"status":"dec03_recovery_or_private_save_failed","production_applied":False}))
