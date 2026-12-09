@@ -161,7 +161,7 @@ def build(report,comparison,catalog):
     # never restore a stop adjustment under any diagnosis or ranking.
     historical_stop=report['version']=='v3-stable-r1d-operational-research'
     without={c:rounded(max(0,min(100,rows[c]['base']-rows[c]['capital_deduction']+
-                         (rows[c]['stop_adjustment'] if historical_stop else 0))))
+                         (rows[c]['stop_adjustment'] if historical_stop else 0)+(rows[c].get('liquidity_points') or 0))))
              for c in eligible}
     ordered=sorted(eligible,key=lambda c:(-without[c],-rows[c]['available'],c))
     counter_ranks={c:i for i,c in enumerate(ordered,1)}

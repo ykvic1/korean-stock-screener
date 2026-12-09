@@ -30,7 +30,11 @@ def score_parts(parts, row, omitted=None):
     if not available:
         return None, None, available
     base = round(sum(points for points, _ in area_totals), 6)
-    adjusted = base - row["capital_deduction"] - row["risk_deduction"]
+    # Hold the approved external adjustment constant in every FCF variant.
+    liquidity = row.get("liquidity_points")
+    if liquidity is not None and (type(liquidity) is not int or liquidity not in (-5,-3,-1,1,3,5)):
+        raise ValueError("invalid frozen liquidity adjustment")
+    adjusted = base - row["capital_deduction"] - row["risk_deduction"] + (liquidity or 0)
     return rounded(max(0, min(100, adjusted))), base, available
 
 
@@ -117,6 +121,7 @@ def audit_snapshot(path):
             }
             for name, factor in CANDIDATES.items()
         },
+        "liquidity_adjustment_held_constant": snapshot.get("liquidity_adjustment", {}).get("status") == "applied",
         "performance_validated": False,
         "reweighting_authorized": False,
     }

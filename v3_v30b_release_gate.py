@@ -151,6 +151,23 @@ def r1d_public_reconciles(report: Any, comparison: Any,
                 return None
     counts = {"ranked_count": 0, "available_100_count": 0,
               "available_95_count": 0, "available_90_count": 0}
+    liquidity=report.get('liquidity_adjustment')
+    applied=False
+    observed=0
+    if liquidity is not None:
+        if (not isinstance(liquidity,dict) or liquidity.get('asof')!=day
+                or liquidity.get('listed_count')!=total or liquidity.get('venue_scope_verified') is not False
+                or liquidity.get('status') not in ('applied','pending')):
+            return None
+        applied=liquidity['status']=='applied'
+        if applied:
+            sessions=liquidity.get('sessions')
+            if (report['version']!=R1E_VERSION or not isinstance(sessions,list) or len(sessions)!=5
+                    or any(not _valid_iso_day(d) for d in sessions) or sessions!=sorted(set(sessions)) or sessions[-1]!=day
+                    or liquidity.get('source') not in ('saved_operating_catalog','saved_catalog_plus_dec03_KRX_reference')):
+                return None
+        elif liquidity.get('source') is not None or liquidity.get('sessions')!=[]:
+            return None
     ranked = []
     def number(value):
         return type(value) in (int, float) and math.isfinite(value)
@@ -207,6 +224,13 @@ def r1d_public_reconciles(report: Any, comparison: Any,
         if (item.get("oldest_asof") != (min(all_dates) if all_dates else None)
             or item["asof"] != (max(all_dates) if all_dates else day)):
             return None
+        lp=item.get('liquidity_points')
+        if lp is not None:
+            if not applied or type(lp) is not int or lp not in (-5,-3,-1,1,3,5) or item.get('liquidity_status')!='reference_observed':
+                return None
+            observed+=1
+        elif liquidity is not None and item.get('liquidity_status') not in ('missing','all_rounded_zero'):
+            return None
         if not available:
             if item.get("score") is not None or item.get("base") is not None or item.get("rank") is not None:
                 return None
@@ -215,7 +239,7 @@ def r1d_public_reconciles(report: Any, comparison: Any,
                 return None
             old_stop = item["stop_adjustment"] if report["version"] == R1D_VERSION else 0
             expected = max(0, min(100, points - item["capital_deduction"] +
-                                  old_stop - item["risk_deduction"]))
+                                  old_stop - item["risk_deduction"] + (lp or 0)))
             rounded = math.floor((expected + 2.220446049250313e-16) * 10 + .5) / 10
             if not near(item["score"], rounded):
                 return None
@@ -230,6 +254,8 @@ def r1d_public_reconciles(report: Any, comparison: Any,
             ranked, key=lambda x: (-x[1], -x[2], x[0])), 1):
         if supplied != rank:
             return None
+    if liquidity is not None and (liquidity.get('observed_count')!=observed or (applied and observed==0)):
+        return None
     counts["ranked_count"] = len(ranked)
     if any(coverage.get(k) != v for k, v in counts.items()):
         return None

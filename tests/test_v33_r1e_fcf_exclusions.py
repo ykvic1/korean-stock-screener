@@ -47,6 +47,20 @@ class FrozenR1eExclusionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "score does not reconstruct"):
             prepare(snapshot)
 
+    def test_liquidity_held_constant_for_exclusion(self):
+        first = row(2, 2, 0, cap=.1, risk=.2)
+        second = row(1, 0, 2, cap=.2, risk=.1)
+        first.update(liquidity_points=-1, score=.7)
+        second.update(liquidity_points=3, score=4.7)
+        snapshot={"asof":DAY,"version":VERSION,"format":"compact-parts-v1",
+                  "listed_total":2,"rows":{"000001":first,"000002":second}}
+        cohorts, original=prepare(snapshot)
+        self.assertEqual(original, ["000002","000001"])
+        self.assertEqual(cohorts["omit_fcf_yield"], ["000002","000001"])
+        second["liquidity_points"]=9
+        with self.assertRaisesRegex(ValueError,"invalid frozen liquidity adjustment"):
+            prepare(snapshot)
+
     def test_actual_frozen_baseline_and_common_cohort(self):
         result = audit_snapshot(SCORE_PATH)
         self.assertFalse(result["performance_validated"])

@@ -646,14 +646,17 @@ def can_hold_previous_during_temporal_lag(market,catalog,ledger,history,previous
 
 def to_csv(report):
     out=StringIO(newline='');w=csv.writer(out,lineterminator='\n')
+    liquidity=report.get('liquidity_adjustment')
     w.writerow(['운영순위','종목코드','종목명','시장','모델버전','잠정운영점수','관측합계','확보배점','기준일','가장오래된기준일',
         '시총감점','손절보정_미적용','재무위험감점','재무위험상태','기존점수','기존순위','직전운영모델점수','직전운영모델순위']+
-        [a+'_'+k for a in BUDGET for k in ('점수','확보배점')])
+        [a+'_'+k for a in BUDGET for k in ('점수','확보배점')]+
+        (['거래대금가감점','거래대금상태','가감점전운영점수','가감점전운영순위','거래대금원천'] if liquidity else []))
     for code,r in sorted(report['rows'].items(),key=lambda x:x[1]['rank'] or 100000):
         w.writerow([r['rank'],code,r['name'],r['market'],VERSION,r['score'],r['base'],r['available'],r['asof'],r['oldest_asof'],
             r['capital_deduction'],r['stop_adjustment'],r['risk_deduction'],r['risk_status'],r['legacy_score'],r['legacy_rank'],
             r['prior_operational_score'],r['prior_operational_rank']]+
-            [r['areas'][a][k] for a in BUDGET for k in ('points','available')])
+            [r['areas'][a][k] for a in BUDGET for k in ('points','available')]+
+            ([r['liquidity_points'],r['liquidity_status'],r['baseline_operational_score'],r['baseline_operational_rank'],liquidity['source']] if liquidity else []))
     return out.getvalue()
 
 
@@ -712,6 +715,10 @@ def main():
                  operating_comparative_source=operating_source,
                  original_revenue_source=original_source,
                  current_source_hashes=source_hashes,**basis_inputs)
+    from v3_liquidity_operational import FILE as LIQUIDITY_FILE, apply_points
+    liquidity_ledger=read(LIQUIDITY_FILE) if (root/LIQUIDITY_FILE).exists() else None
+    if apply_points(report,liquidity_ledger):
+        source_hashes[LIQUIDITY_FILE]=sha256((root/LIQUIDITY_FILE).read_bytes()).hexdigest()
     report['source_hashes']=source_hashes
     if revenue_2022_source is not None:
         report['source_hashes'][revenue_2022_file]=sha256((root/revenue_2022_file).read_bytes()).hexdigest()
@@ -740,7 +747,8 @@ def main():
                      'v3_dart_original_revenue_recovery.py',
                      'v3_dart_reviewed_fcf_comparative.py','v3_dart_cashflow_factor_preview.py',
                      'v3_reviewed_annual_flows.py','v3_noncalendar_annual_parts.py',
-                     'v3_dart_reviewed_ordinary_eps.py','session_policy.py','v3_aftermarket_cutoff.py')}
+                     'v3_dart_reviewed_ordinary_eps.py','session_policy.py','v3_aftermarket_cutoff.py',
+                     'v3_liquidity_operational.py','v3_liquidity_saved_reference.py','v3_liquidity_overlay.py')}
     report['factor_state_sha256']=sha256(json.dumps(
         {code:row['parts'] for code,row in report['rows'].items()},
         sort_keys=True,separators=(',',':')).encode()).hexdigest()

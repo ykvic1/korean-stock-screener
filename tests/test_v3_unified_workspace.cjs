@@ -307,17 +307,23 @@ assert.ok(source.includes("'가격 미관측'"));
   '../docs/v3-operational-research-scores.json'),'utf8'));
  const issuer=report.rows['036890'];
  assert.equal(issuer.name,'진성티이씨');
- assert.ok(operational.validRow(issuer,report.asof,report.version));
+ const liquidityApplied=report.liquidity_adjustment?.status==='applied';
+ assert.ok(operational.validRow(issuer,report.asof,report.version,liquidityApplied));
  if(report.version===operational.VERSION){
   assert.equal(issuer.stop_adjustment,0);
   assert.equal(Object.values(report.rows).filter(x=>x.stop_adjustment!==0).length,0);
-  assert.equal(operational.validRow({...issuer,stop_adjustment:-1},report.asof,report.version),false,
+  assert.equal(operational.validRow({...issuer,stop_adjustment:-1},report.asof,report.version,liquidityApplied),false,
    'R1e rejects nonzero stop adjustment even if the displayed total is unchanged');
  }
  const score=operational.scoreReconciliation(issuer);
  assert.ok(score&&Math.abs(score.gross-
   Object.values(issuer.areas).reduce((sum,a)=>sum+a.points,0))<.00002);
- assert.equal(score.netDeduction,score.capital-score.stop+score.risk);
+ assert.equal(score.netDeduction,score.capital-score.stop+score.risk-(score.liquidity??0));
+ if(liquidityApplied&&issuer.liquidity_points!=null){
+  assert.equal(score.liquidity,issuer.liquidity_points);
+  assert.equal(operational.validRow({...issuer,liquidity_points:9},report.asof,report.version,true),false);
+  assert.match(operational.reconciliationMarkup(issuer,true),/5거래일 거래대금/);
+ }
  assert.equal(score.final,Math.round((Math.max(0,Math.min(100,
   score.gross-score.netDeduction))+Number.EPSILON)*10)/10);
  const card=operational.reconciliationMarkup(issuer,true);
