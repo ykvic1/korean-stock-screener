@@ -161,7 +161,7 @@ function render(){
  if(!filtered.length)host.append(el('p',mode==='name'?'일치하는 종목이 없습니다.':mode==='breakout'?'게시 데이터에서 돌파 신호가 확인되지 않았습니다.':mode==='context'?'현재 자료에서 해당 잠정 유형 후보를 확인하지 못했습니다.':'가격·손익비 조건을 모두 충족하는 종목이 없습니다. 검색 조건을 조정하세요.'));
  for(const x of filtered.slice(0,shown)){
  const {r,p}=x,card=el('article',null,'item');
- const heading=el('div',null,'heading');const pricePending=r.short_term_price_available===false;const priceLabel='스크리너 기준 종가';const acceptable=!pricePending&&p&&p.rr>=defaults.rr&&p.risk<=defaults.risk&&r.trading_eok>=defaults.money&&r.one_day_volume_ratio>=defaults.volume;const waiting=!!p&&p.rr>=defaults.rr&&p.risk<=defaults.risk&&(r.trading_eok==null||r.one_day_volume_ratio==null)&&!(r.trading_eok!=null&&r.trading_eok<defaults.money)&&!(r.one_day_volume_ratio!=null&&r.one_day_volume_ratio<defaults.volume);heading.append(el('h3',r.name+' ('+r.code+')'),el('strong',pricePending?'기준일 종가 미확인':waiting?'자료 확인 대기':!acceptable?'관망':x.entryBasis==='종가'?'매수 검토':'눌림목 대기','decision'));card.append(heading);
+ const heading=el('div',null,'heading');const pricePending=r.short_term_price_available===false;const priceLabel='오전 게시본 종가';const acceptable=!pricePending&&p&&p.rr>=defaults.rr&&p.risk<=defaults.risk&&r.trading_eok>=defaults.money&&r.one_day_volume_ratio>=defaults.volume;const waiting=!!p&&p.rr>=defaults.rr&&p.risk<=defaults.risk&&(r.trading_eok==null||r.one_day_volume_ratio==null)&&!(r.trading_eok!=null&&r.trading_eok<defaults.money)&&!(r.one_day_volume_ratio!=null&&r.one_day_volume_ratio<defaults.volume);heading.append(el('h3',r.name+' ('+r.code+')'),el('strong',pricePending?'기준일 종가 미확인':waiting?'자료 확인 대기':!acceptable?'관망':x.entryBasis==='종가'?'매수 검토':'눌림목 대기','decision'));card.append(heading);
  if(x.context){const types=x.context.kinds.map(k=>contextLabels[k]);card.append(el('p',types.length?types.join(' · '):'추세상 위치 유형 미확인','reason'));if(mode==='context')card.append(el('p',x.passes?'현재 검색조건 충족':x.pending?'자료 확인 대기':'현재 검색조건 미충족 · 관찰용','sub'));if(x.context.evidence.length)card.append(el('p',x.context.evidence.join(' · '),'sub'));if(x.context.candles)renderCandleContext(card,x.context.candles);card.append(el('p',x.context.note,'warning'));}
  if(x.kinds?.includes('breakout'))card.append(el('p','돌파 신호 · '+(mode==='breakout'?(x.passes?'현재 검색조건 충족':x.pending?'자료 확인 대기':'현재 검색조건 미충족'):'게시 데이터 기준'),'reason'));
  if(!p){if(x.reasons?.length)card.append(el('p',x.reasons.join(' · '),'reason'));card.append(el('p','자동 가격 산출 불가 · 기준일/가격/거래량/지지·저항 또는 신호 조건 부족','warning'));if(pos(r.price))card.append(el('p',priceLabel+' '+fmt(r.price)+'원','sub'));host.append(card);continue;}
@@ -195,7 +195,7 @@ async function load(){
  defaultCount=filterRows(rows,defaults).filter(x=>x.passes).length;
  const missingMoney=universe.filter(r=>r.trading_eok==null).length;
  const eligible=rows.filter(x=>x.plans.length).length;
- $('status').textContent=data.date+' 스크리너 기준 종가 '+fmt(available)+'/'+fmt(universe.length)+'종목'+
+ $('status').textContent=data.date+' 오전 게시본 종가 '+fmt(available)+'/'+fmt(universe.length)+'종목'+
   (data.price_regular_session_verified===true?' · 원천 정규장 검증 완료':' · 원천 정규장 여부 별도 미검증')+
   (available<universe.length?' · 기준일 종가 미확인 '+fmt(universe.length-available)+'종목':'')+
   (missingMoney?' · 거래대금 미확인 '+fmt(missingMoney)+'종목':'');
