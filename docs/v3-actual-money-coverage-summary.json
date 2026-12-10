@@ -3,9 +3,9 @@
   "comparison_window_coverage": {
     "complete_window_is_not_full_six_point_eligibility": true,
     "daily_comparison_eligible_issuers": {
-      "120": 2409,
-      "20": 2468,
-      "240": 2305,
+      "120": 2415,
+      "20": 2470,
+      "240": 2309,
       "60": 2446
     },
     "issuer_window_flags_or_amounts_published": false,
@@ -21,56 +21,55 @@
     "complete_structure_not_full_100_observation": true,
     "full_weight_issuers": {
       "concentration_quality": 2459,
-      "correction_contraction": 2356,
-      "persistence": 2009,
-      "up_down_asymmetry": 2368,
+      "correction_contraction": 2366,
+      "persistence": 2010,
+      "up_down_asymmetry": 2379,
       "weekly_structure_increment": 2023
     },
     "observed_issuers": {
-      "concentration_quality": 2470,
-      "correction_contraction": 2356,
-      "persistence": 2470,
-      "up_down_asymmetry": 2368,
+      "concentration_quality": 2472,
+      "correction_contraction": 2366,
+      "persistence": 2472,
+      "up_down_asymmetry": 2379,
       "weekly_structure_increment": 2023
     },
     "partial_weight_not_renormalized": true,
-    "structure_only_issuers": 461
+    "structure_only_issuers": 462
   },
   "coverage_gap_diagnostic": {
-    "fresh_unscored_issuers": 585,
-    "full_fresh_evidence_issuers": 2009,
+    "fresh_unscored_issuers": 584,
+    "full_fresh_evidence_issuers": 2010,
     "incomplete_periods_do_not_prove_recent_listing": true,
     "issuer_amounts_or_coverage_timeseries_published": false,
     "reason_pair_counts": {
-      "complete__incomplete_periods": 293,
+      "complete__incomplete_periods": 297,
       "incomplete_periods__complete": 11,
-      "incomplete_periods__incomplete_periods": 276,
+      "incomplete_periods__incomplete_periods": 272,
       "incomplete_periods__zero_baseline": 1,
-      "zero_baseline__complete": 2,
+      "zero_baseline__complete": 1,
       "zero_baseline__zero_baseline": 2
     },
     "zero_baseline_is_unavailable_not_zero_points": true
   },
   "daily_repair_observation": {
-    "added_issuer_cohorts": 2309,
+    "added_issuer_cohorts": 2298,
     "examined_windows": 95,
     "original_archives_preserved": true,
     "prices_or_directions_repaired": false
   },
-  "eligible_issuers": 2010,
+  "eligible_issuers": 2011,
   "history_shape_diagnostic": {
     "does_not_identify_listing_or_gap_cause": true,
     "issuer_dates_or_source_series_published": false,
     "pair_counts": {
       "complete__complete": 2013,
       "complete__internal_missing": 6,
-      "complete__tail_only_missing": 287,
+      "complete__tail_only_missing": 291,
       "internal_missing__complete": 2,
       "internal_missing__internal_missing": 91,
-      "no_observed_history__tail_only_missing": 1,
       "tail_only_missing__complete": 10,
       "tail_only_missing__internal_missing": 15,
-      "tail_only_missing__tail_only_missing": 169
+      "tail_only_missing__tail_only_missing": 166
     }
   },
   "investment_score_certified": false,
