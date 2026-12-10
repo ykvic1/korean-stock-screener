@@ -1,0 +1,23 @@
+{
+  "schema": "v3-forward-opening-evidence-1",
+  "score_asof": "2026-12-09",
+  "score_observation_sha256": "d9e446122adfb7d890b57ed44e0decc072cb2d5bcc38059eae71306cda2b2eac",
+  "score_captured_at_utc": "2026-12-09T18:38:52.688008+00:00",
+  "listed_count": 2594,
+  "ranked_count": 2575,
+  "entry_session_candidate": "2026-12-10",
+  "regular_open_utc": "2026-12-10T00:00:00+00:00",
+  "regular_close_utc": "2026-12-10T06:30:00+00:00",
+  "horizon_target_dates": {
+    "1": "2027-01-10",
+    "2": "2027-02-10",
+    "3": "2027-03-10",
+    "6": "2027-06-10",
+    "12": "2027-12-10"
+  },
+  "session_calendar_source": "xkrx_candidate_with_announced_overrides",
+  "issuer_continuity_certified": false,
+  "adjusted_entry_prices_certified": false,
+  "performance_validated": false,
+  "status": "waiting_for_session_close"
+}
