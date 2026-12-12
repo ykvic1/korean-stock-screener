@@ -1,5 +1,5 @@
 """Rebuild recent frozen forward score observations from their pinned Git files."""
-from datetime import datetime
+from datetime import datetime, timezone
 from hashlib import sha256
 import json
 import re
@@ -9,6 +9,9 @@ from v3_score_observation_capture import ARCHIVE, MARKET_PATH, SCORE_PATH, captu
 
 
 MAX_OBSERVATIONS = 5
+# #1226 added liquidity_policy to new captures without changing schema 1.
+# Earlier frozen observations must remain byte-for-byte immutable.
+LIQUIDITY_POLICY_INTRODUCED_AT = datetime(2026, 12, 9, 5, 37, 50, tzinfo=timezone.utc)
 COMMIT = re.compile(r'[0-9a-f]{40}\Z')
 
 
@@ -30,6 +33,13 @@ def verify_observation(observation, score_bytes, market_bytes, committed_at):
         source_commit=observation['source_commit'], run_id=observation['workflow_run_id'],
         run_attempt=observation['workflow_run_attempt'], model_version=observation['model_version'],
     )
+    # Compare the exact historical field set only for pre-#1226 captures
+    # that lack the newly introduced field. Never ignore a present policy or
+    # permit its omission on later observations. All other fields and hashes
+    # must still match, including every rank, score and stop reference.
+    if (expected is not None and 'liquidity_policy' not in observation
+            and captured_at < LIQUIDITY_POLICY_INTRODUCED_AT):
+        del expected['liquidity_policy']
     if expected is None or encode(expected) != encode(observation):
         raise ValueError('forward_score_observation_differs_from_saved_sources')
     return {key: expected[key] for key in ('listed_count', 'ranked_count', 'reference_count')}
