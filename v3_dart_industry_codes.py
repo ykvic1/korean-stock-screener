@@ -135,8 +135,13 @@ def prior_records(prior,asof,members):
             or not len(prior["records"])<=prior["listed_total"]<=6000
             or expected!=prior):
         raise IndustrySourceError("tampered_prior_industry_checkpoint")
+    # Validate the complete frozen source before pruning. The market asof can
+    # advance while individual profiles keep their original observation date.
+    # Expired rows must re-enter choose() under the normal bounded quota.
+    cutoff=day-timedelta(days=45)
     return {c:r for c,r in prior["records"].items()
-            if c in members and members[c]["market"]==r["market"]}
+            if c in members and members[c]["market"]==r["market"]
+            and date.fromisoformat(r["checked_on"])>=cutoff}
 
 
 def choose(members,retained,mapping,limit=MAX_PER_RUN):
