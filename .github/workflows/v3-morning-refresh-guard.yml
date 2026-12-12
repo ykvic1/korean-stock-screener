@@ -16,6 +16,9 @@ on:
     branches: [main]
     paths:
       - .github/workflows/v3-morning-refresh-guard.yml
+      # A bounded fallback from the independent KST automation when cron is late.
+      # The file is a wake-up signal only. Never trust its date or run inputs.
+      - .github/morning-recovery.txt
   workflow_dispatch:
 
 permissions:
@@ -36,17 +39,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      # Only upstream events clearly outside the existing recovery window
-      # can skip setup. Preserve all scheduled/manual/push checks and leave
-      # the 01:xx boundary to the original time check after setup.
-      - name: Skip daytime upstream events before checkout and dependency setup
+      # Avoid installing dependencies for delayed schedules outside the window.
+      - name: Skip out-of-window events before checkout and dependency setup
         id: window
         shell: bash
         run: |
           set -euo pipefail
           hour=$(TZ=Asia/Seoul date +%H)
           proceed=true
-          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]] && (( 10#$hour >= 9 || 10#$hour == 0 )); then
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]] && (( 10#$hour >= 9 || 10#$hour < 2 )); then
             proceed=false
           fi
           printf 'proceed=%s\n' "$proceed" >> "$GITHUB_OUTPUT"
@@ -142,17 +143,27 @@ jobs:
           fi
           close_stale=false
           if [[ "$REGULAR_CLOSE_DUE" == true && "$official" < "$ASOF" ]]; then close_stale=true; fi
+          rank_stale=false
           stale_publication=false
           if [[ "$ledger" == "$ASOF" && "$score" == "$ASOF" && "$close_stale" == false ]]; then
-            if python verify_public_operating_scores.py --asof "$ASOF" --expected-docs docs; then
-              echo "The operating ledger, score and public files are current." >> "$GITHUB_STEP_SUMMARY"
-              exit 0
+            # Only a coherent local base with a mismatched history merits a rank-only repair.
+            if ! python verify_public_operating_scores.py --asof "$ASOF" --docs docs --preopen > "$RUNNER_TEMP/base.json"; then
+              jq -e '.rank_history_current == false and .ranked_total > 0' "$RUNNER_TEMP/base.json" >/dev/null || exit 1
+              rank_stale=true
+            else
+              # Pages can switch revisions between two GETs. Retry the whole snapshot once.
+              for attempt in 1 2; do
+                if python verify_public_operating_scores.py --asof "$ASOF" --expected-docs docs --preopen | tee -a "$GITHUB_STEP_SUMMARY"; then
+                  echo "Verified $ASOF at $(TZ=Asia/Seoul date --iso-8601=seconds)" >> "$GITHUB_STEP_SUMMARY"
+                  exit 0
+                fi
+                if [[ "$attempt" == 1 ]]; then sleep 15; fi
+              done
+              stale_publication=true
             fi
-            stale_publication=true
-            echo "Public files are awaiting verification or publication."
           fi
           # Do not interrupt current data collection or its normal followups.
-          for workflow in full-market-batches.yml v3-current-observed-scorecard.yml v3-operational-research-score.yml v3-regular-close-indicators.yml v3-current-price-replay.yml v3-rolling-dart-annual-book.yml v3-dart-bulk-four-year.yml; do
+          for workflow in v3-rank-history.yml full-market-batches.yml v3-current-observed-scorecard.yml v3-operational-research-score.yml v3-regular-close-indicators.yml v3-current-price-replay.yml v3-rolling-dart-annual-book.yml v3-dart-bulk-four-year.yml; do
             for status in queued in_progress pending waiting requested; do
               count=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --status "$status" --limit 1 --json databaseId --jq 'length')
               if [[ "$count" != "0" ]]; then
@@ -167,7 +178,7 @@ jobs:
           # workflow reads main afresh and enforces its existing date gates.
           main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
           if [[ "$main_sha" != "$(git rev-parse HEAD)" ]]; then
-            for path in docs/data.json docs/v22-market-catalog.json docs/v3-issuer-last-observed-factors.json docs/v3-operational-research-scores.json docs/v3-regular-close-indicators.json docs/v3-operational-research-scores.csv verify_public_operating_scores.py .github/workflows/v3-morning-refresh-guard.yml; do
+            for path in docs/v3-rank-history.json docs/data.json docs/v22-market-catalog.json docs/v3-issuer-last-observed-factors.json docs/v3-operational-research-scores.json docs/v3-regular-close-indicators.json docs/v3-operational-research-scores.csv verify_public_operating_scores.py .github/workflows/v3-morning-refresh-guard.yml; do
               local_blob=$(git rev-parse "HEAD:$path")
               remote_blob=$(gh api "repos/$GITHUB_REPOSITORY/contents/$path?ref=$main_sha" --jq .sha)
               if [[ "$local_blob" != "$remote_blob" ]]; then
@@ -177,7 +188,10 @@ jobs:
             done
             echo "Only unrelated paths changed; continue date-checked recovery."
           fi
-          if [[ "$close_stale" == true ]]; then
+          if [[ "$rank_stale" == true ]]; then
+            gh workflow run v3-rank-history.yml --repo "$GITHUB_REPOSITORY" --ref main
+            echo "Requested rank history only for $ASOF; public confirmation pending."
+          elif [[ "$close_stale" == true ]]; then
             gh workflow run v3-regular-close-indicators.yml --repo "$GITHUB_REPOSITORY" --ref main
             echo "Requested KRX close-derived indicators; publication triggers score replay."
           elif [[ "$ledger" != "$ASOF" ]]; then

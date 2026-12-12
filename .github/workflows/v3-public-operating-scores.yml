@@ -66,8 +66,13 @@ jobs:
           PY
             )
           fi
-          flags=()
-          if [[ "$EVENT_SCHEDULE" == '50 23 * * 0-5' ]]; then
-            flags+=(--preopen)
-          fi
-          python verify_public_operating_scores.py --asof "$asof" "${flags[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          # Include browser attachment and the complete rank map on every live check.
+          # Retry the whole read once during non-atomic CDN propagation.
+          for attempt in 1 2; do
+            if python verify_public_operating_scores.py --asof "$asof" --preopen | tee -a "$GITHUB_STEP_SUMMARY"; then
+              echo "Verified $asof at $(TZ=Asia/Seoul date --iso-8601=seconds)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if [[ "$attempt" == 1 ]]; then sleep 15; fi
+          done
+          exit 1
