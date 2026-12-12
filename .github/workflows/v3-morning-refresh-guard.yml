@@ -16,6 +16,9 @@ on:
     branches: [main]
     paths:
       - .github/workflows/v3-morning-refresh-guard.yml
+      # A bounded fallback from the independent KST automation when cron is late.
+      # The file is a wake-up signal only. Never trust its date or run inputs.
+      - .github/morning-recovery.txt
   workflow_dispatch:
 
 permissions:
@@ -36,17 +39,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      # Only upstream events clearly outside the existing recovery window
-      # can skip setup. Preserve all scheduled/manual/push checks and leave
-      # the 01:xx boundary to the original time check after setup.
-      - name: Skip daytime upstream events before checkout and dependency setup
+      # Avoid installing dependencies for delayed schedules outside the window.
+      - name: Skip out-of-window events before checkout and dependency setup
         id: window
         shell: bash
         run: |
           set -euo pipefail
           hour=$(TZ=Asia/Seoul date +%H)
           proceed=true
-          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]] && (( 10#$hour >= 9 || 10#$hour == 0 )); then
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]] && (( 10#$hour >= 9 || 10#$hour < 2 )); then
             proceed=false
           fi
           printf 'proceed=%s\n' "$proceed" >> "$GITHUB_OUTPUT"
