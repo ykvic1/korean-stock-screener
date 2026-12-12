@@ -144,5 +144,34 @@ class ScorecardMarketDayGateTests(unittest.TestCase):
         self.assertIn("set -euo pipefail",wf)
         self.assertIn('assert type(x) is bool',publish)
 
+class OwnerBookLagTest(unittest.TestCase):
+    def test_only_isolated_digest_drift_defers_and_never_repairs_input(self):
+        from v3_scorecard_source_day_preflight import defer_owner_book_lag
+        from v3_dart_2025_owner_profit_probe import snapshot, ProfitProbeError
+        catalog = {"date": DAY, "listed_total": 1,
+                   "rows": [{"code": "005930", "market": "KOSPI", "name": "Example"}]}
+        book = {"asof": DAY, "historical_point_in_time_verified": False, "records": []}
+        priority = {"asof": DAY, "no_points_added": True, "official_trade_score_certified": False,
+                    "schema": "v3-observed-near100-source-gap-priority-0.1",
+                    "official_2025_owners_profit_missing_priority_codes": [],
+                    "official_2025_owners_profit_missing_priority_count": 0}
+        source = snapshot(DAY, catalog, book, priority, {})
+        original = copy.deepcopy(source)
+        status = {"ready": True, "lagging_sources": []}
+        def check():
+            return defer_owner_book_lag(status, catalog, book, priority, source)
+        self.assertIs(check(), status)
+        book["revision"] = 2
+        self.assertFalse(check()["ready"])
+        self.assertEqual(source, original)
+        self.assertTrue(status["ready"])
+        source["listed_total"] = 2
+        with self.assertRaises(ProfitProbeError):
+            check()
+        source["source_book_sha256"] = "broken"
+        with self.assertRaises(ScorecardReadinessError):
+            check()
+
+
 if __name__=="__main__":
     unittest.main()
