@@ -4,7 +4,9 @@ from hashlib import sha256
 import json
 import unittest
 
-from v3_forward_score_source_audit import verify_observation
+from v3_forward_score_source_audit import (
+    LIQUIDITY_POLICY_INTRODUCED_AT, verify_observation,
+)
 from v3_score_observation_capture import capture
 
 
@@ -28,6 +30,40 @@ class ForwardScoreSourceAuditTest(unittest.TestCase):
     def test_rebuilds_frozen_fields_from_exact_sources(self):
         self.assertEqual(verify_observation(self.observation, self.score, self.market, self.committed_at),
                          {'listed_count': 1, 'ranked_count': 1, 'reference_count': 0})
+
+    def test_legacy_capture_without_policy_reconciles_without_mutation(self):
+        del self.observation['liquidity_policy']
+        before = json.dumps(self.observation, sort_keys=True)
+        self.assertEqual(
+            verify_observation(self.observation, self.score, self.market, self.committed_at),
+            {'listed_count': 1, 'ranked_count': 1, 'reference_count': 0},
+        )
+        self.assertEqual(json.dumps(self.observation, sort_keys=True), before)
+        self.observation['rows']['12345A'][2] = 26
+        with self.assertRaisesRegex(ValueError, 'forward_score_observation_differs_from_saved_sources'):
+            verify_observation(self.observation, self.score, self.market, self.committed_at)
+
+    def test_policy_omission_after_introduction_is_rejected(self):
+        captured_at = LIQUIDITY_POLICY_INTRODUCED_AT + timedelta(days=1)
+        observation = capture(
+            self.score, self.market, captured_at=captured_at,
+            model_version='v3-saved-model', source_commit='a' * 40,
+            run_id='42', run_attempt='1',
+        )
+        self.assertIsNotNone(observation)
+        committed_at = captured_at - timedelta(seconds=5)
+        self.assertEqual(
+            verify_observation(observation, self.score, self.market, committed_at),
+            {'listed_count': 1, 'ranked_count': 1, 'reference_count': 0},
+        )
+        del observation['liquidity_policy']
+        with self.assertRaisesRegex(ValueError, 'forward_score_observation_differs_from_saved_sources'):
+            verify_observation(observation, self.score, self.market, committed_at)
+
+    def test_present_policy_is_checked_even_before_introduction(self):
+        self.observation['liquidity_policy']['observed_count'] = 999
+        with self.assertRaisesRegex(ValueError, 'forward_score_observation_differs_from_saved_sources'):
+            verify_observation(self.observation, self.score, self.market, self.committed_at)
 
     def test_rejects_drift_even_when_source_hashes_still_match(self):
         self.observation['rows']['12345A'][3] = True
