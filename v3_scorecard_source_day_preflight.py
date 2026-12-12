@@ -97,6 +97,25 @@ def defer_until_replay(status,price_replay,market,catalog):
     return status
 
 
+def defer_owner_book_lag(status, catalog, book, priority, report):
+    """Never publish on digest drift, even during same-session source rollover."""
+    from v3_dart_bulk_history import _stable_digest
+    from v3_dart_2025_owner_profit_probe import verify
+    import re
+
+    digest = report.get("source_book_sha256")
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise ScorecardReadinessError("invalid_owner_profit_book_digest")
+    current = _stable_digest(book)
+    if digest == current:
+        return status  # Normal scorecard generation still verifies the entire source.
+    # Diagnose isolated digest drift only. Never save, return or score this
+    # hypothetical copy. Any second inconsistency must still fail the job.
+    verify(dict(report, source_book_sha256=current), catalog, book, priority)
+    return dict(status, ready=False, status="deferred_owner_profit_book_digest_mismatch",
+                lagging_sources=status["lagging_sources"] + ["owner_profit_book_digest"])
+
+
 def main(argv=None):
     a=argparse.ArgumentParser(description=__doc__)
     a.add_argument("--docs",default="docs")
@@ -123,6 +142,12 @@ def main(argv=None):
         replay_file=root/'v3-current-price-technical-momentum.json'
         replay=read(replay_file.name) if replay_file.is_file() else None
         status=defer_until_replay(status,replay,market,catalog)
+    profit_file = root / "v3-dart-owner-profit-supplement.json"
+    if status["ready"] and profit_file.is_file():
+        report = read(profit_file.name)
+        if report.get("market_asof") == day:
+            status = defer_owner_book_lag(status, catalog, read("v3-dart-book-reference.json"),
+                                          read("v3-near-100-evidence-priority.json"), report)
     if os.getenv("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf8") as fp:
             fp.write("ready="+str(status["ready"]).lower()+"\n")
