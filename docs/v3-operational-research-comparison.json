@@ -36,11 +36,11 @@
   },
   "operational_coverage": {
     "status": "provisional_operational",
-    "source_digest": "447fbe4a47dfe6f5978e41593ddaab4535b2df515c5cef68058692c872d1af17",
+    "source_digest": "387fc2ce33dc1751e04fc3a06f8dfbac670c432d6714daa9fae4a2f8c7002ce8",
     "listed_total": 2595,
     "ranked_count": 2576,
-    "available_100_count": 1459,
-    "available_95_count": 1822,
+    "available_100_count": 1460,
+    "available_95_count": 1823,
     "available_90_count": 2235,
     "budgets": {
       "volume": 25,
