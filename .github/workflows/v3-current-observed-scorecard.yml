@@ -189,7 +189,8 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "Publish actual closing market price+DART receipt-checked partial CSV"
             for attempt in 1 2 3; do
-              git pull --rebase origin main
+              git pull --rebase origin main || bash scripts/recover_derived_conflict.sh cash
+              if [[ "$(git rev-parse HEAD)" == "$(git rev-parse FETCH_HEAD)" ]]; then exit 0; fi
               python v3_dart_cashflow_factor_preview.py --mode write --defer-source-lag
               python v3_dart_cashflow_gap_audit.py --mode write --defer-source-lag --issuer-out docs/v3-dart-cashflow-issuer-evidence.json
               python v3_dart_2025_owner_profit_probe.py --mode refresh

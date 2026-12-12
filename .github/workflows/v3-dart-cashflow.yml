@@ -129,7 +129,8 @@ jobs:
             # Revised fiscal receipts are quarantined issuer/year-locally before publication;
             # stale market days, invalid snapshots and file conflicts fail closed.
             for attempt in 1 2 3; do
-              git pull --rebase origin main
+              git pull --rebase origin main || bash scripts/recover_derived_conflict.sh cash
+              if [[ "$(git rev-parse HEAD)" == "$(git rev-parse FETCH_HEAD)" ]]; then exit 0; fi
               # A concurrent major-account backfill may append new firms.
               # Rebind unchanged receipts only; any superseded fiscal year is
               # removed until independently refetched and matched.
