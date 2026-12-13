@@ -25,7 +25,7 @@
     },
     "100": {
       "overlap": 61,
-      "new_kospi": 46,
+      "new_kospi": 47,
       "old_kospi": 47
     },
     "200": {
@@ -36,7 +36,7 @@
   },
   "operational_coverage": {
     "status": "provisional_operational",
-    "source_digest": "c45356eac31f213290d4da975d37723b675e7e7d6f024f91c8b81fcf286099d9",
+    "source_digest": "796b3f5e83277b4b84cd98e129a5ea2d6f0f0dba8c22a68a9798acbf26d574cf",
     "listed_total": 2595,
     "ranked_count": 2576,
     "available_100_count": 1460,
@@ -58,7 +58,7 @@
   "same_input_prior_ranked_issuers": 2490,
   "prior_top_overlap": {
     "50": 10,
-    "100": 23,
+    "100": 21,
     "200": 77
   }
 }
