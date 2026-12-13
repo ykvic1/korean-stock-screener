@@ -83,20 +83,34 @@ jobs:
             docs/v3-real-source-six-area-coverage.json docs/v3-real-source-six-area-progress.json
           if ! git diff --cached --quiet; then
             git commit -m "V3 rotating research source coverage (one seventh of market)"
-            git pull --rebase origin main
-            # Abort if post-rebase full market snapshot moved to a new trading
-            # date. Do NOT publish stale partially refreshed market totals.
-            python v3_weekly_rotation.py --when "$KST_DAY" --mode verify
-            POST_ALIGNMENT="$(python v3_real_six_pillar_coverage_audit.py --mode alignment)"
-            if [[ "$POST_ALIGNMENT" != "$ALIGNMENT" ]]; then
-              echo '::error::weekly_cross_source_alignment_changed_after_rebase'
-              exit 1
-            fi
-            if [[ "$ALIGNMENT" == 'aligned' ]]; then
-              python v3_real_six_pillar_coverage_audit.py --mode verify
-              python v3_real_source_progress_ledger.py --mode verify
-            fi
-            git push origin HEAD:main
+            for attempt in 1 2 3; do
+              rebuild=false
+              if ! git pull --rebase origin main; then
+                bash scripts/recover_derived_conflict.sh coverage
+                rebuild=true
+              fi
+              if [[ "$(git rev-parse HEAD)" == "$(git rev-parse FETCH_HEAD)" ]]; then exit 0; fi
+              # Abort if post-rebase full market snapshot moved to a new trading
+              # date. Do NOT publish stale partially refreshed market totals.
+              python v3_weekly_rotation.py --when "$KST_DAY" --mode verify
+              POST_ALIGNMENT="$(python v3_real_six_pillar_coverage_audit.py --mode alignment)"
+              if [[ "$POST_ALIGNMENT" != "$ALIGNMENT" ]]; then
+                echo '::error::weekly_cross_source_alignment_changed_after_rebase'
+                exit 1
+              fi
+              if [[ "$ALIGNMENT" == 'aligned' ]]; then
+                if [[ "$rebuild" == true ]]; then
+                  python v3_real_six_pillar_coverage_audit.py --mode write
+                  python v3_real_source_progress_ledger.py --mode write
+                  git add docs/v3-real-source-six-area-coverage.json docs/v3-real-source-six-area-progress.json
+                  if ! git diff --cached --quiet; then git commit --amend --no-edit; fi
+                fi
+                python v3_real_six_pillar_coverage_audit.py --mode verify
+                python v3_real_source_progress_ledger.py --mode verify
+              fi
+              if git push origin HEAD:main; then break; fi
+              if [[ "$attempt" == 3 ]]; then exit 1; fi
+            done
           fi
       - name: Keep source availability summary for operator review
         if: always()
