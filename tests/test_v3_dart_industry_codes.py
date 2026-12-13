@@ -169,6 +169,27 @@ class OfficialIndustryCodeTests(unittest.TestCase):
         with self.assertRaises(c.IndustrySourceError):
             c.prior_records(wrong,self.asof,self.members)
 
+    def test_expired_profiles_rejoin_bounded_queue_after_rollover(self):
+        result,_=c.collect(self.market,self.catalog,None,key=self.key,
+            session=self.session(),cache=self.cache,checked_on=DAY)
+        records=result["records"]
+        first,second=sorted(records)[:2]
+        day=c.date.fromisoformat(self.asof)
+        records[first]["checked_on"]=(day-c.timedelta(days=45)).isoformat()
+        records[second]["checked_on"]=(day-c.timedelta(days=44)).isoformat()
+        prior=c.summary(self.asof,self.members,records)
+        frozen=copy.deepcopy(prior)
+        next_day=(day+c.timedelta(days=1)).isoformat()
+        self.assertEqual(c.prior_records(prior,next_day,self.members),records)
+        kept=c.prior_records(prior,next_day,self.members,renew=True)
+        self.assertEqual(set(kept),set(records)-{first})
+        self.assertEqual(c.choose(self.members,kept,self.mapping,1),[first])
+        self.assertEqual(c.summary(next_day,self.members,kept)["not_yet_attempted"],1)
+        self.assertEqual(prior,frozen)
+        prior["records"][first]["industry_code"]="FAKE"
+        with self.assertRaisesRegex(c.IndustrySourceError,"bad_prior"):
+            c.prior_records(prior,next_day,self.members,renew=True)
+
     def test_cohort_is_market_balanced_and_not_price_filtered(self):
         r,_=c.collect(self.market,self.catalog,None,key=self.key,
             session=self.session(),cache=self.cache,checked_on=DAY)

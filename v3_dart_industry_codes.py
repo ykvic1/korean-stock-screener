@@ -110,7 +110,7 @@ def summary(asof,members,records,last_run=0):
     }
 
 
-def prior_records(prior,asof,members):
+def prior_records(prior,asof,members,*,renew=False):
     if prior is None:
         return {}
     if (type(prior) is not dict or prior.get("schema")!=SCHEMA or
@@ -135,8 +135,15 @@ def prior_records(prior,asof,members):
             or not len(prior["records"])<=prior["listed_total"]<=6000
             or expected!=prior):
         raise IndustrySourceError("tampered_prior_industry_checkpoint")
+    # Validate the complete frozen source before pruning. The market asof can
+    # advance while individual profiles keep their original observation date.
+    # Expired rows must re-enter choose() under the normal bounded quota.
+    # Read-only consumers display the validated snapshot as originally dated.
+    # Only collectors constructing a new checkpoint apply the new cutoff.
+    cutoff=day-timedelta(days=45) if renew else date.min
     return {c:r for c,r in prior["records"].items()
-            if c in members and members[c]["market"]==r["market"]}
+            if c in members and members[c]["market"]==r["market"]
+            and date.fromisoformat(r["checked_on"])>=cutoff}
 
 
 def choose(members,retained,mapping,limit=MAX_PER_RUN):
@@ -184,7 +191,7 @@ def classify(response,code,corp,market,checked_on):
 def collect(market,catalog,prior,*,key,session,cache=None,limit=MAX_PER_RUN,
             checked_on=None,on_cache=None,on_progress=None):
     asof,members=_inputs(market,catalog)
-    retained=prior_records(prior,asof,members)
+    retained=prior_records(prior,asof,members,renew=True)
     if type(key) is not str or len(key)<20:
         raise IndustrySourceError("missing_industry_dart_key")
     if checked_on is None:
@@ -271,7 +278,7 @@ def main(argv=None):
     file=Path(a.state)
     prior=read(file) if file.is_file() else None
     if a.mode=="dry-run":
-        retained=prior_records(prior,asof,members)
+        retained=prior_records(prior,asof,members,renew=True)
         print(json.dumps({"status":"no_network_industry_profile_plan",
             "listed":len(members),"previous_attempts":len(retained),
             "requested_max":a.limit,"industry_score_certified":False},
@@ -280,7 +287,7 @@ def main(argv=None):
     if a.mode in ("verify","rebind"):
         if prior is None:
             raise IndustrySourceError("industry_source_checkpoint_absent")
-        retained=prior_records(prior,asof,members)
+        retained=prior_records(prior,asof,members,renew=True)
         if a.mode=="verify":
             if prior!=summary(asof,members,retained,prior["last_run_attempted"]):
                 raise IndustrySourceError("profile_snapshot_not_current_asof")
