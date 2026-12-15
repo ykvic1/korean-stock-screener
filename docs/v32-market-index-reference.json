@@ -1,24 +1,24 @@
 {
   "schema": "v32-market-index-reference-1",
-  "asof": "2026-12-14",
+  "asof": "2026-12-15",
   "source": "FinanceDataReader KS11/KQ11 (secondary index reference)",
   "official_krx_index_certified": false,
   "new_provider_calls": 0,
   "markets": {
     "KOSPI": {
-      "asof": "2026-12-14",
+      "asof": "2026-12-15",
       "return_pct": {
-        "20": 0.6027,
-        "60": -22.5737,
-        "120": -43.3164
+        "20": 0.8365,
+        "60": -25.4233,
+        "120": -45.0325
       }
     },
     "KOSDAQ": {
-      "asof": "2026-12-14",
+      "asof": "2026-12-15",
       "return_pct": {
-        "20": 10.2937,
-        "60": -9.6306,
-        "120": -24.0454
+        "20": 13.9156,
+        "60": -9.2478,
+        "120": -23.5316
       }
     }
   }
