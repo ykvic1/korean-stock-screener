@@ -1,8 +1,8 @@
 {
   "schema": "v3-forward-validation-coverage-1",
-  "latest_score_asof": "2026-12-14",
-  "candidate_entry_session_count": 20,
-  "matched_entry_session_count": 19,
+  "latest_score_asof": "2026-12-15",
+  "candidate_entry_session_count": 21,
+  "matched_entry_session_count": 20,
   "horizons": {
     "1": {
       "first_target_date": "2026-12-16",
