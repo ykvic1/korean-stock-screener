@@ -162,21 +162,49 @@ function render(){
  for(const x of filtered.slice(0,shown)){
  const {r,p}=x,card=el('article',null,'item');
  const heading=el('div',null,'heading');const pricePending=r.short_term_price_available===false;const priceLabel='오전 게시본 종가';const acceptable=!pricePending&&p&&p.rr>=defaults.rr&&p.risk<=defaults.risk&&r.trading_eok>=defaults.money&&r.one_day_volume_ratio>=defaults.volume;const waiting=!!p&&p.rr>=defaults.rr&&p.risk<=defaults.risk&&(r.trading_eok==null||r.one_day_volume_ratio==null)&&!(r.trading_eok!=null&&r.trading_eok<defaults.money)&&!(r.one_day_volume_ratio!=null&&r.one_day_volume_ratio<defaults.volume);heading.append(el('h3',r.name+' ('+r.code+')'),el('strong',pricePending?'기준일 종가 미확인':waiting?'자료 확인 대기':!acceptable?'관망':x.entryBasis==='종가'?'매수 검토':'눌림목 대기','decision'));card.append(heading);
- if(x.context){const types=x.context.kinds.map(k=>contextLabels[k]);card.append(el('p',types.length?types.join(' · '):'추세상 위치 유형 미확인','reason'));if(mode==='context')card.append(el('p',x.passes?'현재 검색조건 충족':x.pending?'자료 확인 대기':'현재 검색조건 미충족 · 관찰용','sub'));if(x.context.evidence.length)card.append(el('p',x.context.evidence.join(' · '),'sub'));if(x.context.candles)renderCandleContext(card,x.context.candles);card.append(el('p',x.context.note,'warning'));}
- if(x.kinds?.includes('breakout'))card.append(el('p','돌파 신호 · '+(mode==='breakout'?(x.passes?'현재 검색조건 충족':x.pending?'자료 확인 대기':'현재 검색조건 미충족'):'게시 데이터 기준'),'reason'));
- if(!p){if(x.reasons?.length)card.append(el('p',x.reasons.join(' · '),'reason'));card.append(el('p','자동 가격 산출 불가 · 기준일/가격/거래량/지지·저항 또는 신호 조건 부족','warning'));if(pos(r.price))card.append(el('p',priceLabel+' '+fmt(r.price)+'원','sub'));host.append(card);continue;}
- card.append(el('p',r.market+' · '+priceLabel+' '+fmt(r.price)+'원 · 거래대금 '+metric(r.trading_eok,'억')+' · 거래량 '+metric(r.one_day_volume_ratio,'배'),'sub'));
- card.append(el('p',x.reasons.join(' · ')||'이동평균선 지지 후보','reason'));
- const prices=el('div',null,'price-grid'),metrics=el('div',null,'price-grid metrics');
+
+ const types=x.context?.kinds.map(k=>contextLabels[k]).filter(Boolean)||[];
+ const reasons=x.reasons||[];
+ const contextEvidence=x.context?.evidence||[];
+ const summaryReasons=[...new Set([...(mode==='context'?types:[]),...reasons,...types,...contextEvidence].filter(Boolean))].slice(0,3);
+ const brief=summaryReasons.join(' · ')||(p?'이동평균선 지지 후보':'추천 근거 미확인');
+ card.append(el('p',brief,'reason-summary'));
+ const priceInfo=[r.market,priceLabel+' '+(pos(r.price)?fmt(r.price)+'원':'미확인'),'거래대금 '+metric(r.trading_eok,'억'),'거래량 '+metric(r.one_day_volume_ratio,'배')].filter(Boolean).join(' · ');
+ card.append(el('p',priceInfo,'sub'));
+ const trade=el('div',null,'trade-grid'),prices=el('div',null,'price-grid'),metrics=el('div',null,'price-grid metrics');
  const secondCandidate=x.second?Math.round(x.second[1]):null;
- const second=pos(secondCandidate)&&secondCandidate/p.e-1<=.25?secondCandidate:null;
- const priceItems=[['추천 매수 진입가',p.e,'entry'],['손절 참고가',p.s,'loss'],['1차 목표가',p.t,'gain'],['2차 목표가',second,'gain']];
- for(const [label,v,cls] of priceItems){const d=el('div',null,'price-value');d.append(el('span',label),el('strong',pos(v)?fmt(v)+'원':'산출 불가',cls));if(label==='2차 목표가'&&pos(v))d.append(el('small','+'+((v/p.e-1)*100).toFixed(1)+'%'));prices.append(d);}
- for(const [label,v,cls] of [['예상 손실률','-'+p.risk.toFixed(1)+'%','loss'],['1차 목표 수익률','+'+p.gain.toFixed(1)+'%','gain'],['손익비',p.rr.toFixed(2)+' : 1','ratio']]){const d=el('div');d.append(el('span',label),el('strong',v,cls));metrics.append(d);}
- card.append(prices,metrics,el('p','자동 산출 근거: '+x.entryBasis+' / '+x.stopBasis+' / '+x.targetBasis+(second?' / 2차 '+x.second[0]: ' / 단기 범위 내 추가 저항 미확인'),'sub'));
- if(!acceptable)card.append(el('p',pricePending?'스크리너 기준일 종가 미확인 · 검색조건 충족에 포함하지 않음':waiting?'거래대금 또는 거래량 미확인 · 기본 매수조건 확정 불가 · 가격 참고용':'기본 매수조건 미충족 · 가격 참고용','warning'));
- const warnings=(r.risk_flags||[]).filter(s=>typeof s==='string'&&/추격|위험|주의/.test(s));if(warnings.length)card.append(el('p',warnings.join(' · '),'warning'));
- host.append(card);
+ const second=p&&pos(secondCandidate)&&secondCandidate/p.e-1<=.25?secondCandidate:null;
+ const priceItems=[['매수 진입가',p?.e,'entry'],['손절 참고가',p?.s,'loss'],['1차 목표가',p?.t,'gain'],['2차 목표가',second,'gain']];
+ for(const [label,v,cls] of priceItems){
+  const d=el('div',null,'price-value');
+  d.append(el('span',label),el('strong',pos(v)?fmt(v)+'원':'산출 불가',pos(v)?cls:'unavailable-value'));
+  if(label==='2차 목표가'&&pos(v))d.append(el('small','+'+((v/p.e-1)*100).toFixed(1)+'%'));
+  prices.append(d);
+ }
+ for(const [label,v,cls] of [['예상 손실률',p?'-'+p.risk.toFixed(1)+'%':'미확인','loss'],['1차 목표 수익률',p?'+'+p.gain.toFixed(1)+'%':'미확인','gain'],['손익비',p?p.rr.toFixed(2)+' : 1':'미확인','ratio']]){
+  const d=el('div');d.append(el('span',label),el('strong',v,p?cls:'unavailable-value'));metrics.append(d);
+ }
+ trade.append(prices,metrics);card.append(trade);
+ if(!p)card.append(el('p','자동 가격 산출 불가 · 가격·지지/저항 또는 신호 조건 부족','critical-status'));
+ else if(!acceptable)card.append(el('p',pricePending?'기준일 종가 미확인 · 조건 충족 제외':waiting?'거래대금 또는 거래량 미확인 · 가격 참고용':'기본 매수조건 미충족 · 가격 참고용','critical-status'));
+ if(mode==='context'||mode==='breakout')card.append(el('p',x.passes?'현재 검색조건 충족':x.pending?'자료 확인 대기':'현재 검색조건 미충족 · 관찰용','sub'));
+ const warnings=(r.risk_flags||[]).filter(s=>typeof s==='string'&&/추격|위험|주의/.test(s));
+ if(warnings.length)card.append(el('p','위험·주의 '+warnings.length+'건 · 상세 확인 필요','critical-status'));
+ const details=el('details',null,'stock-details');
+ details.append(el('summary','상세 분석 · 산출 근거 · 관찰 내용'+(warnings.length?' · 위험 '+warnings.length+'건':'')));
+ const detail=el('div',null,'detail-body');
+ if(reasons.length)detail.append(el('p','추천 근거: '+reasons.join(' · '),'reason'));
+ if(x.context){
+  detail.append(el('p',types.length?types.join(' · '):'추세상 위치 유형 미확인','reason'));
+  if(contextEvidence.length)detail.append(el('p',contextEvidence.join(' · '),'sub'));
+  if(x.context.candles)renderCandleContext(detail,x.context.candles);
+  detail.append(el('p',x.context.note,'warning'));
+ }
+ if(x.kinds?.includes('breakout'))detail.append(el('p','돌파 신호 · '+(mode==='breakout'?(x.passes?'현재 검색조건 충족':x.pending?'자료 확인 대기':'현재 검색조건 미충족'):'게시 데이터 기준'),'reason'));
+ if(p)detail.append(el('p','자동 산출 근거: '+x.entryBasis+' / '+x.stopBasis+' / '+x.targetBasis+(second?' / 2차 '+x.second[0]:' / 단기 범위 내 추가 저항 미확인'),'sub'));
+ else detail.append(el('p','자동 가격 산출 불가 · 기준일/가격/거래량/지지·저항 또는 신호 조건 부족','warning'));
+ if(warnings.length)detail.append(el('p',warnings.join(' · '),'warning'));
+ details.append(detail);card.append(details);host.append(card);
  }$('more').hidden=shown>=filtered.length;
 }
 $('search').onclick=search;$('more').onclick=()=>{shown+=30;render();};$('reset').onclick=()=>{$('query').value='';setFilters(defaults);search();};$('clear').onclick=()=>{$('query').value='';setFilters({kind:'all',money:0,volume:0,rr:0,risk:100});search();};$('query').addEventListener('keydown',e=>{if(e.key==='Enter')search();});
