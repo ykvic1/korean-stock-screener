@@ -25,5 +25,31 @@ class PublicWorkflowTest(unittest.TestCase):
         self.assertNotIn("schedule:", text)
         self.assertNotIn("git push origin HEAD:main", text.split("Push the verified destination commit")[0])
 
+    def test_destination_must_match_approved_record(self):
+        import json
+        import subprocess
+        import sys
+        from tempfile import TemporaryDirectory
+        from textwrap import dedent
+        text = (Path(__file__).resolve().parents[1] / ".github/workflows/public-v1-publish.yml").read_text()
+        section = text.split("# Approval must identify the actual destination", 1)[1]
+        script = dedent(section.split("<<'PY'\n", 1)[1].split("          PY\n", 1)[0])
+        with TemporaryDirectory() as temp:
+            record = Path(temp) / "rights.json"
+            for approval, expected in [
+                ({"approved": True, "destination": "owner/approved"}, 0),
+                ({"approved": True, "destination": "OWNER/APPROVED"}, 0),
+                ({"approved": True, "destination": "owner/other"}, 1),
+                ({"approved": True}, 1),
+                ({"approved": False, "destination": "owner/approved"}, 1),
+            ]:
+                with self.subTest(approval=approval):
+                    record.write_text(json.dumps(approval), encoding="utf-8")
+                    result = subprocess.run([sys.executable, "-c", script, str(record), "owner/approved"],
+                                            capture_output=True, text=True)
+                    self.assertEqual(result.returncode, expected, result.stderr)
+                    if expected:
+                        self.assertIn("Destination is not covered", result.stderr)
+
 if __name__ == "__main__":
     unittest.main()
