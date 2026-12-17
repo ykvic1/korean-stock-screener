@@ -69,6 +69,17 @@ jobs:
           rights=$(mktemp "$RUNNER_TEMP/public-rights.XXXXXX")
           trap 'rm -f "$rights"' EXIT
           printf '%s' "$RIGHTS_JSON" > "$rights"
+          # Approval must identify the actual destination, not just a set of fields.
+          python - "$rights" "$DESTINATION" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as stream:
+              approval = json.load(stream)
+          destination = approval.get("destination")
+          if (approval.get("approved") is not True or
+              not isinstance(destination, str) or
+              destination.lower() != sys.argv[2].lower()):
+              raise SystemExit("Destination is not covered by the reviewed approval")
+          PY
           mkdir -p "$RUNNER_TEMP/public-v1-stage"
           for attempt in 1 2 3; do
             if python public_v1_export.py --docs docs --approval "$rights" \
