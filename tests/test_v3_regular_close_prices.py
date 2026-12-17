@@ -213,3 +213,64 @@ class RegularClosePricesTest(unittest.TestCase):
                 loader.return_value = (self.frame, 'd' * 64)
                 prices.publish_regular_closes(lambda: object(), retry_public_cache=True)
                 self.assertEqual(json.loads(out.read_bytes())['matched_count'], 2)
+
+    def test_workflow_run_retries_incomplete_close_at_next_session_without_manual_flag(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            market, out = root / 'data.json', root / 'quotes.json'
+            market.write_text(json.dumps(self.market))
+            (root / f'{self.day}.json').write_text(json.dumps({
+                'schema': DAILY_SCHEMA, 'date': self.day, 'status': 'archived_privately',
+                'source_sha256': self.daily['source_sha256']}))
+            today = self.frame.assign(Close=[99, 200])
+            next_frame = self.frame.assign(Close=[105, 220], Changes=[5, 20], Volume=[10, 20])
+            def load(day):
+                return (today, 'b' * 64) if day == self.day else (next_frame, 'e' * 64)
+            with (patch.object(prices, 'MARKET', market), patch.object(prices, 'OUT', out),
+                  patch.object(prices, 'DAILY_STATUS', root),
+                  patch.object(prices, 'read_daily', return_value=self.daily) as reader,
+                  patch.object(prices, 'load_dated_listing', side_effect=load) as loader,
+                  patch.object(prices, 'official_publish_time',
+                               return_value=datetime(2026, 11, 15, 23, tzinfo=timezone.utc)),
+                  patch('builtins.print')):
+                before = datetime(2026, 11, 16, 6, tzinfo=timezone.utc)
+                after = datetime(2026, 11, 16, 7, tzinfo=timezone.utc)
+                prices.publish_regular_closes(lambda: object(), now=before)
+                self.assertEqual(json.loads(out.read_bytes())['matched_count'], 1)
+                prices.publish_regular_closes(lambda: object(), now=before)
+                self.assertEqual(loader.call_count, 1)
+                prices.publish_regular_closes(lambda: object(), now=after)
+                report = json.loads(out.read_bytes())
+                self.assertEqual(report['matched_count'], 2)
+                self.assertEqual(report['rows']['005930']['public_source'], prices.NEXT_REFERENCE)
+                self.assertEqual(reader.call_count, 2)
+                self.assertEqual(loader.call_count, 3)
+                prices.publish_regular_closes(lambda: object(), now=after)
+                self.assertEqual(loader.call_count, 3)
+
+    def test_complete_display_revalidates_if_official_receipt_is_revised(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            market, out = root / 'data.json', root / 'quotes.json'
+            market.write_text(json.dumps(self.market))
+            status = {'schema': DAILY_SCHEMA, 'date': self.day, 'status': 'archived_privately',
+                      'source_sha256': self.daily['source_sha256']}
+            status_file = root / f'{self.day}.json'
+            status_file.write_text(json.dumps(status))
+            with (patch.object(prices, 'MARKET', market), patch.object(prices, 'OUT', out),
+                  patch.object(prices, 'DAILY_STATUS', root),
+                  patch.object(prices, 'read_daily', return_value=self.daily) as reader,
+                  patch.object(prices, 'load_dated_listing', return_value=(self.frame, 'b' * 64)),
+                  patch('builtins.print')):
+                prices.publish_regular_closes(lambda: object())
+                self.assertEqual(json.loads(out.read_bytes())['matched_count'], 2)
+                revised = deepcopy(self.daily)
+                revised['source_sha256'] = {'KOSPI': 'e' * 64, 'KOSDAQ': 'd' * 64}
+                revised['rows']['005930'][6] = 101
+                status_file.write_text(json.dumps({**status, 'source_sha256': revised['source_sha256']}))
+                reader.return_value = revised
+                prices.publish_regular_closes(lambda: object())
+                report = json.loads(out.read_bytes())
+                self.assertEqual(report['matched_count'], 1)
+                self.assertNotIn('005930', report['rows'])
+                self.assertEqual(report['official_source_sha256'], revised['source_sha256'])
