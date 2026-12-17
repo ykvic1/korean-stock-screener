@@ -469,9 +469,9 @@
       "reason_code": "nonpositive_price_or_negative_volume",
       "error_provenance": "matched_same_day_collector",
       "tail_diagnostic": {
-        "suspect_bar_count": 33,
-        "last_suspect_date": "2026-12-16",
-        "trailing_valid_sessions": 0,
+        "suspect_bar_count": 32,
+        "last_suspect_date": "2026-12-15",
+        "trailing_valid_sessions": 1,
         "trailing_650_session_candidate": false,
         "research_only": true,
         "official_adjustment_certified": false
@@ -24802,6 +24802,6 @@
     "holdout": "chronological diagnostics only; no walk-forward predictive validation",
     "prediction_validated": false
   },
-  "report_file": "reports/quant_2026-12-16_080457.xlsx",
-  "combined_report_file": "reports/한국주식_통합퀀트_2026-12-16_080457.xlsx"
+  "report_file": "reports/quant_2026-12-16_110536.xlsx",
+  "combined_report_file": "reports/한국주식_통합퀀트_2026-12-16_110536.xlsx"
 }
