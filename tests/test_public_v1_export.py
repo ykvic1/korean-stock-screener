@@ -1,9 +1,14 @@
 import copy
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
-from public_v1_export import project, atomic_write, AREAS, REQUIRED, FIELDS
+from public_v1_export import (
+    AREAS, FIELDS, RANK_HISTORY, REGULAR_CLOSES, REQUIRED, SNAPSHOT_FILES,
+    atomic_write, project, verified_projection,
+)
 
 class PublicV1Test(unittest.TestCase):
     def setUp(self):
@@ -52,6 +57,39 @@ class PublicV1Test(unittest.TestCase):
         self.report["rows"]["0088M0"]["rank"] = 1
         with self.assertRaises(ValueError):
             self.run_projection()
+    def test_served_snapshot_must_match_all_verified_inputs(self):
+        output, csv = SNAPSHOT_FILES[:2]
+        verifier = SimpleNamespace(
+            CSV=csv, OUTPUT=output, verify=lambda *_: None,
+            verify_preopen=lambda *_: {"preopen_search_ready": True},
+            _load=json.loads,
+        )
+        with TemporaryDirectory() as temp:
+            docs = Path(temp)
+            (docs / output).write_text(json.dumps(self.report))
+            (docs / RANK_HISTORY).write_text(json.dumps(self.history))
+            (docs / csv).write_bytes(b"csv")
+            (docs / "data.json").write_bytes(b"market")
+            served_files = {path.name: path.read_bytes() for path in docs.iterdir()}
+
+            def served(name):
+                if name not in served_files:
+                    raise FileNotFoundError(name)
+                return served_files[name]
+
+            with patch.dict("sys.modules", {"verify_public_operating_scores": verifier}):
+                self.assertEqual(
+                    verified_projection(docs, self.day, FIELDS, served=served),
+                    self.run_projection(),
+                )
+                for filename in (RANK_HISTORY, "data.json", REGULAR_CLOSES):
+                    with self.subTest(filename=filename):
+                        original = served_files.copy()
+                        served_files[filename] = b"changed independently of score JSON and CSV"
+                        with self.assertRaisesRegex(ValueError, filename):
+                            verified_projection(docs, self.day, FIELDS, served=served)
+                        served_files = original
+
     def test_revoked_fields_are_removed(self):
         with TemporaryDirectory() as temp:
             path = Path(temp) / "ranks.json"

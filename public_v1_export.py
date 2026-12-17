@@ -7,11 +7,21 @@ import re
 import tempfile
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from urllib.error import HTTPError
 
 MODEL = "v3-stable-r1e-operational-research"
 AREAS = {"volume": 25, "technical": 30, "financial": 12.5, "valuation": 12.5, "momentum": 20}
 FIELDS = {"code", "name", "market", "rank", "score", "areas", "history"}
 REQUIRED = {"code", "name", "market", "rank", "score"}
+RANK_HISTORY = "v3-rank-history.json"
+REGULAR_CLOSES = "v3-regular-close-prices.json"
+SNAPSHOT_FILES = (
+    "v3-operational-research-scores.json",
+    "v3-operational-research-scores.csv",
+    "data.json",
+    RANK_HISTORY,
+    REGULAR_CLOSES,
+)
 
 def require(condition, message):
     if not condition:
@@ -84,12 +94,49 @@ def atomic_write(path, payload):
             os.unlink(tmp)
     return True
 
+def snapshot_file(read, filename):
+    try:
+        return read(filename)
+    except (FileNotFoundError, HTTPError) as error:
+        if filename == REGULAR_CLOSES and (
+            isinstance(error, FileNotFoundError) or error.code == 404
+        ):
+            return None
+        raise
+
+
+def verified_projection(docs, expected, fields, served=None):
+    from verify_public_operating_scores import verify, verify_preopen, _load, CSV, OUTPUT
+
+    snapshot = {
+        filename: snapshot_file(lambda name: (docs / name).read_bytes(), filename)
+        for filename in SNAPSHOT_FILES
+    }
+    raw = snapshot[OUTPUT]
+    verify(raw, snapshot[CSV], expected)
+
+    def read(name):
+        if snapshot[name] is None:
+            raise FileNotFoundError(name)
+        return snapshot[name]
+
+    require(verify_preopen(raw, read)["preopen_search_ready"], "personal verification incomplete")
+    if served is not None:
+        for filename, contents in snapshot.items():
+            require(
+                snapshot_file(served, filename) == contents,
+                f"Personal Pages differs from the verified checkout: {filename}",
+            )
+    return project(_load(raw), _load(read(RANK_HISTORY)), expected, fields)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--docs", type=Path, required=True)
     parser.add_argument("--asof", required=True)
     parser.add_argument("--approval", type=Path, required=True, help="Private reviewed rights record")
     parser.add_argument("--out", type=Path, required=True, help="Separate staging directory/ranks.json")
+    parser.add_argument("--verify-served", action="store_true", help="Match the verified checkout to personal Pages")
     args = parser.parse_args()
     # Rights record is deliberately not supplied in this repository. Never commit it or production exports.
     approval = json.loads(args.approval.read_text(encoding="utf-8"))
@@ -97,14 +144,10 @@ def main():
             and approval["reference"].strip(), "data rights not approved")
     require(args.out.name == "ranks.json" and not args.out.resolve().is_relative_to(args.docs.resolve()),
             "must stage outside personal docs")
-    from verify_public_operating_scores import verify, verify_preopen, _load, CSV, OUTPUT
-    raw = (args.docs / OUTPUT).read_bytes()
-    csv = (args.docs / CSV).read_bytes()
-    verify(raw, csv, args.asof)
-    # Read one immutable checkout; reject mismatched ranking/market snapshots.
-    read = lambda name: (args.docs / name).read_bytes()
-    require(verify_preopen(raw, read)["preopen_search_ready"], "personal verification incomplete")
-    result = project(_load(raw), _load(read("v3-rank-history.json")), args.asof, approval["fields"])
+    from verify_public_operating_scores import download
+
+    served = download if args.verify_served else None
+    result = verified_projection(args.docs, args.asof, approval["fields"], served=served)
     atomic_write(args.out, result)
     print("Validated projection; ranked rows:", result["ranked_total"])
 

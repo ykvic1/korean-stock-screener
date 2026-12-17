@@ -71,32 +71,21 @@ jobs:
           print(xcals.get_calendar("XKRX").date_to_session(yesterday.isoformat(), direction="previous").date().isoformat())
           PY
           )
-          python verify_public_operating_scores.py --asof "$asof" --docs docs --preopen
-          for attempt in 1 2 3; do
-            if python verify_public_operating_scores.py --asof "$asof" --expected-docs docs --preopen; then break; fi
-            if [[ "$attempt" == 3 ]]; then exit 1; fi
-            sleep 20
-          done
           umask 077
           rights=$(mktemp "$RUNNER_TEMP/public-rights.XXXXXX")
           trap 'rm -f "$rights"' EXIT
           printf '%s' "$RIGHTS_JSON" > "$rights"
           mkdir -p "$RUNNER_TEMP/public-v1-stage"
-          python public_v1_export.py --docs docs --asof "$asof" --approval "$rights" --out "$RUNNER_TEMP/public-v1-stage/ranks.json"
-          cp public_v1/index.html "$RUNNER_TEMP/public-v1-stage/index.html"
-      - name: Ensure verified personal snapshot is still current
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          # Compare all relevant personal input blobs on one current main revision.
-          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
-          for path in docs/v3-operational-research-scores.json docs/v3-operational-research-scores.csv docs/v3-rank-history.json docs/data.json docs/v22-market-catalog.json; do
-            expected=$(git rev-parse "HEAD:$path")
-            actual=$(gh api "repos/$GITHUB_REPOSITORY/contents/$path?ref=$latest" --jq '.sha')
-            [[ "$actual" == "$expected" ]] || { echo 'Personal snapshot changed; refuse stale publication'; exit 1; }
+          for attempt in 1 2 3; do
+            if python public_v1_export.py --docs docs --asof "$asof" --approval "$rights" \
+                 --verify-served --out "$RUNNER_TEMP/public-v1-stage/ranks.json"; then
+              break
+            fi
+            if [[ "$attempt" == 3 ]]; then exit 1; fi
+            sleep 20
           done
-      - name: Publish only to the separate approved destination
+          cp public_v1/index.html "$RUNNER_TEMP/public-v1-stage/index.html"
+      - name: Prepare a commit in the separate approved destination
         env:
           GH_TOKEN: ${{ secrets.PUBLIC_V1_PUBLISH_TOKEN }}
           DESTINATION: ${{ vars.PUBLIC_V1_DESTINATION }}
@@ -132,6 +121,29 @@ jobs:
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git commit -m 'Publish verified Public V1 ranking'
+          fi
+      - name: Ensure verified personal snapshot is still current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # The Git tree returns blob IDs even for files larger than the Contents API limit.
+          docs_tree=$(gh api "repos/$GITHUB_REPOSITORY/git/trees/main" --jq '.tree[] | select(.path=="docs" and .type=="tree") | .sha')
+          [[ -n "$docs_tree" ]]
+          entries=$(gh api "repos/$GITHUB_REPOSITORY/git/trees/$docs_tree")
+          files=$(python -c 'from public_v1_export import SNAPSHOT_FILES; print(*SNAPSHOT_FILES, sep=chr(10))')
+          while IFS= read -r filename; do
+            expected=$(git ls-tree HEAD "docs/$filename" | awk '{print $3}')
+            actual=$(jq -r --arg name "$filename" '.tree[] | select(.path==$name and .type=="blob") | .sha' <<< "$entries")
+            [[ "$actual" == "$expected" ]] || { echo 'Personal snapshot changed; refuse stale publication'; exit 1; }
+          done <<< "$files"
+      - name: Push the verified destination commit
+        env:
+          GH_TOKEN: ${{ secrets.PUBLIC_V1_PUBLISH_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/public-v1-target"
+          if [[ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]]; then
             git push origin HEAD:main
           fi
       - name: Confirm deployed page and ranking bytes
@@ -152,5 +164,5 @@ jobs:
             fi
             sleep 15
           done
-          echo "Destination commit is not yet verified on Pages" >&2
+          echo "Destination commit could not be verified on Pages" >&2
           exit 1
