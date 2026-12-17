@@ -143,8 +143,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Test the changed liquidity calculation only
-        run: python -m unittest tests.test_v3_liquidity_operational tests.test_v3_liquidity_saved_reference
+      - name: Test liquidity and atomic rank publication
+        run: python -m unittest tests.test_v3_liquidity_operational tests.test_v3_liquidity_saved_reference tests.test_v3_rank_history tests.test_v3_atomic_rank_publication
       - name: Reconcile the retained issuer ledger in the offline workspace
         run: |
           python v3_dart_cashflow_factor_preview.py --mode write --defer-source-lag
@@ -230,29 +230,37 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add docs/v3-liquidity-points.json docs/v3-operational-research-scores.json docs/v3-operational-research-scores.csv docs/v3-operational-research-comparison.json docs/v3-operational-evidence-priority.json docs/v3-operational-model-diagnostics.json docs/v3-price-outcome-triage.json docs/v3-trading-status.json docs/score-history/
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Publish R1d operational research scores and recovery bounds'
+          # The score, archive and rank map are one publication transaction.
+          # Do not depend on a later workflow_run event to complete the snapshot.
           for attempt in 1 2 3; do
-            git pull --rebase origin main
-            # Re-read newly merged input data before publishing; a failure
-            # leaves the previously published scores untouched.
-            python v3_liquidity_operational.py
-            result=$(python v3_operational_research_score.py)
-            echo "$result"
-            if [[ $(jq -r '.status // empty' <<< "$result") == waiting_for_aligned_daily_sources ]]; then
-              echo 'waiting=true' >> "$GITHUB_OUTPUT"
-              exit 0
+            git fetch origin main
+            if [[ "$attempt" != 1 || $(git rev-parse HEAD) != $(git rev-parse FETCH_HEAD) ]]; then
+              # This is an isolated Actions checkout. Discard only this attempt's
+              # generated files; never rebase/force-push a stale derived snapshot.
+              git reset --hard FETCH_HEAD
+              git clean -fd -- docs/score-history/
+              python v3_liquidity_operational.py
+              result=$(python v3_operational_research_score.py)
+              echo "$result"
+              if [[ $(jq -r '.status // empty' <<< "$result") == waiting_for_aligned_daily_sources ]]; then
+                echo 'waiting=true' >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              python v3_operational_evidence_priority.py
+              python v3_operational_model_diagnostics.py
+              python v3_price_outcome_triage.py --mode write
+              python v3_price_outcome_triage.py --mode verify
+              python v3_trading_status.py --mode write
+              python v3_trading_status.py --mode verify
+              python v3_operational_publication_audit.py
             fi
-            python v3_operational_evidence_priority.py
-            python v3_operational_model_diagnostics.py
-            python v3_price_outcome_triage.py --mode write
-            python v3_price_outcome_triage.py --mode verify
-            python v3_trading_status.py --mode write
-            python v3_trading_status.py --mode verify
-            python v3_operational_publication_audit.py
-            git add docs/v3-liquidity-points.json docs/v3-operational-research-scores.json docs/v3-operational-research-scores.csv docs/v3-operational-research-comparison.json docs/v3-operational-evidence-priority.json docs/v3-operational-model-diagnostics.json docs/v3-price-outcome-triage.json docs/v3-trading-status.json docs/score-history/
-            if ! git diff --cached --quiet; then git commit --amend --no-edit; fi
+            # Resolve the exact candidate archive and compare every rank and
+            # its digest with the candidate score. Full main history is already
+            # available for date rollover. A failure must precede any git push.
+            python v3_rank_history.py
+            git add docs/v3-liquidity-points.json docs/v3-operational-research-scores.json docs/v3-operational-research-scores.csv docs/v3-operational-research-comparison.json docs/v3-operational-evidence-priority.json docs/v3-operational-model-diagnostics.json docs/v3-price-outcome-triage.json docs/v3-trading-status.json docs/v3-rank-history.json docs/score-history/
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m 'Publish R1d operational research scores and recovery bounds with matching rank history'
             if git push origin HEAD:main; then
               echo "changed=true" >> "$GITHUB_OUTPUT"
               exit 0

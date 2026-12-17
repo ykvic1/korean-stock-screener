@@ -32,7 +32,7 @@ class PublisherRetryTests(unittest.TestCase):
         real_git=shutil.which('git')
         if real_git is None:self.skipTest('git unavailable')
         script=publisher_script(workflow,step_name)
-        staged=re.search(r'^git add (.+)$',script,re.M)
+        staged=re.search(r'^[ \t]*git add (.+)$',script,re.M)
         self.assertIsNotNone(staged,workflow)
         paths=shlex.split(staged.group(1))
         with tempfile.TemporaryDirectory() as d:
@@ -65,7 +65,19 @@ exec "{real_git}" "$@"
 ''')
             (mock/'git').chmod(0o755)
             for name in ('python','gh'):
-                p=mock/name;p.write_text('#!/bin/sh\nexit 0\n');p.chmod(0o755)
+                p=mock/name
+                if name=='python' and workflow=='v3-operational-research-score.yml':
+                    # Recompute the generated candidate after the atomic writer
+                    # resets its isolated checkout to the latest main.
+                    p.write_text('#!/bin/sh\n'
+                                 'if [ "$1" = v3_liquidity_operational.py ]; then\n'
+                                 '  printf \'%s\\n\' \'{"verified": true}\' > '
+                                 + shlex.quote(str(observed.relative_to(work))) + '\nfi\n'
+                                 'if [ "$1" = v3_operational_research_score.py ]; then printf "{}\\n"; fi\n'
+                                 'exit 0\n')
+                else:
+                    p.write_text('#!/bin/sh\nexit 0\n')
+                p.chmod(0o755)
             env={**os.environ,'PATH':str(mock)+os.pathsep+os.environ['PATH'],
                  'MOCK_PUSH_COUNT':str(counter),'MOCK_REJECT_PUSHES':str(rejected_pushes),
                  'GITHUB_OUTPUT':str(output),'GITHUB_REPOSITORY':'local/verified-test'}
