@@ -1,6 +1,9 @@
 import copy
 import unittest
-from public_v1_export import project, AREAS, REQUIRED, FIELDS
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import json
+from public_v1_export import project, atomic_write, AREAS, REQUIRED, FIELDS
 
 class PublicV1Test(unittest.TestCase):
     def setUp(self):
@@ -49,5 +52,22 @@ class PublicV1Test(unittest.TestCase):
         self.report["rows"]["0088M0"]["rank"] = 1
         with self.assertRaises(ValueError):
             self.run_projection()
+    def test_revoked_fields_are_removed(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "ranks.json"
+            self.assertTrue(atomic_write(path, self.run_projection()))
+            self.assertFalse(atomic_write(path, self.run_projection()))
+            self.assertTrue(atomic_write(path, self.run_projection(REQUIRED)))
+            self.assertNotIn("history_dates", json.loads(path.read_text()))
+            self.assertNotIn("areas", json.loads(path.read_text())["rows"][0])
+    def test_older_snapshot_keeps_previous(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "ranks.json"
+            newer = self.run_projection()
+            atomic_write(path, newer)
+            old = dict(newer, asof="2026-12-15")
+            with self.assertRaises(ValueError):
+                atomic_write(path, old)
+            self.assertEqual(json.loads(path.read_text())["asof"], self.day)
 if __name__ == "__main__":
     unittest.main()
