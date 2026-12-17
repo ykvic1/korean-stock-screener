@@ -144,6 +144,7 @@ def publish_regular_closes(get_storage, *, retry_public_cache=False, now=None):
     prior = json.loads(OUT.read_bytes()) if OUT.exists() else {}
     if (prior.get('schema') == SCHEMA and prior.get('asof') == market['date']
             and prior.get('source_market_sha256') == digest
+            and prior.get('official_source_sha256') == status['source_sha256']
             and prior.get('matched_count') == prior.get('requested_count') == len(market['stocks'])
             and len(prior.get('rows', {})) == len(market['stocks'])):
         return
@@ -151,10 +152,18 @@ def publish_regular_closes(get_storage, *, retry_public_cache=False, now=None):
             and prior.get('asof') == market['date']
             and prior.get('source_market_sha256') == digest
             and prior.get('official_source_sha256') == status['source_sha256'])
+    next_day = (official_publish_time(date.fromisoformat(market['date'])).astimezone(KST).date()
+                if now is not None else None)
+    next_due = next_day is not None and now >= regular_close_utc(next_day)
     retry_next_reference = (prior.get('next_session_cache_sha256') is not None
                             and prior.get('next_session_reference_rules_version') != NEXT_REFERENCE_RULES_VERSION)
+    # A workflow_run can occur after the next regular close without the
+    # scheduled/manual retry flag. Never suppress the first eligible fallback
+    # for an incomplete previous snapshot just because its input hashes match.
+    retry_missing_next = next_due and prior.get('next_session_cache_sha256') is None
     if same_inputs and (prior['matched_count'] == prior['requested_count']
-            or (prior['schema'] == SCHEMA and not retry_public_cache and not retry_next_reference)):
+            or (prior['schema'] == SCHEMA and not retry_public_cache
+                and not retry_next_reference and not retry_missing_next)):
         return
     try:
         frame, cache_digest = load_dated_listing(market['date'])
@@ -164,17 +173,15 @@ def publish_regular_closes(get_storage, *, retry_public_cache=False, now=None):
         print('waiting_for_dated_regular_close_source')
         frame, cache_digest = None, None
     next_listing = None
-    if now is not None:
-        next_day = official_publish_time(date.fromisoformat(market['date'])).astimezone(KST).date()
-        if now >= regular_close_utc(next_day):
-            try:
-                next_frame, next_digest = load_dated_listing(next_day.isoformat())
-            except DatedRosterError:
-                # This optional source must not block today's exact matches.
-                print('next_session_regular_close_source_unavailable')
-            else:
-                if 'Changes' in next_frame.columns:
-                    next_listing = next_day.isoformat(), next_frame, next_digest
+    if next_due:
+        try:
+            next_frame, next_digest = load_dated_listing(next_day.isoformat())
+        except DatedRosterError:
+            # This optional source must not block today's exact matches.
+            print('next_session_regular_close_source_unavailable')
+        else:
+            if 'Changes' in next_frame.columns:
+                next_listing = next_day.isoformat(), next_frame, next_digest
     if (same_inputs and (cache_digest is None or cache_digest == prior['public_cache_sha256'])
             and (next_listing is None or (next_listing[2] == prior.get('next_session_cache_sha256')
                                           and not retry_next_reference))):
