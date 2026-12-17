@@ -67,4 +67,37 @@ class RankHistoryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'current_rank_reconciliation_failed'):
             build(self.root)
 
+    def test_provenance_only_repost_survives_next_session_and_replay(self):
+        rows = {'000001': ['A', 'KOSPI', 23, 100, 0, 0],
+                '000002': ['B', 'KOSDAQ', 21, 95, 0, 0]}
+        older = self.fixture('2026-12-11', 'a'*64, rows)
+        before_repost = self.fixture('2026-12-14', 'b'*64, rows, True)
+        path = self.root / 'v3-rank-history.json'
+        original = build(self.root, [older])
+        path.write_text(json.dumps(original))
+        after_repost = self.fixture('2026-12-14', 'c'*64, rows, True)
+        updated = build(self.root)
+        self.assertEqual(updated['days'][0], original['days'][0])
+        self.assertEqual(updated['days'][1]['ranks'], original['days'][1]['ranks'])
+        self.assertEqual(updated['days'][1]['source_digest'], 'c'*64)
+        path.write_text(json.dumps(updated))
+        self.assertEqual(build(self.root), updated)
+
+        self.fixture('2026-12-15', 'd'*64, rows, True)
+        rolled = build(self.root, [after_repost, before_repost, older])
+        self.assertEqual(rolled['days'][:-1], updated['days'])
+        self.assertEqual(rolled['days'][-1]['source_digest'], 'd'*64)
+        path.write_text(json.dumps(rolled))
+        self.assertEqual(build(self.root), rolled)
+
+    def test_same_ranks_with_wrong_source_digest_fails(self):
+        rows = {'000001': ['A', 'KOSPI', 20, 100, 0, 0]}
+        self.fixture('2026-12-14', 'a'*64, rows, True)
+        path = self.root / 'v3-operational-research-scores.json'
+        scores = json.loads(path.read_text())
+        scores['source_digest'] = 'b'*64
+        path.write_text(json.dumps(scores))
+        with self.assertRaisesRegex(ValueError, 'current_rank_reconciliation_failed'):
+            build(self.root)
+
 if __name__=='__main__': unittest.main()
