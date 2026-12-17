@@ -91,7 +91,9 @@ jobs:
           python -m unittest discover -s tests -p 'test_v3_v30b_readiness_workflow.py' -v
           python -m unittest discover -s tests -p 'test_v3_forward_score_source_audit.py' -v
       - name: Audit actual saved publication and source checkpoint
-        if: ${{ github.event_name != 'pull_request' }}
+        # A regression failure must not suppress the actual pinned-input audit.
+        # Preserve its evidence and retain a failing job on either failure.
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         run: |
           set -euo pipefail
           # Exit 2 on public summary/source inconsistency, 3 on accidental
