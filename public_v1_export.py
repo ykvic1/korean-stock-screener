@@ -71,7 +71,7 @@ def atomic_write(path, payload):
     if path.exists():
         previous = json.loads(path.read_text(encoding="utf-8"))
         require(previous["asof"] <= payload["asof"], "older snapshot refused")
-        if all(previous.get(k) == v for k, v in payload.items()):
+        if {k: v for k, v in previous.items() if k != "updated_kst"} == payload:
             return False
     payload = dict(payload, updated_kst=datetime.now(timezone(timedelta(hours=9))).isoformat(timespec="seconds"))
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".ranks-", suffix=".tmp")
