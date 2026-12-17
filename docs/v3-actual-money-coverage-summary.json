@@ -3,9 +3,9 @@
   "comparison_window_coverage": {
     "complete_window_is_not_full_six_point_eligibility": true,
     "daily_comparison_eligible_issuers": {
-      "120": 2415,
-      "20": 2470,
-      "240": 2309,
+      "120": 2418,
+      "20": 2473,
+      "240": 2316,
       "60": 2446
     },
     "issuer_window_flags_or_amounts_published": false,
@@ -21,20 +21,20 @@
     "complete_structure_not_full_100_observation": true,
     "full_weight_issuers": {
       "concentration_quality": 2463,
-      "correction_contraction": 2366,
+      "correction_contraction": 2368,
       "persistence": 2011,
-      "up_down_asymmetry": 2379,
+      "up_down_asymmetry": 2382,
       "weekly_structure_increment": 2024
     },
     "observed_issuers": {
-      "concentration_quality": 2472,
-      "correction_contraction": 2366,
-      "persistence": 2472,
-      "up_down_asymmetry": 2379,
+      "concentration_quality": 2475,
+      "correction_contraction": 2368,
+      "persistence": 2475,
+      "up_down_asymmetry": 2382,
       "weekly_structure_increment": 2024
     },
     "partial_weight_not_renormalized": true,
-    "structure_only_issuers": 461
+    "structure_only_issuers": 464
   },
   "coverage_gap_diagnostic": {
     "fresh_unscored_issuers": 584,
@@ -42,9 +42,9 @@
     "incomplete_periods_do_not_prove_recent_listing": true,
     "issuer_amounts_or_coverage_timeseries_published": false,
     "reason_pair_counts": {
-      "complete__incomplete_periods": 296,
+      "complete__incomplete_periods": 303,
       "incomplete_periods__complete": 11,
-      "incomplete_periods__incomplete_periods": 273,
+      "incomplete_periods__incomplete_periods": 266,
       "incomplete_periods__zero_baseline": 1,
       "zero_baseline__complete": 1,
       "zero_baseline__zero_baseline": 2
@@ -52,7 +52,7 @@
     "zero_baseline_is_unavailable_not_zero_points": true
   },
   "daily_repair_observation": {
-    "added_issuer_cohorts": 2298,
+    "added_issuer_cohorts": 2289,
     "examined_windows": 95,
     "original_archives_preserved": true,
     "prices_or_directions_repaired": false
@@ -64,13 +64,13 @@
     "pair_counts": {
       "complete__complete": 2014,
       "complete__internal_missing": 6,
-      "complete__tail_only_missing": 290,
+      "complete__tail_only_missing": 297,
       "internal_missing__complete": 2,
       "internal_missing__internal_missing": 91,
       "no_observed_history__no_observed_history": 1,
       "tail_only_missing__complete": 10,
       "tail_only_missing__internal_missing": 15,
-      "tail_only_missing__tail_only_missing": 166
+      "tail_only_missing__tail_only_missing": 159
     }
   },
   "investment_score_certified": false,
