@@ -1,6 +1,6 @@
 {
   "added_available_weight": 0,
-  "asof": "2026-12-15",
+  "asof": "2026-12-16",
   "capture_time_exposure": {
     "aftermarket_capture_is_not_proof_of_trade_session": true,
     "changing_schedule_to_after_2000_does_not_certify_close": true,
@@ -15,10 +15,10 @@
       },
       "after_trade_date": {
         "absent_in_krx": 0,
-        "different_close": 2045,
-        "exact_close": 392,
+        "different_close": 2074,
+        "exact_close": 362,
         "invalid_krx_price_row": 0,
-        "requested": 2437,
+        "requested": 2436,
         "unusable_saved_close": 0
       },
       "aftermarket_1600_2000": {
@@ -86,26 +86,26 @@
   "counts": {
     "below90_ma_priority": {
       "absent_in_krx": 0,
-      "different_close": 23,
+      "different_close": 24,
       "exact_close": 8,
       "invalid_krx_price_row": 0,
-      "requested": 31,
+      "requested": 32,
       "unusable_saved_close": 0
     },
     "ninety_plus_ma_priority": {
       "absent_in_krx": 0,
-      "different_close": 117,
-      "exact_close": 24,
+      "different_close": 115,
+      "exact_close": 26,
       "invalid_krx_price_row": 0,
       "requested": 141,
       "unusable_saved_close": 0
     },
     "saved_market": {
       "absent_in_krx": 0,
-      "different_close": 2045,
-      "exact_close": 392,
+      "different_close": 2074,
+      "exact_close": 362,
       "invalid_krx_price_row": 0,
-      "requested": 2437,
+      "requested": 2436,
       "unusable_saved_close": 0
     }
   },
@@ -113,20 +113,20 @@
     "counts": {
       "absent_in_official": 0,
       "absent_in_public_cache": 0,
-      "different_close": 0,
-      "exact_close": 2437,
+      "different_close": 2038,
+      "exact_close": 398,
       "invalid_official_close": 0,
       "invalid_public_cache_close": 0,
-      "requested": 2437
+      "requested": 2436
     },
     "historical_ohlcv_regular_session_certified": false,
     "investment_score_or_available_weight_changed": false,
     "krx_nxt_consolidated_volume_certified": false,
     "licensed_krx_data_republished": false,
     "public_cache_source_requests": 1,
-    "public_cache_source_sha256": "2972d573638ed9bd57a02c529b25e585d0fe14172e40b9cf8b04e40030bd5325",
+    "public_cache_source_sha256": "44224062d34d75fb6cfee1328d9d789222503b6ae57b45f189df11ca6a617656",
     "raw_quotes_or_issuer_identities_exported": false,
-    "regular_close_full_market_corroborated": true,
+    "regular_close_full_market_corroborated": false,
     "schema": "v3-dated-fdr-close-versus-official-krx-aggregate-v1",
     "source_scope": "FDR_DATED_PUBLIC_CACHE_REGULAR_CLOSE_CANDIDATE_NOT_REPUBLICATION",
     "status": "observed"
@@ -135,81 +135,81 @@
   "historical_issuer_pit_verified": false,
   "investment_score_certified": false,
   "krx_market_source_sha256": {
-    "KOSDAQ": "d8c67215e6cf24c75b1137aeeb75933d1bcb76e2f3a33d3ea00c50bc5c65316e",
-    "KOSPI": "20a368193d8f68fa2a4dde9879a2919d9a1602b5e49f4bf26434b3983fa37ae2"
+    "KOSDAQ": "1f0ef6d4c0cd577bda3be470e1a68a83657465437304688cab8a3b0a5bc82b71",
+    "KOSPI": "488671a50e551ea46c24cb459ad2472133c9d8e72b2be05c17a8ebd23594409a"
   },
   "krx_regular_only_volume_verified": false,
   "mismatch_distance_profile": {
     "below90_ma_priority": {
       "absolute_close_gap_pct": {
-        "0_1_to_0_5pct": 12,
-        "0_5_to_1pct": 4,
-        "1_to_3pct": 7,
-        "3_to_10pct": 0,
+        "0_1_to_0_5pct": 9,
+        "0_5_to_1pct": 5,
+        "1_to_3pct": 8,
+        "3_to_10pct": 1,
         "ge_10pct": 0,
-        "lt_0_1pct": 0
+        "lt_0_1pct": 1
       },
-      "different_close": 23,
+      "different_close": 24,
       "direction": {
-        "saved_above_krx": 12,
+        "saved_above_krx": 13,
         "saved_below_krx": 11
       },
       "krx_daily_high_low_position": {
         "inside_krx_daily_low_high": 22,
-        "outside_krx_daily_low_high": 1
+        "outside_krx_daily_low_high": 2
       },
       "saved_equals_other_krx_ohlc": {
-        "high": 1,
-        "low": 0,
-        "open": 1
+        "high": 0,
+        "low": 1,
+        "open": 0
       }
     },
     "ninety_plus_ma_priority": {
       "absolute_close_gap_pct": {
-        "0_1_to_0_5pct": 43,
-        "0_5_to_1pct": 33,
-        "1_to_3pct": 34,
-        "3_to_10pct": 4,
-        "ge_10pct": 0,
-        "lt_0_1pct": 3
+        "0_1_to_0_5pct": 33,
+        "0_5_to_1pct": 25,
+        "1_to_3pct": 46,
+        "3_to_10pct": 8,
+        "ge_10pct": 1,
+        "lt_0_1pct": 2
       },
-      "different_close": 117,
+      "different_close": 115,
       "direction": {
-        "saved_above_krx": 69,
-        "saved_below_krx": 48
+        "saved_above_krx": 85,
+        "saved_below_krx": 30
       },
       "krx_daily_high_low_position": {
-        "inside_krx_daily_low_high": 106,
-        "outside_krx_daily_low_high": 11
+        "inside_krx_daily_low_high": 99,
+        "outside_krx_daily_low_high": 16
       },
       "saved_equals_other_krx_ohlc": {
-        "high": 1,
-        "low": 1,
-        "open": 6
+        "high": 4,
+        "low": 0,
+        "open": 3
       }
     },
     "saved_market": {
       "absolute_close_gap_pct": {
-        "0_1_to_0_5pct": 900,
-        "0_5_to_1pct": 543,
-        "1_to_3pct": 461,
-        "3_to_10pct": 65,
-        "ge_10pct": 4,
-        "lt_0_1pct": 72
+        "0_1_to_0_5pct": 765,
+        "0_5_to_1pct": 633,
+        "1_to_3pct": 558,
+        "3_to_10pct": 74,
+        "ge_10pct": 2,
+        "lt_0_1pct": 42
       },
-      "different_close": 2045,
+      "different_close": 2074,
       "direction": {
-        "saved_above_krx": 1287,
-        "saved_below_krx": 758
+        "saved_above_krx": 1539,
+        "saved_below_krx": 535
       },
       "krx_daily_high_low_position": {
-        "inside_krx_daily_low_high": 1824,
-        "outside_krx_daily_low_high": 221
+        "inside_krx_daily_low_high": 1811,
+        "outside_krx_daily_low_high": 263
       },
       "saved_equals_other_krx_ohlc": {
-        "high": 43,
-        "low": 6,
-        "open": 61
+        "high": 56,
+        "low": 7,
+        "open": 54
       }
     }
   },
@@ -245,7 +245,7 @@
     "status": "sampled"
   },
   "schema": "v3-saved-close-official-krx-diagnostic-v1",
-  "snapshot_sha256": "1da3dfe75d877da6e16a03c820c345ef66cdea7c2b06b2881ddc32f875c98c31",
+  "snapshot_sha256": "22e08ed9c1d52be3494c2ef043bb3bf5dbe227883a31356126323814fa44742d",
   "source_requests": 2,
   "source_scope": "KRX_DAILY_EOD_RAW_UNVERIFIED_SESSION_SPLIT"
 }
