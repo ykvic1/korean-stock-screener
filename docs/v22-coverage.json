@@ -1,21 +1,21 @@
 {
   "schema": "v22-full-market-accounting-0.1",
-  "asof": "2026-12-16",
+  "asof": "2026-12-17",
   "status": "census_accounted_with_unresolved_quality",
   "market_listing_size": 2595,
   "attempted_stock_count": 2595,
   "complete_batch_census": true,
-  "priced_current_session_count": 2436,
-  "price_coverage_pct": 93.87,
-  "not_priced_total": 159,
-  "price_failure_count": 111,
+  "priced_current_session_count": 2435,
+  "price_coverage_pct": 93.83,
+  "not_priced_total": 160,
+  "price_failure_count": 112,
   "insufficient_price_history_count": 48,
   "unattempted_batch_count": 0,
   "price_issue_types": {
-    "price_zero_latest_volume": 111
+    "price_zero_latest_volume": 112
   },
   "priced_by_market": {
-    "KOSPI": 802,
+    "KOSPI": 801,
     "KOSDAQ": 1634
   },
   "flow_confirmed_count": 0,
