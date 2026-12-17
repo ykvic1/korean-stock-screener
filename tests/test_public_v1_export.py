@@ -1,13 +1,14 @@
 import copy
 import unittest
+from datetime import date, datetime
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
 from public_v1_export import (
     AREAS, FIELDS, RANK_HISTORY, REGULAR_CLOSES, REQUIRED, SNAPSHOT_FILES,
-    atomic_write, project, verified_projection,
+    atomic_write, preopen_window, project, verified_projection,
 )
 
 class PublicV1Test(unittest.TestCase):
@@ -57,6 +58,18 @@ class PublicV1Test(unittest.TestCase):
         self.report["rows"]["0088M0"]["rank"] = 1
         with self.assertRaises(ValueError):
             self.run_projection()
+    def test_preopen_window_skips_weekend_and_holiday(self):
+        friday = datetime(2026, 12, 18)
+        tuesday = datetime(2026, 12, 22)
+        calendar = SimpleNamespace(date_to_session=Mock(return_value=friday),
+                                   next_session=Mock(return_value=tuesday))
+        self.assertEqual(
+            preopen_window(date(2026, 12, 21), calendar),
+            ("2026-12-18", "2026-12-23T08:00:00+09:00"),
+        )
+        calendar.date_to_session.assert_called_once_with("2026-12-20", direction="previous")
+        calendar.next_session.assert_called_once_with(friday)
+
     def test_served_snapshot_must_match_all_verified_inputs(self):
         output, csv = SNAPSHOT_FILES[:2]
         verifier = SimpleNamespace(

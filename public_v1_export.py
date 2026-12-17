@@ -5,7 +5,7 @@ import math
 import os
 import re
 import tempfile
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError
 
@@ -13,6 +13,7 @@ MODEL = "v3-stable-r1e-operational-research"
 AREAS = {"volume": 25, "technical": 30, "financial": 12.5, "valuation": 12.5, "momentum": 20}
 FIELDS = {"code", "name", "market", "rank", "score", "areas", "history"}
 REQUIRED = {"code", "name", "market", "rank", "score"}
+KST = timezone(timedelta(hours=9))
 RANK_HISTORY = "v3-rank-history.json"
 REGULAR_CLOSES = "v3-regular-close-prices.json"
 SNAPSHOT_FILES = (
@@ -76,6 +77,14 @@ def project(report, history, expected, fields):
         result["history_dates"] = [d["asof"] for d in recent]
     return result
 
+def preopen_window(today, calendar):
+    prior_day = today - timedelta(days=1)
+    session = calendar.date_to_session(prior_day.isoformat(), direction="previous")
+    next_session = calendar.next_session(session).date()
+    deadline = datetime.combine(next_session + timedelta(days=1), time(8), tzinfo=KST)
+    return session.date().isoformat(), deadline.isoformat(timespec="seconds")
+
+
 def atomic_write(path, payload):
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
@@ -83,7 +92,7 @@ def atomic_write(path, payload):
         require(previous["asof"] <= payload["asof"], "older snapshot refused")
         if {k: v for k, v in previous.items() if k != "updated_kst"} == payload:
             return False
-    payload = dict(payload, updated_kst=datetime.now(timezone(timedelta(hours=9))).isoformat(timespec="seconds"))
+    payload = dict(payload, updated_kst=datetime.now(KST).isoformat(timespec="seconds"))
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".ranks-", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as stream:
@@ -133,7 +142,7 @@ def verified_projection(docs, expected, fields, served=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--docs", type=Path, required=True)
-    parser.add_argument("--asof", required=True)
+    parser.add_argument("--asof", help="Fixed transaction date for a pinned snapshot; defaults to the preopen KRX date")
     parser.add_argument("--approval", type=Path, required=True, help="Private reviewed rights record")
     parser.add_argument("--out", type=Path, required=True, help="Separate staging directory/ranks.json")
     parser.add_argument("--verify-served", action="store_true", help="Match the verified checkout to personal Pages")
@@ -147,7 +156,14 @@ def main():
     from verify_public_operating_scores import download
 
     served = download if args.verify_served else None
-    result = verified_projection(args.docs, args.asof, approval["fields"], served=served)
+    expected, deadline = args.asof, None
+    if expected is None:
+        import exchange_calendars
+
+        expected, deadline = preopen_window(datetime.now(KST).date(), exchange_calendars.get_calendar("XKRX"))
+    result = verified_projection(args.docs, expected, approval["fields"], served=served)
+    if deadline is not None:
+        result["next_refresh_due_kst"] = deadline
     atomic_write(args.out, result)
     print("Validated projection; ranked rows:", result["ranked_total"])
 

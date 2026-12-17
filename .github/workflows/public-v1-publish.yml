@@ -6,6 +6,7 @@ on:
       - public_v1_export.py
       - tests/test_public_v1_export.py
       - tests/test_public_v1_workflow.py
+      - tests/test_public_v1_status.cjs
       - .github/workflows/public-v1-publish.yml
   workflow_run:
     workflows:
@@ -33,6 +34,7 @@ jobs:
           persist-credentials: false
       - run: |
           python -m unittest discover -s tests -p 'test_public_v1*.py' -v
+          node --test tests/test_public_v1_status.cjs
 
   publish:
     # No live data or deployment until the rights/access/destination review is approved.
@@ -63,21 +65,13 @@ jobs:
           set -euo pipefail
           [[ -n "$RIGHTS_JSON" && "$DESTINATION" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ && "${DESTINATION,,}" != "${GITHUB_REPOSITORY,,}" ]]
           pip install -r requirements.txt 'exchange-calendars==4.13.1'
-          asof=$(python - <<'PY'
-          from datetime import datetime, timedelta
-          from zoneinfo import ZoneInfo
-          import exchange_calendars as xcals
-          yesterday = datetime.now(ZoneInfo("Asia/Seoul")).date() - timedelta(days=1)
-          print(xcals.get_calendar("XKRX").date_to_session(yesterday.isoformat(), direction="previous").date().isoformat())
-          PY
-          )
           umask 077
           rights=$(mktemp "$RUNNER_TEMP/public-rights.XXXXXX")
           trap 'rm -f "$rights"' EXIT
           printf '%s' "$RIGHTS_JSON" > "$rights"
           mkdir -p "$RUNNER_TEMP/public-v1-stage"
           for attempt in 1 2 3; do
-            if python public_v1_export.py --docs docs --asof "$asof" --approval "$rights" \
+            if python public_v1_export.py --docs docs --approval "$rights" \
                  --verify-served --out "$RUNNER_TEMP/public-v1-stage/ranks.json"; then
               break
             fi
