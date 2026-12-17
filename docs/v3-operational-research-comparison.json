@@ -1,7 +1,7 @@
 {
-  "asof": "2026-12-16",
+  "asof": "2026-12-17",
   "version": "v3-stable-r1e-operational-research",
-  "same_input_common_issuers": 2436,
+  "same_input_common_issuers": 2435,
   "session_scope": {
     "schema": "v3-operational-session-scope-1",
     "price_target": "KRX_REGULAR_0900_1530_ASIA_SEOUL",
@@ -19,24 +19,24 @@
   "performance_validated": false,
   "top": {
     "50": {
-      "overlap": 32,
-      "new_kospi": 29,
+      "overlap": 31,
+      "new_kospi": 27,
       "old_kospi": 24
     },
     "100": {
-      "overlap": 56,
-      "new_kospi": 48,
-      "old_kospi": 45
+      "overlap": 57,
+      "new_kospi": 47,
+      "old_kospi": 47
     },
     "200": {
-      "overlap": 119,
-      "new_kospi": 85,
-      "old_kospi": 88
+      "overlap": 124,
+      "new_kospi": 84,
+      "old_kospi": 86
     }
   },
   "operational_coverage": {
     "status": "provisional_operational",
-    "source_digest": "1380b699536b333901e9a132140230dfe833f7706f2f0a98debb5d0f828f510e",
+    "source_digest": "edad12b22086986cd8f187e25917ead718470d2e3e865913d907d2c4e4609a9e",
     "listed_total": 2595,
     "ranked_count": 2578,
     "available_100_count": 1468,
@@ -58,7 +58,7 @@
   "same_input_prior_ranked_issuers": 2490,
   "prior_top_overlap": {
     "50": 8,
-    "100": 22,
-    "200": 68
+    "100": 25,
+    "200": 72
   }
 }
