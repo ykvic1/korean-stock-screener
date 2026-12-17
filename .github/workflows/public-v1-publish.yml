@@ -1,0 +1,156 @@
+name: Public V1 ranking publication (isolated)
+on:
+  pull_request:
+    paths:
+      - 'public_v1/**'
+      - public_v1_export.py
+      - tests/test_public_v1_export.py
+      - tests/test_public_v1_workflow.py
+      - .github/workflows/public-v1-publish.yml
+  workflow_run:
+    workflows:
+      - Verify public operating scores
+      - V3 Morning Full-Market Refresh Guard
+      - V3 Global Rank History
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-v1-independent-export
+  cancel-in-progress: false
+
+jobs:
+  offline:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python -m unittest discover -s tests -p 'test_public_v1*.py' -v
+
+  publish:
+    # No live data or deployment until the rights/access/destination review is approved.
+    if: >-
+      ${{ vars.PUBLIC_V1_ENABLED == 'true' &&
+          (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' ||
+           github.event_name == 'workflow_run' &&
+           github.event.workflow_run.conclusion == 'success' &&
+           github.event.workflow_run.event != 'pull_request' &&
+           github.event.workflow_run.head_branch == 'main' &&
+           github.event.workflow_run.head_repository.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate latest personal publication and stage allowed fields only
+        env:
+          RIGHTS_JSON: ${{ secrets.PUBLIC_V1_RIGHTS_JSON }}
+          DESTINATION: ${{ vars.PUBLIC_V1_DESTINATION }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ -n "$RIGHTS_JSON" && "$DESTINATION" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ && "${DESTINATION,,}" != "${GITHUB_REPOSITORY,,}" ]]
+          pip install -r requirements.txt 'exchange-calendars==4.13.1'
+          asof=$(python - <<'PY'
+          from datetime import datetime, timedelta
+          from zoneinfo import ZoneInfo
+          import exchange_calendars as xcals
+          yesterday = datetime.now(ZoneInfo("Asia/Seoul")).date() - timedelta(days=1)
+          print(xcals.get_calendar("XKRX").date_to_session(yesterday.isoformat(), direction="previous").date().isoformat())
+          PY
+          )
+          python verify_public_operating_scores.py --asof "$asof" --docs docs --preopen
+          for attempt in 1 2 3; do
+            if python verify_public_operating_scores.py --asof "$asof" --expected-docs docs --preopen; then break; fi
+            if [[ "$attempt" == 3 ]]; then exit 1; fi
+            sleep 20
+          done
+          umask 077
+          rights=$(mktemp "$RUNNER_TEMP/public-rights.XXXXXX")
+          trap 'rm -f "$rights"' EXIT
+          printf '%s' "$RIGHTS_JSON" > "$rights"
+          mkdir -p "$RUNNER_TEMP/public-v1-stage"
+          python public_v1_export.py --docs docs --asof "$asof" --approval "$rights" --out "$RUNNER_TEMP/public-v1-stage/ranks.json"
+          cp public_v1/index.html "$RUNNER_TEMP/public-v1-stage/index.html"
+      - name: Ensure verified personal snapshot is still current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Compare all relevant personal input blobs on one current main revision.
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          for path in docs/v3-operational-research-scores.json docs/v3-operational-research-scores.csv docs/v3-rank-history.json docs/data.json docs/v22-market-catalog.json; do
+            expected=$(git rev-parse "HEAD:$path")
+            actual=$(gh api "repos/$GITHUB_REPOSITORY/contents/$path?ref=$latest" --jq '.sha')
+            [[ "$actual" == "$expected" ]] || { echo 'Personal snapshot changed; refuse stale publication'; exit 1; }
+          done
+      - name: Publish only to the separate approved destination
+        env:
+          GH_TOKEN: ${{ secrets.PUBLIC_V1_PUBLISH_TOKEN }}
+          DESTINATION: ${{ vars.PUBLIC_V1_DESTINATION }}
+        run: |
+          set -euo pipefail
+          [[ -n "$GH_TOKEN" && "$DESTINATION" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ && "${DESTINATION,,}" != "${GITHUB_REPOSITORY,,}" ]]
+          gh auth setup-git
+          target="$RUNNER_TEMP/public-v1-target"
+          gh repo clone "$DESTINATION" "$target" -- --depth=1 --branch main
+          cd "$target"
+          # A dedicated repository is required; never upload the private checkout.
+          while IFS= read -r path; do
+            case "$path" in index.html|ranks.json|README.md|.nojekyll) ;; *) echo "Unexpected destination file; abort"; exit 1 ;; esac
+          done < <(git ls-files)
+          # Preserve idempotency and reject older days. The serialized job always
+          # checks the latest personal source rather than using the triggering SHA.
+          python - "$RUNNER_TEMP/public-v1-stage/ranks.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          candidate = Path(sys.argv[1])
+          previous = Path("ranks.json")
+          if previous.exists():
+              a, b = json.loads(previous.read_bytes()), json.loads(candidate.read_bytes())
+              if a["asof"] > b["asof"]:
+                  raise SystemExit("Refuse older transaction date")
+              if {k:v for k,v in a.items() if k != "updated_kst"} == {k:v for k,v in b.items() if k != "updated_kst"}:
+                  candidate.write_bytes(previous.read_bytes())
+          PY
+          cp "$RUNNER_TEMP/public-v1-stage/index.html" index.html
+          cp "$RUNNER_TEMP/public-v1-stage/ranks.json" ranks.json
+          git add -- index.html ranks.json
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Publish verified Public V1 ranking'
+            git push origin HEAD:main
+          fi
+      - name: Confirm deployed page and ranking bytes
+        env:
+          DESTINATION: ${{ vars.PUBLIC_V1_DESTINATION }}
+        run: |
+          set -euo pipefail
+          owner=${DESTINATION%/*}
+          repo=${DESTINATION#*/}
+          url="https://$owner.github.io/$repo"
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 15 "$url/ranks.json?run=$GITHUB_RUN_ID&attempt=$attempt" -o "$RUNNER_TEMP/live-ranks.json" &&
+               curl -fsS --max-time 15 "$url/?run=$GITHUB_RUN_ID&attempt=$attempt" -o "$RUNNER_TEMP/live-index.html" &&
+               cmp -s "$RUNNER_TEMP/public-v1-stage/ranks.json" "$RUNNER_TEMP/live-ranks.json" &&
+               cmp -s "$RUNNER_TEMP/public-v1-stage/index.html" "$RUNNER_TEMP/live-index.html"; then
+              echo "Public V1 actual deployment verified" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "Destination commit is not yet verified on Pages" >&2
+          exit 1
