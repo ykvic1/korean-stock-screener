@@ -136,6 +136,14 @@ class V30bReadinessWorkflowTests(unittest.TestCase):
             with self.assertRaisesRegex(PublicPathAuditError, "published_unpriced_paid_rights_mismatch"):
                 audit(root)
 
+    def test_actual_audit_runs_even_after_offline_regression_failure(self):
+        content=WORKFLOW.read_text(encoding="utf8")
+        block=content.split("      - name: Audit actual saved publication and source checkpoint",1)[1].split("      - name:",1)[0]
+        self.assertIn("!cancelled() && github.event_name != 'pull_request'",block)
+        self.assertIn("--assert-blocked",block)
+        self.assertNotIn("continue-on-error",block)
+        self.assertNotIn("|| true",next(line for line in block.splitlines() if line.strip().startswith("python v3_v30b_release_gate.py")))
+
     def test_main_audit_must_fail_closed_and_no_fake_release(self):
         content=WORKFLOW.read_text(encoding="utf8")
         self.assertIn("python v3_v30b_release_gate.py --assert-blocked",content)
