@@ -34,7 +34,8 @@ jobs:
           persist-credentials: false
       - run: |
           python -m unittest discover -s tests -p 'test_public_v1*.py' -v
-          node --test tests/test_public_v1_status.cjs
+          node --test tests/test_public_v1_status.cjs tests/test_public_v1_short_term.cjs
+          node --check public_v1/short-term.js
 
   publish:
     # No live data or deployment until the rights/access/destination review is approved.
