@@ -51,14 +51,14 @@
           "target_date": "2027-01-16",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 23,
-          "archived_session_count": 23,
+          "due_session_count": 24,
+          "archived_session_count": 24,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 22,
-            "source_linked_review_count": 22,
+            "due_transition_count": 23,
+            "source_linked_review_count": 23,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 190
+            "unresolved_market_code_transitions_in_linked_reviews": 209
           },
           "holding_window_sample": {
             "status": "selected",
@@ -69,14 +69,14 @@
           "target_date": "2027-02-16",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 23,
-          "archived_session_count": 23,
+          "due_session_count": 24,
+          "archived_session_count": 24,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 22,
-            "source_linked_review_count": 22,
+            "due_transition_count": 23,
+            "source_linked_review_count": 23,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 190
+            "unresolved_market_code_transitions_in_linked_reviews": 209
           },
           "holding_window_sample": {
             "status": "selected",
@@ -87,14 +87,14 @@
           "target_date": "2027-05-16",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 23,
-          "archived_session_count": 23,
+          "due_session_count": 24,
+          "archived_session_count": 24,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 22,
-            "source_linked_review_count": 22,
+            "due_transition_count": 23,
+            "source_linked_review_count": 23,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 190
+            "unresolved_market_code_transitions_in_linked_reviews": 209
           },
           "holding_window_sample": {
             "status": "selected",
@@ -105,14 +105,14 @@
           "target_date": "2027-11-16",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 23,
-          "archived_session_count": 23,
+          "due_session_count": 24,
+          "archived_session_count": 24,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 22,
-            "source_linked_review_count": 22,
+            "due_transition_count": 23,
+            "source_linked_review_count": 23,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 190
+            "unresolved_market_code_transitions_in_linked_reviews": 209
           },
           "holding_window_sample": {
             "status": "selected",
@@ -156,70 +156,70 @@
           "target_date": "2026-12-18",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 21,
-          "archived_session_count": 21,
+          "due_session_count": 22,
+          "archived_session_count": 22,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 20,
-            "source_linked_review_count": 20,
+            "due_transition_count": 21,
+            "source_linked_review_count": 21,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 190
+            "unresolved_market_code_transitions_in_linked_reviews": 209
           }
         },
         "2": {
           "target_date": "2027-01-18",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 21,
-          "archived_session_count": 21,
+          "due_session_count": 22,
+          "archived_session_count": 22,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 20,
-            "source_linked_review_count": 20,
+            "due_transition_count": 21,
+            "source_linked_review_count": 21,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 190
+            "unresolved_market_code_transitions_in_linked_reviews": 209
           }
         },
         "3": {
           "target_date": "2027-02-18",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 21,
-          "archived_session_count": 21,
+          "due_session_count": 22,
+          "archived_session_count": 22,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 20,
-            "source_linked_review_count": 20,
+            "due_transition_count": 21,
+            "source_linked_review_count": 21,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 190
+            "unresolved_market_code_transitions_in_linked_reviews": 209
           }
         },
         "6": {
           "target_date": "2027-05-18",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 21,
-          "archived_session_count": 21,
+          "due_session_count": 22,
+          "archived_session_count": 22,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 20,
-            "source_linked_review_count": 20,
+            "due_transition_count": 21,
+            "source_linked_review_count": 21,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 190
+            "unresolved_market_code_transitions_in_linked_reviews": 209
           }
         },
         "12": {
           "target_date": "2027-11-18",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 21,
-          "archived_session_count": 21,
+          "due_session_count": 22,
+          "archived_session_count": 22,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 20,
-            "source_linked_review_count": 20,
+            "due_transition_count": 21,
+            "source_linked_review_count": 21,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 190
+            "unresolved_market_code_transitions_in_linked_reviews": 209
           }
         }
       },
@@ -259,14 +259,14 @@
           "target_date": "2026-12-18",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 21,
-          "archived_session_count": 21,
+          "due_session_count": 22,
+          "archived_session_count": 22,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 20,
-            "source_linked_review_count": 20,
+            "due_transition_count": 21,
+            "source_linked_review_count": 21,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 190
+            "unresolved_market_code_transitions_in_linked_reviews": 209
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -277,14 +277,14 @@
           "target_date": "2027-01-18",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 21,
-          "archived_session_count": 21,
+          "due_session_count": 22,
+          "archived_session_count": 22,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 20,
-            "source_linked_review_count": 20,
+            "due_transition_count": 21,
+            "source_linked_review_count": 21,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 190
+            "unresolved_market_code_transitions_in_linked_reviews": 209
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -295,14 +295,14 @@
           "target_date": "2027-02-18",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 21,
-          "archived_session_count": 21,
+          "due_session_count": 22,
+          "archived_session_count": 22,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 20,
-            "source_linked_review_count": 20,
+            "due_transition_count": 21,
+            "source_linked_review_count": 21,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 190
+            "unresolved_market_code_transitions_in_linked_reviews": 209
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -313,14 +313,14 @@
           "target_date": "2027-05-18",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 21,
-          "archived_session_count": 21,
+          "due_session_count": 22,
+          "archived_session_count": 22,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 20,
-            "source_linked_review_count": 20,
+            "due_transition_count": 21,
+            "source_linked_review_count": 21,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 190
+            "unresolved_market_code_transitions_in_linked_reviews": 209
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -331,14 +331,14 @@
           "target_date": "2027-11-18",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 21,
-          "archived_session_count": 21,
+          "due_session_count": 22,
+          "archived_session_count": 22,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 20,
-            "source_linked_review_count": 20,
+            "due_transition_count": 21,
+            "source_linked_review_count": 21,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 190
+            "unresolved_market_code_transitions_in_linked_reviews": 209
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -382,14 +382,14 @@
           "target_date": "2026-12-19",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 20,
-          "archived_session_count": 20,
+          "due_session_count": 21,
+          "archived_session_count": 21,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 19,
-            "source_linked_review_count": 19,
+            "due_transition_count": 20,
+            "source_linked_review_count": 20,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 190
+            "unresolved_market_code_transitions_in_linked_reviews": 209
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -400,14 +400,14 @@
           "target_date": "2027-01-19",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 20,
-          "archived_session_count": 20,
+          "due_session_count": 21,
+          "archived_session_count": 21,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 19,
-            "source_linked_review_count": 19,
+            "due_transition_count": 20,
+            "source_linked_review_count": 20,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 190
+            "unresolved_market_code_transitions_in_linked_reviews": 209
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -418,14 +418,14 @@
           "target_date": "2027-02-19",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 20,
-          "archived_session_count": 20,
+          "due_session_count": 21,
+          "archived_session_count": 21,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 19,
-            "source_linked_review_count": 19,
+            "due_transition_count": 20,
+            "source_linked_review_count": 20,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 190
+            "unresolved_market_code_transitions_in_linked_reviews": 209
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -436,14 +436,14 @@
           "target_date": "2027-05-19",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 20,
-          "archived_session_count": 20,
+          "due_session_count": 21,
+          "archived_session_count": 21,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 19,
-            "source_linked_review_count": 19,
+            "due_transition_count": 20,
+            "source_linked_review_count": 20,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 190
+            "unresolved_market_code_transitions_in_linked_reviews": 209
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -454,14 +454,14 @@
           "target_date": "2027-11-19",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 20,
-          "archived_session_count": 20,
+          "due_session_count": 21,
+          "archived_session_count": 21,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 19,
-            "source_linked_review_count": 19,
+            "due_transition_count": 20,
+            "source_linked_review_count": 20,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 190
+            "unresolved_market_code_transitions_in_linked_reviews": 209
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -505,70 +505,70 @@
           "target_date": "2026-12-23",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 18,
-          "archived_session_count": 18,
+          "due_session_count": 19,
+          "archived_session_count": 19,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 17,
-            "source_linked_review_count": 17,
+            "due_transition_count": 18,
+            "source_linked_review_count": 18,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 167
+            "unresolved_market_code_transitions_in_linked_reviews": 186
           }
         },
         "2": {
           "target_date": "2027-01-23",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 18,
-          "archived_session_count": 18,
+          "due_session_count": 19,
+          "archived_session_count": 19,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 17,
-            "source_linked_review_count": 17,
+            "due_transition_count": 18,
+            "source_linked_review_count": 18,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 167
+            "unresolved_market_code_transitions_in_linked_reviews": 186
           }
         },
         "3": {
           "target_date": "2027-02-23",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 18,
-          "archived_session_count": 18,
+          "due_session_count": 19,
+          "archived_session_count": 19,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 17,
-            "source_linked_review_count": 17,
+            "due_transition_count": 18,
+            "source_linked_review_count": 18,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 167
+            "unresolved_market_code_transitions_in_linked_reviews": 186
           }
         },
         "6": {
           "target_date": "2027-05-23",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 18,
-          "archived_session_count": 18,
+          "due_session_count": 19,
+          "archived_session_count": 19,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 17,
-            "source_linked_review_count": 17,
+            "due_transition_count": 18,
+            "source_linked_review_count": 18,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 167
+            "unresolved_market_code_transitions_in_linked_reviews": 186
           }
         },
         "12": {
           "target_date": "2027-11-23",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 18,
-          "archived_session_count": 18,
+          "due_session_count": 19,
+          "archived_session_count": 19,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 17,
-            "source_linked_review_count": 17,
+            "due_transition_count": 18,
+            "source_linked_review_count": 18,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 167
+            "unresolved_market_code_transitions_in_linked_reviews": 186
           }
         }
       },
@@ -608,14 +608,14 @@
           "target_date": "2026-12-23",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 18,
-          "archived_session_count": 18,
+          "due_session_count": 19,
+          "archived_session_count": 19,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 17,
-            "source_linked_review_count": 17,
+            "due_transition_count": 18,
+            "source_linked_review_count": 18,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 167
+            "unresolved_market_code_transitions_in_linked_reviews": 186
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -626,14 +626,14 @@
           "target_date": "2027-01-23",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 18,
-          "archived_session_count": 18,
+          "due_session_count": 19,
+          "archived_session_count": 19,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 17,
-            "source_linked_review_count": 17,
+            "due_transition_count": 18,
+            "source_linked_review_count": 18,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 167
+            "unresolved_market_code_transitions_in_linked_reviews": 186
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -644,14 +644,14 @@
           "target_date": "2027-02-23",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 18,
-          "archived_session_count": 18,
+          "due_session_count": 19,
+          "archived_session_count": 19,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 17,
-            "source_linked_review_count": 17,
+            "due_transition_count": 18,
+            "source_linked_review_count": 18,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 167
+            "unresolved_market_code_transitions_in_linked_reviews": 186
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -662,14 +662,14 @@
           "target_date": "2027-05-23",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 18,
-          "archived_session_count": 18,
+          "due_session_count": 19,
+          "archived_session_count": 19,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 17,
-            "source_linked_review_count": 17,
+            "due_transition_count": 18,
+            "source_linked_review_count": 18,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 167
+            "unresolved_market_code_transitions_in_linked_reviews": 186
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -680,14 +680,14 @@
           "target_date": "2027-11-23",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 18,
-          "archived_session_count": 18,
+          "due_session_count": 19,
+          "archived_session_count": 19,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 17,
-            "source_linked_review_count": 17,
+            "due_transition_count": 18,
+            "source_linked_review_count": 18,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 167
+            "unresolved_market_code_transitions_in_linked_reviews": 186
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -731,14 +731,14 @@
           "target_date": "2026-12-24",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 17,
-          "archived_session_count": 17,
+          "due_session_count": 18,
+          "archived_session_count": 18,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 16,
-            "source_linked_review_count": 16,
+            "due_transition_count": 17,
+            "source_linked_review_count": 17,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 157
+            "unresolved_market_code_transitions_in_linked_reviews": 176
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -749,14 +749,14 @@
           "target_date": "2027-01-24",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 17,
-          "archived_session_count": 17,
+          "due_session_count": 18,
+          "archived_session_count": 18,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 16,
-            "source_linked_review_count": 16,
+            "due_transition_count": 17,
+            "source_linked_review_count": 17,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 157
+            "unresolved_market_code_transitions_in_linked_reviews": 176
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -767,14 +767,14 @@
           "target_date": "2027-02-24",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 17,
-          "archived_session_count": 17,
+          "due_session_count": 18,
+          "archived_session_count": 18,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 16,
-            "source_linked_review_count": 16,
+            "due_transition_count": 17,
+            "source_linked_review_count": 17,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 157
+            "unresolved_market_code_transitions_in_linked_reviews": 176
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -785,14 +785,14 @@
           "target_date": "2027-05-24",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 17,
-          "archived_session_count": 17,
+          "due_session_count": 18,
+          "archived_session_count": 18,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 16,
-            "source_linked_review_count": 16,
+            "due_transition_count": 17,
+            "source_linked_review_count": 17,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 157
+            "unresolved_market_code_transitions_in_linked_reviews": 176
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -803,14 +803,14 @@
           "target_date": "2027-11-24",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 17,
-          "archived_session_count": 17,
+          "due_session_count": 18,
+          "archived_session_count": 18,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 16,
-            "source_linked_review_count": 16,
+            "due_transition_count": 17,
+            "source_linked_review_count": 17,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 157
+            "unresolved_market_code_transitions_in_linked_reviews": 176
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -854,14 +854,14 @@
           "target_date": "2026-12-25",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 16,
-          "archived_session_count": 16,
+          "due_session_count": 17,
+          "archived_session_count": 17,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 15,
-            "source_linked_review_count": 15,
+            "due_transition_count": 16,
+            "source_linked_review_count": 16,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 151
+            "unresolved_market_code_transitions_in_linked_reviews": 170
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -872,14 +872,14 @@
           "target_date": "2027-01-25",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 16,
-          "archived_session_count": 16,
+          "due_session_count": 17,
+          "archived_session_count": 17,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 15,
-            "source_linked_review_count": 15,
+            "due_transition_count": 16,
+            "source_linked_review_count": 16,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 151
+            "unresolved_market_code_transitions_in_linked_reviews": 170
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -890,14 +890,14 @@
           "target_date": "2027-02-25",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 16,
-          "archived_session_count": 16,
+          "due_session_count": 17,
+          "archived_session_count": 17,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 15,
-            "source_linked_review_count": 15,
+            "due_transition_count": 16,
+            "source_linked_review_count": 16,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 151
+            "unresolved_market_code_transitions_in_linked_reviews": 170
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -908,14 +908,14 @@
           "target_date": "2027-05-25",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 16,
-          "archived_session_count": 16,
+          "due_session_count": 17,
+          "archived_session_count": 17,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 15,
-            "source_linked_review_count": 15,
+            "due_transition_count": 16,
+            "source_linked_review_count": 16,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 151
+            "unresolved_market_code_transitions_in_linked_reviews": 170
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -926,14 +926,14 @@
           "target_date": "2027-11-25",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 16,
-          "archived_session_count": 16,
+          "due_session_count": 17,
+          "archived_session_count": 17,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 15,
-            "source_linked_review_count": 15,
+            "due_transition_count": 16,
+            "source_linked_review_count": 16,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 151
+            "unresolved_market_code_transitions_in_linked_reviews": 170
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -977,14 +977,14 @@
           "target_date": "2026-12-26",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 15,
-          "archived_session_count": 15,
+          "due_session_count": 16,
+          "archived_session_count": 16,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 14,
-            "source_linked_review_count": 14,
+            "due_transition_count": 15,
+            "source_linked_review_count": 15,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 144
+            "unresolved_market_code_transitions_in_linked_reviews": 163
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -995,14 +995,14 @@
           "target_date": "2027-01-26",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 15,
-          "archived_session_count": 15,
+          "due_session_count": 16,
+          "archived_session_count": 16,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 14,
-            "source_linked_review_count": 14,
+            "due_transition_count": 15,
+            "source_linked_review_count": 15,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 144
+            "unresolved_market_code_transitions_in_linked_reviews": 163
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1013,14 +1013,14 @@
           "target_date": "2027-02-26",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 15,
-          "archived_session_count": 15,
+          "due_session_count": 16,
+          "archived_session_count": 16,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 14,
-            "source_linked_review_count": 14,
+            "due_transition_count": 15,
+            "source_linked_review_count": 15,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 144
+            "unresolved_market_code_transitions_in_linked_reviews": 163
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1031,14 +1031,14 @@
           "target_date": "2027-05-26",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 15,
-          "archived_session_count": 15,
+          "due_session_count": 16,
+          "archived_session_count": 16,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 14,
-            "source_linked_review_count": 14,
+            "due_transition_count": 15,
+            "source_linked_review_count": 15,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 144
+            "unresolved_market_code_transitions_in_linked_reviews": 163
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1049,14 +1049,14 @@
           "target_date": "2027-11-26",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 15,
-          "archived_session_count": 15,
+          "due_session_count": 16,
+          "archived_session_count": 16,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 14,
-            "source_linked_review_count": 14,
+            "due_transition_count": 15,
+            "source_linked_review_count": 15,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 144
+            "unresolved_market_code_transitions_in_linked_reviews": 163
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1100,14 +1100,14 @@
           "target_date": "2026-12-27",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 14,
-          "archived_session_count": 14,
+          "due_session_count": 15,
+          "archived_session_count": 15,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 13,
-            "source_linked_review_count": 13,
+            "due_transition_count": 14,
+            "source_linked_review_count": 14,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 134
+            "unresolved_market_code_transitions_in_linked_reviews": 153
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1118,14 +1118,14 @@
           "target_date": "2027-01-27",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 14,
-          "archived_session_count": 14,
+          "due_session_count": 15,
+          "archived_session_count": 15,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 13,
-            "source_linked_review_count": 13,
+            "due_transition_count": 14,
+            "source_linked_review_count": 14,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 134
+            "unresolved_market_code_transitions_in_linked_reviews": 153
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1136,14 +1136,14 @@
           "target_date": "2027-02-27",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 14,
-          "archived_session_count": 14,
+          "due_session_count": 15,
+          "archived_session_count": 15,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 13,
-            "source_linked_review_count": 13,
+            "due_transition_count": 14,
+            "source_linked_review_count": 14,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 134
+            "unresolved_market_code_transitions_in_linked_reviews": 153
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1154,14 +1154,14 @@
           "target_date": "2027-05-27",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 14,
-          "archived_session_count": 14,
+          "due_session_count": 15,
+          "archived_session_count": 15,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 13,
-            "source_linked_review_count": 13,
+            "due_transition_count": 14,
+            "source_linked_review_count": 14,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 134
+            "unresolved_market_code_transitions_in_linked_reviews": 153
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1172,14 +1172,14 @@
           "target_date": "2027-11-27",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 14,
-          "archived_session_count": 14,
+          "due_session_count": 15,
+          "archived_session_count": 15,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 13,
-            "source_linked_review_count": 13,
+            "due_transition_count": 14,
+            "source_linked_review_count": 14,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 134
+            "unresolved_market_code_transitions_in_linked_reviews": 153
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1223,14 +1223,14 @@
           "target_date": "2026-12-30",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 13,
-          "archived_session_count": 13,
+          "due_session_count": 14,
+          "archived_session_count": 14,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 12,
-            "source_linked_review_count": 12,
+            "due_transition_count": 13,
+            "source_linked_review_count": 13,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 119
+            "unresolved_market_code_transitions_in_linked_reviews": 138
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1241,14 +1241,14 @@
           "target_date": "2027-01-30",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 13,
-          "archived_session_count": 13,
+          "due_session_count": 14,
+          "archived_session_count": 14,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 12,
-            "source_linked_review_count": 12,
+            "due_transition_count": 13,
+            "source_linked_review_count": 13,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 119
+            "unresolved_market_code_transitions_in_linked_reviews": 138
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1259,14 +1259,14 @@
           "target_date": "2027-02-28",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 13,
-          "archived_session_count": 13,
+          "due_session_count": 14,
+          "archived_session_count": 14,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 12,
-            "source_linked_review_count": 12,
+            "due_transition_count": 13,
+            "source_linked_review_count": 13,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 119
+            "unresolved_market_code_transitions_in_linked_reviews": 138
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1277,14 +1277,14 @@
           "target_date": "2027-05-30",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 13,
-          "archived_session_count": 13,
+          "due_session_count": 14,
+          "archived_session_count": 14,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 12,
-            "source_linked_review_count": 12,
+            "due_transition_count": 13,
+            "source_linked_review_count": 13,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 119
+            "unresolved_market_code_transitions_in_linked_reviews": 138
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1295,14 +1295,14 @@
           "target_date": "2027-11-30",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 13,
-          "archived_session_count": 13,
+          "due_session_count": 14,
+          "archived_session_count": 14,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 12,
-            "source_linked_review_count": 12,
+            "due_transition_count": 13,
+            "source_linked_review_count": 13,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 119
+            "unresolved_market_code_transitions_in_linked_reviews": 138
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1346,14 +1346,14 @@
           "target_date": "2027-01-01",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 12,
-          "archived_session_count": 12,
+          "due_session_count": 13,
+          "archived_session_count": 13,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 11,
-            "source_linked_review_count": 11,
+            "due_transition_count": 12,
+            "source_linked_review_count": 12,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 116
+            "unresolved_market_code_transitions_in_linked_reviews": 135
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1364,14 +1364,14 @@
           "target_date": "2027-02-01",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 12,
-          "archived_session_count": 12,
+          "due_session_count": 13,
+          "archived_session_count": 13,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 11,
-            "source_linked_review_count": 11,
+            "due_transition_count": 12,
+            "source_linked_review_count": 12,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 116
+            "unresolved_market_code_transitions_in_linked_reviews": 135
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1382,14 +1382,14 @@
           "target_date": "2027-03-01",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 12,
-          "archived_session_count": 12,
+          "due_session_count": 13,
+          "archived_session_count": 13,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 11,
-            "source_linked_review_count": 11,
+            "due_transition_count": 12,
+            "source_linked_review_count": 12,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 116
+            "unresolved_market_code_transitions_in_linked_reviews": 135
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1400,14 +1400,14 @@
           "target_date": "2027-06-01",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 12,
-          "archived_session_count": 12,
+          "due_session_count": 13,
+          "archived_session_count": 13,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 11,
-            "source_linked_review_count": 11,
+            "due_transition_count": 12,
+            "source_linked_review_count": 12,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 116
+            "unresolved_market_code_transitions_in_linked_reviews": 135
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1418,14 +1418,14 @@
           "target_date": "2027-12-01",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 12,
-          "archived_session_count": 12,
+          "due_session_count": 13,
+          "archived_session_count": 13,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 11,
-            "source_linked_review_count": 11,
+            "due_transition_count": 12,
+            "source_linked_review_count": 12,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 116
+            "unresolved_market_code_transitions_in_linked_reviews": 135
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1469,14 +1469,14 @@
           "target_date": "2027-01-02",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 11,
-          "archived_session_count": 11,
+          "due_session_count": 12,
+          "archived_session_count": 12,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 10,
-            "source_linked_review_count": 10,
+            "due_transition_count": 11,
+            "source_linked_review_count": 11,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 111
+            "unresolved_market_code_transitions_in_linked_reviews": 130
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1487,14 +1487,14 @@
           "target_date": "2027-02-02",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 11,
-          "archived_session_count": 11,
+          "due_session_count": 12,
+          "archived_session_count": 12,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 10,
-            "source_linked_review_count": 10,
+            "due_transition_count": 11,
+            "source_linked_review_count": 11,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 111
+            "unresolved_market_code_transitions_in_linked_reviews": 130
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1505,14 +1505,14 @@
           "target_date": "2027-03-02",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 11,
-          "archived_session_count": 11,
+          "due_session_count": 12,
+          "archived_session_count": 12,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 10,
-            "source_linked_review_count": 10,
+            "due_transition_count": 11,
+            "source_linked_review_count": 11,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 111
+            "unresolved_market_code_transitions_in_linked_reviews": 130
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1523,14 +1523,14 @@
           "target_date": "2027-06-02",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 11,
-          "archived_session_count": 11,
+          "due_session_count": 12,
+          "archived_session_count": 12,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 10,
-            "source_linked_review_count": 10,
+            "due_transition_count": 11,
+            "source_linked_review_count": 11,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 111
+            "unresolved_market_code_transitions_in_linked_reviews": 130
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1541,14 +1541,14 @@
           "target_date": "2027-12-02",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 11,
-          "archived_session_count": 11,
+          "due_session_count": 12,
+          "archived_session_count": 12,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 10,
-            "source_linked_review_count": 10,
+            "due_transition_count": 11,
+            "source_linked_review_count": 11,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 111
+            "unresolved_market_code_transitions_in_linked_reviews": 130
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1592,14 +1592,14 @@
           "target_date": "2027-01-03",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 10,
-          "archived_session_count": 10,
+          "due_session_count": 11,
+          "archived_session_count": 11,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 9,
-            "source_linked_review_count": 9,
+            "due_transition_count": 10,
+            "source_linked_review_count": 10,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 103
+            "unresolved_market_code_transitions_in_linked_reviews": 122
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1610,14 +1610,14 @@
           "target_date": "2027-02-03",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 10,
-          "archived_session_count": 10,
+          "due_session_count": 11,
+          "archived_session_count": 11,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 9,
-            "source_linked_review_count": 9,
+            "due_transition_count": 10,
+            "source_linked_review_count": 10,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 103
+            "unresolved_market_code_transitions_in_linked_reviews": 122
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1628,14 +1628,14 @@
           "target_date": "2027-03-03",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 10,
-          "archived_session_count": 10,
+          "due_session_count": 11,
+          "archived_session_count": 11,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 9,
-            "source_linked_review_count": 9,
+            "due_transition_count": 10,
+            "source_linked_review_count": 10,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 103
+            "unresolved_market_code_transitions_in_linked_reviews": 122
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1646,14 +1646,14 @@
           "target_date": "2027-06-03",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 10,
-          "archived_session_count": 10,
+          "due_session_count": 11,
+          "archived_session_count": 11,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 9,
-            "source_linked_review_count": 9,
+            "due_transition_count": 10,
+            "source_linked_review_count": 10,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 103
+            "unresolved_market_code_transitions_in_linked_reviews": 122
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1664,14 +1664,14 @@
           "target_date": "2027-12-03",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 10,
-          "archived_session_count": 10,
+          "due_session_count": 11,
+          "archived_session_count": 11,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 9,
-            "source_linked_review_count": 9,
+            "due_transition_count": 10,
+            "source_linked_review_count": 10,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 103
+            "unresolved_market_code_transitions_in_linked_reviews": 122
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1715,14 +1715,14 @@
           "target_date": "2027-01-04",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 9,
-          "archived_session_count": 9,
+          "due_session_count": 10,
+          "archived_session_count": 10,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 8,
-            "source_linked_review_count": 8,
+            "due_transition_count": 9,
+            "source_linked_review_count": 9,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 91
+            "unresolved_market_code_transitions_in_linked_reviews": 110
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1733,14 +1733,14 @@
           "target_date": "2027-02-04",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 9,
-          "archived_session_count": 9,
+          "due_session_count": 10,
+          "archived_session_count": 10,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 8,
-            "source_linked_review_count": 8,
+            "due_transition_count": 9,
+            "source_linked_review_count": 9,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 91
+            "unresolved_market_code_transitions_in_linked_reviews": 110
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1751,14 +1751,14 @@
           "target_date": "2027-03-04",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 9,
-          "archived_session_count": 9,
+          "due_session_count": 10,
+          "archived_session_count": 10,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 8,
-            "source_linked_review_count": 8,
+            "due_transition_count": 9,
+            "source_linked_review_count": 9,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 91
+            "unresolved_market_code_transitions_in_linked_reviews": 110
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1769,14 +1769,14 @@
           "target_date": "2027-06-04",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 9,
-          "archived_session_count": 9,
+          "due_session_count": 10,
+          "archived_session_count": 10,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 8,
-            "source_linked_review_count": 8,
+            "due_transition_count": 9,
+            "source_linked_review_count": 9,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 91
+            "unresolved_market_code_transitions_in_linked_reviews": 110
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1787,14 +1787,14 @@
           "target_date": "2027-12-04",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 9,
-          "archived_session_count": 9,
+          "due_session_count": 10,
+          "archived_session_count": 10,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 8,
-            "source_linked_review_count": 8,
+            "due_transition_count": 9,
+            "source_linked_review_count": 9,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 91
+            "unresolved_market_code_transitions_in_linked_reviews": 110
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1838,14 +1838,14 @@
           "target_date": "2027-01-07",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 8,
-          "archived_session_count": 8,
+          "due_session_count": 9,
+          "archived_session_count": 9,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 7,
-            "source_linked_review_count": 7,
+            "due_transition_count": 8,
+            "source_linked_review_count": 8,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 82
+            "unresolved_market_code_transitions_in_linked_reviews": 101
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1856,14 +1856,14 @@
           "target_date": "2027-02-07",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 8,
-          "archived_session_count": 8,
+          "due_session_count": 9,
+          "archived_session_count": 9,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 7,
-            "source_linked_review_count": 7,
+            "due_transition_count": 8,
+            "source_linked_review_count": 8,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 82
+            "unresolved_market_code_transitions_in_linked_reviews": 101
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1874,14 +1874,14 @@
           "target_date": "2027-03-07",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 8,
-          "archived_session_count": 8,
+          "due_session_count": 9,
+          "archived_session_count": 9,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 7,
-            "source_linked_review_count": 7,
+            "due_transition_count": 8,
+            "source_linked_review_count": 8,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 82
+            "unresolved_market_code_transitions_in_linked_reviews": 101
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1892,14 +1892,14 @@
           "target_date": "2027-06-07",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 8,
-          "archived_session_count": 8,
+          "due_session_count": 9,
+          "archived_session_count": 9,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 7,
-            "source_linked_review_count": 7,
+            "due_transition_count": 8,
+            "source_linked_review_count": 8,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 82
+            "unresolved_market_code_transitions_in_linked_reviews": 101
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1910,14 +1910,14 @@
           "target_date": "2027-12-07",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 8,
-          "archived_session_count": 8,
+          "due_session_count": 9,
+          "archived_session_count": 9,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 7,
-            "source_linked_review_count": 7,
+            "due_transition_count": 8,
+            "source_linked_review_count": 8,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 82
+            "unresolved_market_code_transitions_in_linked_reviews": 101
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1961,14 +1961,14 @@
           "target_date": "2027-01-08",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 7,
-          "archived_session_count": 7,
+          "due_session_count": 8,
+          "archived_session_count": 8,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 6,
-            "source_linked_review_count": 6,
+            "due_transition_count": 7,
+            "source_linked_review_count": 7,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 73
+            "unresolved_market_code_transitions_in_linked_reviews": 92
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1979,14 +1979,14 @@
           "target_date": "2027-02-08",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 7,
-          "archived_session_count": 7,
+          "due_session_count": 8,
+          "archived_session_count": 8,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 6,
-            "source_linked_review_count": 6,
+            "due_transition_count": 7,
+            "source_linked_review_count": 7,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 73
+            "unresolved_market_code_transitions_in_linked_reviews": 92
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -1997,14 +1997,14 @@
           "target_date": "2027-03-08",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 7,
-          "archived_session_count": 7,
+          "due_session_count": 8,
+          "archived_session_count": 8,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 6,
-            "source_linked_review_count": 6,
+            "due_transition_count": 7,
+            "source_linked_review_count": 7,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 73
+            "unresolved_market_code_transitions_in_linked_reviews": 92
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2015,14 +2015,14 @@
           "target_date": "2027-06-08",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 7,
-          "archived_session_count": 7,
+          "due_session_count": 8,
+          "archived_session_count": 8,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 6,
-            "source_linked_review_count": 6,
+            "due_transition_count": 7,
+            "source_linked_review_count": 7,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 73
+            "unresolved_market_code_transitions_in_linked_reviews": 92
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2033,14 +2033,14 @@
           "target_date": "2027-12-08",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 7,
-          "archived_session_count": 7,
+          "due_session_count": 8,
+          "archived_session_count": 8,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 6,
-            "source_linked_review_count": 6,
+            "due_transition_count": 7,
+            "source_linked_review_count": 7,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 73
+            "unresolved_market_code_transitions_in_linked_reviews": 92
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2084,14 +2084,14 @@
           "target_date": "2027-01-09",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 6,
-          "archived_session_count": 6,
+          "due_session_count": 7,
+          "archived_session_count": 7,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 5,
-            "source_linked_review_count": 5,
+            "due_transition_count": 6,
+            "source_linked_review_count": 6,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 62
+            "unresolved_market_code_transitions_in_linked_reviews": 81
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2102,14 +2102,14 @@
           "target_date": "2027-02-09",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 6,
-          "archived_session_count": 6,
+          "due_session_count": 7,
+          "archived_session_count": 7,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 5,
-            "source_linked_review_count": 5,
+            "due_transition_count": 6,
+            "source_linked_review_count": 6,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 62
+            "unresolved_market_code_transitions_in_linked_reviews": 81
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2120,14 +2120,14 @@
           "target_date": "2027-03-09",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 6,
-          "archived_session_count": 6,
+          "due_session_count": 7,
+          "archived_session_count": 7,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 5,
-            "source_linked_review_count": 5,
+            "due_transition_count": 6,
+            "source_linked_review_count": 6,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 62
+            "unresolved_market_code_transitions_in_linked_reviews": 81
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2138,14 +2138,14 @@
           "target_date": "2027-06-09",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 6,
-          "archived_session_count": 6,
+          "due_session_count": 7,
+          "archived_session_count": 7,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 5,
-            "source_linked_review_count": 5,
+            "due_transition_count": 6,
+            "source_linked_review_count": 6,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 62
+            "unresolved_market_code_transitions_in_linked_reviews": 81
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2156,14 +2156,14 @@
           "target_date": "2027-12-09",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 6,
-          "archived_session_count": 6,
+          "due_session_count": 7,
+          "archived_session_count": 7,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 5,
-            "source_linked_review_count": 5,
+            "due_transition_count": 6,
+            "source_linked_review_count": 6,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 62
+            "unresolved_market_code_transitions_in_linked_reviews": 81
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2207,14 +2207,14 @@
           "target_date": "2027-01-10",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 5,
-          "archived_session_count": 5,
+          "due_session_count": 6,
+          "archived_session_count": 6,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 4,
-            "source_linked_review_count": 4,
+            "due_transition_count": 5,
+            "source_linked_review_count": 5,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 55
+            "unresolved_market_code_transitions_in_linked_reviews": 74
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2225,14 +2225,14 @@
           "target_date": "2027-02-10",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 5,
-          "archived_session_count": 5,
+          "due_session_count": 6,
+          "archived_session_count": 6,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 4,
-            "source_linked_review_count": 4,
+            "due_transition_count": 5,
+            "source_linked_review_count": 5,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 55
+            "unresolved_market_code_transitions_in_linked_reviews": 74
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2243,14 +2243,14 @@
           "target_date": "2027-03-10",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 5,
-          "archived_session_count": 5,
+          "due_session_count": 6,
+          "archived_session_count": 6,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 4,
-            "source_linked_review_count": 4,
+            "due_transition_count": 5,
+            "source_linked_review_count": 5,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 55
+            "unresolved_market_code_transitions_in_linked_reviews": 74
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2261,14 +2261,14 @@
           "target_date": "2027-06-10",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 5,
-          "archived_session_count": 5,
+          "due_session_count": 6,
+          "archived_session_count": 6,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 4,
-            "source_linked_review_count": 4,
+            "due_transition_count": 5,
+            "source_linked_review_count": 5,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 55
+            "unresolved_market_code_transitions_in_linked_reviews": 74
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2279,14 +2279,14 @@
           "target_date": "2027-12-10",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 5,
-          "archived_session_count": 5,
+          "due_session_count": 6,
+          "archived_session_count": 6,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 4,
-            "source_linked_review_count": 4,
+            "due_transition_count": 5,
+            "source_linked_review_count": 5,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 55
+            "unresolved_market_code_transitions_in_linked_reviews": 74
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2330,14 +2330,14 @@
           "target_date": "2027-01-11",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 4,
-          "archived_session_count": 4,
+          "due_session_count": 5,
+          "archived_session_count": 5,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 3,
-            "source_linked_review_count": 3,
+            "due_transition_count": 4,
+            "source_linked_review_count": 4,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 35
+            "unresolved_market_code_transitions_in_linked_reviews": 54
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2348,14 +2348,14 @@
           "target_date": "2027-02-11",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 4,
-          "archived_session_count": 4,
+          "due_session_count": 5,
+          "archived_session_count": 5,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 3,
-            "source_linked_review_count": 3,
+            "due_transition_count": 4,
+            "source_linked_review_count": 4,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 35
+            "unresolved_market_code_transitions_in_linked_reviews": 54
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2366,14 +2366,14 @@
           "target_date": "2027-03-11",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 4,
-          "archived_session_count": 4,
+          "due_session_count": 5,
+          "archived_session_count": 5,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 3,
-            "source_linked_review_count": 3,
+            "due_transition_count": 4,
+            "source_linked_review_count": 4,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 35
+            "unresolved_market_code_transitions_in_linked_reviews": 54
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2384,14 +2384,14 @@
           "target_date": "2027-06-11",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 4,
-          "archived_session_count": 4,
+          "due_session_count": 5,
+          "archived_session_count": 5,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 3,
-            "source_linked_review_count": 3,
+            "due_transition_count": 4,
+            "source_linked_review_count": 4,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 35
+            "unresolved_market_code_transitions_in_linked_reviews": 54
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2402,14 +2402,14 @@
           "target_date": "2027-12-11",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 4,
-          "archived_session_count": 4,
+          "due_session_count": 5,
+          "archived_session_count": 5,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 3,
-            "source_linked_review_count": 3,
+            "due_transition_count": 4,
+            "source_linked_review_count": 4,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 35
+            "unresolved_market_code_transitions_in_linked_reviews": 54
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2453,14 +2453,14 @@
           "target_date": "2027-01-14",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 3,
-          "archived_session_count": 3,
+          "due_session_count": 4,
+          "archived_session_count": 4,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 2,
-            "source_linked_review_count": 2,
+            "due_transition_count": 3,
+            "source_linked_review_count": 3,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 23
+            "unresolved_market_code_transitions_in_linked_reviews": 42
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2471,14 +2471,14 @@
           "target_date": "2027-02-14",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 3,
-          "archived_session_count": 3,
+          "due_session_count": 4,
+          "archived_session_count": 4,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 2,
-            "source_linked_review_count": 2,
+            "due_transition_count": 3,
+            "source_linked_review_count": 3,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 23
+            "unresolved_market_code_transitions_in_linked_reviews": 42
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2489,14 +2489,14 @@
           "target_date": "2027-03-14",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 3,
-          "archived_session_count": 3,
+          "due_session_count": 4,
+          "archived_session_count": 4,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 2,
-            "source_linked_review_count": 2,
+            "due_transition_count": 3,
+            "source_linked_review_count": 3,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 23
+            "unresolved_market_code_transitions_in_linked_reviews": 42
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2507,14 +2507,14 @@
           "target_date": "2027-06-14",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 3,
-          "archived_session_count": 3,
+          "due_session_count": 4,
+          "archived_session_count": 4,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 2,
-            "source_linked_review_count": 2,
+            "due_transition_count": 3,
+            "source_linked_review_count": 3,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 23
+            "unresolved_market_code_transitions_in_linked_reviews": 42
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2525,14 +2525,14 @@
           "target_date": "2027-12-14",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 3,
-          "archived_session_count": 3,
+          "due_session_count": 4,
+          "archived_session_count": 4,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 2,
-            "source_linked_review_count": 2,
+            "due_transition_count": 3,
+            "source_linked_review_count": 3,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 23
+            "unresolved_market_code_transitions_in_linked_reviews": 42
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2576,14 +2576,14 @@
           "target_date": "2027-01-15",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 2,
-          "archived_session_count": 2,
+          "due_session_count": 3,
+          "archived_session_count": 3,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 1,
-            "source_linked_review_count": 1,
+            "due_transition_count": 2,
+            "source_linked_review_count": 2,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 14
+            "unresolved_market_code_transitions_in_linked_reviews": 33
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2594,14 +2594,14 @@
           "target_date": "2027-02-15",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 2,
-          "archived_session_count": 2,
+          "due_session_count": 3,
+          "archived_session_count": 3,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 1,
-            "source_linked_review_count": 1,
+            "due_transition_count": 2,
+            "source_linked_review_count": 2,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 14
+            "unresolved_market_code_transitions_in_linked_reviews": 33
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2612,14 +2612,14 @@
           "target_date": "2027-03-15",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 2,
-          "archived_session_count": 2,
+          "due_session_count": 3,
+          "archived_session_count": 3,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 1,
-            "source_linked_review_count": 1,
+            "due_transition_count": 2,
+            "source_linked_review_count": 2,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 14
+            "unresolved_market_code_transitions_in_linked_reviews": 33
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2630,14 +2630,14 @@
           "target_date": "2027-06-15",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 2,
-          "archived_session_count": 2,
+          "due_session_count": 3,
+          "archived_session_count": 3,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 1,
-            "source_linked_review_count": 1,
+            "due_transition_count": 2,
+            "source_linked_review_count": 2,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 14
+            "unresolved_market_code_transitions_in_linked_reviews": 33
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2648,14 +2648,14 @@
           "target_date": "2027-12-15",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 2,
-          "archived_session_count": 2,
+          "due_session_count": 3,
+          "archived_session_count": 3,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 1,
-            "source_linked_review_count": 1,
+            "due_transition_count": 2,
+            "source_linked_review_count": 2,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 14
+            "unresolved_market_code_transitions_in_linked_reviews": 33
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2699,14 +2699,14 @@
           "target_date": "2027-01-16",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 1,
-          "archived_session_count": 1,
+          "due_session_count": 2,
+          "archived_session_count": 2,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 0,
-            "source_linked_review_count": 0,
+            "due_transition_count": 1,
+            "source_linked_review_count": 1,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 0
+            "unresolved_market_code_transitions_in_linked_reviews": 19
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2717,14 +2717,14 @@
           "target_date": "2027-02-16",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 1,
-          "archived_session_count": 1,
+          "due_session_count": 2,
+          "archived_session_count": 2,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 0,
-            "source_linked_review_count": 0,
+            "due_transition_count": 1,
+            "source_linked_review_count": 1,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 0
+            "unresolved_market_code_transitions_in_linked_reviews": 19
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2735,14 +2735,14 @@
           "target_date": "2027-03-16",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 1,
-          "archived_session_count": 1,
+          "due_session_count": 2,
+          "archived_session_count": 2,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 0,
-            "source_linked_review_count": 0,
+            "due_transition_count": 1,
+            "source_linked_review_count": 1,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 0
+            "unresolved_market_code_transitions_in_linked_reviews": 19
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2753,14 +2753,14 @@
           "target_date": "2027-06-16",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 1,
-          "archived_session_count": 1,
+          "due_session_count": 2,
+          "archived_session_count": 2,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 0,
-            "source_linked_review_count": 0,
+            "due_transition_count": 1,
+            "source_linked_review_count": 1,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 0
+            "unresolved_market_code_transitions_in_linked_reviews": 19
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2771,14 +2771,14 @@
           "target_date": "2027-12-16",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 1,
-          "archived_session_count": 1,
+          "due_session_count": 2,
+          "archived_session_count": 2,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
-            "due_transition_count": 0,
-            "source_linked_review_count": 0,
+            "due_transition_count": 1,
+            "source_linked_review_count": 1,
             "first_missing_review_session": null,
-            "unresolved_market_code_transitions_in_linked_reviews": 0
+            "unresolved_market_code_transitions_in_linked_reviews": 19
           },
           "holding_window_sample": {
             "status": "overlapping",
@@ -2795,20 +2795,35 @@
       "score_observation_sha256": "51248926b36b9b41d4f6451997aaf5351f5bbfaf42fa954132eb5508f255d044",
       "ranked_count": 2576,
       "entry_session_candidate": "2026-12-17",
-      "matched_opening_count": null,
-      "ranked_entry_status_counts": null,
+      "matched_opening_count": 2464,
+      "ranked_entry_status_counts": {
+        "absent": 0,
+        "identity_unresolved": 0,
+        "not_traded": 112,
+        "open_unavailable": 0,
+        "official_open_observed": 2464
+      },
       "entry_share_action_review": {
         "previous_session_candidate": "2026-12-16",
-        "source_linked": false,
-        "market_transition_counts": null
+        "source_linked": true,
+        "market_transition_counts": {
+          "unchanged_share_count": 2752,
+          "share_count_unavailable": 0,
+          "identity_changed": 0,
+          "first_seen": 0,
+          "absent": 0,
+          "change_needs_notice": 19,
+          "notice_mismatch": 0,
+          "notice_matched": 0
+        }
       },
       "horizons": {
         "1": {
           "target_date": "2027-01-17",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 0,
-          "archived_session_count": 0,
+          "due_session_count": 1,
+          "archived_session_count": 1,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
             "due_transition_count": 0,
@@ -2825,8 +2840,8 @@
           "target_date": "2027-02-17",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 0,
-          "archived_session_count": 0,
+          "due_session_count": 1,
+          "archived_session_count": 1,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
             "due_transition_count": 0,
@@ -2843,8 +2858,8 @@
           "target_date": "2027-03-17",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 0,
-          "archived_session_count": 0,
+          "due_session_count": 1,
+          "archived_session_count": 1,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
             "due_transition_count": 0,
@@ -2861,8 +2876,8 @@
           "target_date": "2027-06-17",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 0,
-          "archived_session_count": 0,
+          "due_session_count": 1,
+          "archived_session_count": 1,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
             "due_transition_count": 0,
@@ -2879,8 +2894,8 @@
           "target_date": "2027-12-17",
           "target_session_candidate": null,
           "status": "waiting_for_target_session",
-          "due_session_count": 0,
-          "archived_session_count": 0,
+          "due_session_count": 1,
+          "archived_session_count": 1,
           "first_missing_due_session": null,
           "share_action_review_coverage": {
             "due_transition_count": 0,
@@ -2898,12 +2913,120 @@
         "representative_score_asof": "2026-12-16",
         "counts_toward_distinct_entry_sessions": true
       }
+    },
+    "2026-12-17": {
+      "score_observation_sha256": "155649b8eee3c8d6a7a92714dcea925f4da37e3327097aa2ebe864abaf1e771d",
+      "ranked_count": 2578,
+      "entry_session_candidate": "2026-12-18",
+      "matched_opening_count": null,
+      "ranked_entry_status_counts": null,
+      "entry_share_action_review": {
+        "previous_session_candidate": "2026-12-17",
+        "source_linked": false,
+        "market_transition_counts": null
+      },
+      "horizons": {
+        "1": {
+          "target_date": "2027-01-18",
+          "target_session_candidate": null,
+          "status": "waiting_for_target_session",
+          "due_session_count": 0,
+          "archived_session_count": 0,
+          "first_missing_due_session": null,
+          "share_action_review_coverage": {
+            "due_transition_count": 0,
+            "source_linked_review_count": 0,
+            "first_missing_review_session": null,
+            "unresolved_market_code_transitions_in_linked_reviews": 0
+          },
+          "holding_window_sample": {
+            "status": "overlapping",
+            "compared_with_score_asof": "2026-12-16"
+          }
+        },
+        "2": {
+          "target_date": "2027-02-18",
+          "target_session_candidate": null,
+          "status": "waiting_for_target_session",
+          "due_session_count": 0,
+          "archived_session_count": 0,
+          "first_missing_due_session": null,
+          "share_action_review_coverage": {
+            "due_transition_count": 0,
+            "source_linked_review_count": 0,
+            "first_missing_review_session": null,
+            "unresolved_market_code_transitions_in_linked_reviews": 0
+          },
+          "holding_window_sample": {
+            "status": "overlapping",
+            "compared_with_score_asof": "2026-11-13"
+          }
+        },
+        "3": {
+          "target_date": "2027-03-18",
+          "target_session_candidate": null,
+          "status": "waiting_for_target_session",
+          "due_session_count": 0,
+          "archived_session_count": 0,
+          "first_missing_due_session": null,
+          "share_action_review_coverage": {
+            "due_transition_count": 0,
+            "source_linked_review_count": 0,
+            "first_missing_review_session": null,
+            "unresolved_market_code_transitions_in_linked_reviews": 0
+          },
+          "holding_window_sample": {
+            "status": "overlapping",
+            "compared_with_score_asof": "2026-11-13"
+          }
+        },
+        "6": {
+          "target_date": "2027-06-18",
+          "target_session_candidate": null,
+          "status": "waiting_for_target_session",
+          "due_session_count": 0,
+          "archived_session_count": 0,
+          "first_missing_due_session": null,
+          "share_action_review_coverage": {
+            "due_transition_count": 0,
+            "source_linked_review_count": 0,
+            "first_missing_review_session": null,
+            "unresolved_market_code_transitions_in_linked_reviews": 0
+          },
+          "holding_window_sample": {
+            "status": "overlapping",
+            "compared_with_score_asof": "2026-11-13"
+          }
+        },
+        "12": {
+          "target_date": "2027-12-18",
+          "target_session_candidate": null,
+          "status": "waiting_for_target_session",
+          "due_session_count": 0,
+          "archived_session_count": 0,
+          "first_missing_due_session": null,
+          "share_action_review_coverage": {
+            "due_transition_count": 0,
+            "source_linked_review_count": 0,
+            "first_missing_review_session": null,
+            "unresolved_market_code_transitions_in_linked_reviews": 0
+          },
+          "holding_window_sample": {
+            "status": "overlapping",
+            "compared_with_score_asof": "2026-11-13"
+          }
+        }
+      },
+      "entry_session_sample": {
+        "representative_score_asof": "2026-12-17",
+        "counts_toward_distinct_entry_sessions": true
+      }
     }
   },
   "entry_session_sampling": {
     "representative_rule": "latest_score_asof_frozen_before_candidate_open",
-    "distinct_entry_session_count": 22,
-    "matched_representative_entry_session_count": 21,
+    "distinct_entry_session_count": 23,
+    "matched_representative_entry_session_count": 22,
     "by_entry_session": {
       "2026-11-16": {
         "representative_score_asof": "2026-11-13",
@@ -3070,24 +3193,31 @@
           "2026-12-16"
         ],
         "overlap_with_representative": {}
+      },
+      "2026-12-18": {
+        "representative_score_asof": "2026-12-17",
+        "score_dates": [
+          "2026-12-17"
+        ],
+        "overlap_with_representative": {}
       }
     },
     "horizon_readiness_counts": {
       "1": {
         "daily_archive_ready_for_path_replay": 1,
-        "waiting_for_target_session": 21
+        "waiting_for_target_session": 22
       },
       "2": {
-        "waiting_for_target_session": 22
+        "waiting_for_target_session": 23
       },
       "3": {
-        "waiting_for_target_session": 22
+        "waiting_for_target_session": 23
       },
       "6": {
-        "waiting_for_target_session": 22
+        "waiting_for_target_session": 23
       },
       "12": {
-        "waiting_for_target_session": 22
+        "waiting_for_target_session": 23
       }
     },
     "holding_window_sampling": {
@@ -3096,31 +3226,31 @@
         "1": {
           "selected_window_count": 2,
           "selected_archive_ready_count": 1,
-          "overlapping_window_count": 20,
+          "overlapping_window_count": 21,
           "waiting_for_previous_exit_session_count": 0
         },
         "2": {
           "selected_window_count": 1,
           "selected_archive_ready_count": 0,
-          "overlapping_window_count": 21,
+          "overlapping_window_count": 22,
           "waiting_for_previous_exit_session_count": 0
         },
         "3": {
           "selected_window_count": 1,
           "selected_archive_ready_count": 0,
-          "overlapping_window_count": 21,
+          "overlapping_window_count": 22,
           "waiting_for_previous_exit_session_count": 0
         },
         "6": {
           "selected_window_count": 1,
           "selected_archive_ready_count": 0,
-          "overlapping_window_count": 21,
+          "overlapping_window_count": 22,
           "waiting_for_previous_exit_session_count": 0
         },
         "12": {
           "selected_window_count": 1,
           "selected_archive_ready_count": 0,
-          "overlapping_window_count": 21,
+          "overlapping_window_count": 22,
           "waiting_for_previous_exit_session_count": 0
         }
       }
