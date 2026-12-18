@@ -7,6 +7,7 @@ on:
       - tests/test_public_v1_export.py
       - tests/test_public_v1_workflow.py
       - tests/test_public_v1_status.cjs
+      - tests/test_public_v1_short_term.cjs
       - .github/workflows/public-v1-publish.yml
   workflow_run:
     workflows:
@@ -36,6 +37,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_public_v1*.py' -v
           node --test tests/test_public_v1_status.cjs tests/test_public_v1_short_term.cjs
           node --check public_v1/short-term.js
+          node --check public_v1/short-term-parity.cjs
 
   publish:
     # No live data or deployment until the rights/access/destination review is approved.
@@ -92,6 +94,7 @@ jobs:
           done
           node public_v1/short-term-project.cjs docs/data.json "$rights" "$DESTINATION" "$RUNNER_TEMP/public-v1-stage/short-term-data.json"
           node -e 'const fs=require("fs"),p=process.argv[1],a=JSON.parse(fs.readFileSync(p+"/ranks.json")),b=JSON.parse(fs.readFileSync(p+"/short-term-data.json"));if(a.asof!==b.date)throw Error("Short-term date mismatch")' "$RUNNER_TEMP/public-v1-stage"
+          node public_v1/short-term-parity.cjs docs/data.json "$RUNNER_TEMP/public-v1-stage/short-term-data.json"
           cp public_v1/short-term.{html,js,css} "$RUNNER_TEMP/public-v1-stage/"
           cp public_v1/index.html "$RUNNER_TEMP/public-v1-stage/index.html"
       - name: Prepare a commit in the separate approved destination
