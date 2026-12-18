@@ -90,6 +90,9 @@ jobs:
             if [[ "$attempt" == 3 ]]; then exit 1; fi
             sleep 20
           done
+          node public_v1/short-term-project.cjs docs/data.json "$rights" "$DESTINATION" "$RUNNER_TEMP/public-v1-stage/short-term-data.json"
+          node -e 'const fs=require("fs"),p=process.argv[1],a=JSON.parse(fs.readFileSync(p+"/ranks.json")),b=JSON.parse(fs.readFileSync(p+"/short-term-data.json"));if(a.asof!==b.date)throw Error("Short-term date mismatch")' "$RUNNER_TEMP/public-v1-stage"
+          cp public_v1/short-term.{html,js,css} "$RUNNER_TEMP/public-v1-stage/"
           cp public_v1/index.html "$RUNNER_TEMP/public-v1-stage/index.html"
       - name: Prepare a commit in the separate approved destination
         env:
@@ -104,7 +107,7 @@ jobs:
           cd "$target"
           # A dedicated repository is required; never upload the private checkout.
           while IFS= read -r path; do
-            case "$path" in index.html|ranks.json|README.md|.nojekyll) ;; *) echo "Unexpected destination file; abort"; exit 1 ;; esac
+            case "$path" in index.html|ranks.json|short-term.html|short-term.js|short-term.css|short-term-data.json|README.md|.nojekyll) ;; *) echo "Unexpected destination file; abort"; exit 1 ;; esac
           done < <(git ls-files)
           # Preserve idempotency and reject older days. The serialized job always
           # checks the latest personal source rather than using the triggering SHA.
@@ -122,7 +125,8 @@ jobs:
           PY
           cp "$RUNNER_TEMP/public-v1-stage/index.html" index.html
           cp "$RUNNER_TEMP/public-v1-stage/ranks.json" ranks.json
-          git add -- index.html ranks.json
+          for f in short-term.html short-term.js short-term.css short-term-data.json; do cp "$RUNNER_TEMP/public-v1-stage/$f" "$f"; done
+          git add -- index.html ranks.json short-term.html short-term.js short-term.css short-term-data.json
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -165,6 +169,11 @@ jobs:
                curl -fsS --max-time 15 "$url/?run=$GITHUB_RUN_ID&attempt=$attempt" -o "$RUNNER_TEMP/live-index.html" &&
                cmp -s "$RUNNER_TEMP/public-v1-stage/ranks.json" "$RUNNER_TEMP/live-ranks.json" &&
                cmp -s "$RUNNER_TEMP/public-v1-stage/index.html" "$RUNNER_TEMP/live-index.html"; then
+              ok=true
+              for f in short-term.html short-term.js short-term.css short-term-data.json; do
+                if ! curl -fsS --max-time 15 "$url/$f?run=$GITHUB_RUN_ID&attempt=$attempt" -o "$RUNNER_TEMP/live-$f" || ! cmp -s "$RUNNER_TEMP/public-v1-stage/$f" "$RUNNER_TEMP/live-$f"; then ok=false; break; fi
+              done
+              if [[ "$ok" != true ]]; then sleep 15; continue; fi
               echo "Public V1 actual deployment verified" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
