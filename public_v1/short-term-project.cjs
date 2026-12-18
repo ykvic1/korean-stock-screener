@@ -35,7 +35,7 @@ function project(data,approval,destination){
  const stocks=data.stocks.map(r=>enrich(r,Object.fromEntries(fields.filter(k=>allowed.has(k)&&Object.hasOwn(r,k)&&(r[k]===null||['string','number','boolean'].includes(typeof r[k]))).map(k=>[k,r[k]])),allowed));
  return {status:'success',date:data.date,price_regular_session_verified:approval.short_term_fields.includes('price_regular_session_verified')&&data.price_regular_session_verified===true,stocks};
 }
-module.exports={project};
+module.exports={project,fields,nested};
 if(require.main===module){
  const [source,rights,destination,out]=process.argv.slice(2);
  if(!source||!rights||!destination||!out)throw Error('source rights destination output required');
