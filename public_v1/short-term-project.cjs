@@ -24,6 +24,14 @@ function enrich(r,out,allowed){
  if(allowed.has('pattern_research.patterns.stage')&&allowed.has('pattern_research.patterns.reference_neckline')&&Array.isArray(r.pattern_research?.patterns)){
   out.pattern_research??={};out.pattern_research.patterns=r.pattern_research.patterns.map(p=>({stage:typeof p?.stage==='string'?p.stage:null,reference_neckline:Number.isFinite(p?.reference_neckline)?p.reference_neckline:null}));
  }
+ // Preserve the existence of the follow-up container even when all windows
+ // are immature. Never copy unapproved values or arbitrary keys.
+ for(const event of ['latest_spike','latest_long_upper_wick_spike']){
+  const prefix='short_term_observation.candle_context.'+event+'.followup.';
+  const src=r.short_term_observation?.candle_context?.[event];
+  const dst=out.short_term_observation?.candle_context?.[event];
+  if(dst&&src?.followup&&Object.keys(nested).length&&[...allowed].some(k=>k.startsWith(prefix)))dst.followup??={};
+ }
  return out;
 }
 
