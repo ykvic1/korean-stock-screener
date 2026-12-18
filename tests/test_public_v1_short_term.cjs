@@ -16,3 +16,17 @@ test('missing money remains pending rather than passing',()=>{
  const out=core.filterRows(rows,{kind:'all',money:30,volume:1.3,rr:2,risk:5});
  assert.equal(out.length,1);assert.equal(out[0].passes,false);assert.equal(out[0].pending,true);
 });
+
+const {project}=require('../public_v1/short-term-project.cjs');
+test('projection requires destination and explicit rights',()=>{
+ const data={status:'success',date:'2026-12-17',stocks:[]};
+ assert.throws(()=>project(data,{},'owner/public'));
+ assert.throws(()=>project(data,{approved:true,destination:'other/public',reference:'fixture',short_term_fields:['code','name','market']},'owner/public'));
+});
+test('nested source fields never leak through approved leaf',()=>{
+ const data={status:'success',date:'2026-12-17',stocks:[{code:'000001',name:'Fixture',market:'KOSPI',price:100,raw:'SECRET',v3_structural_stop_reference:{ma20:95,raw:'SECRET'}}]};
+ const rights={approved:true,destination:'owner/public',reference:'synthetic fixture',short_term_fields:['code','name','market','v3_structural_stop_reference.ma20','raw']};
+ const out=project(data,rights,'owner/public');
+ assert.deepEqual(out.stocks,[{code:'000001',name:'Fixture',market:'KOSPI',v3_structural_stop_reference:{ma20:95}}]);
+ assert.equal(JSON.stringify(out).includes('SECRET'),false);
+});
