@@ -49,13 +49,29 @@
       "code": "052460",
       "error": "종가 범위 오류",
       "reason_code": "ohlc_range_invalid",
-      "error_provenance": "local_history_check"
+      "error_provenance": "matched_same_day_collector",
+      "tail_diagnostic": {
+        "suspect_bar_count": 10,
+        "last_suspect_date": "2018-09-21",
+        "trailing_valid_sessions": 2020,
+        "trailing_650_session_candidate": true,
+        "research_only": true,
+        "official_adjustment_certified": false
+      }
     },
     {
       "code": "192080",
       "error": "종가 범위 오류",
       "reason_code": "ohlc_range_invalid",
-      "error_provenance": "local_history_check"
+      "error_provenance": "matched_same_day_collector",
+      "tail_diagnostic": {
+        "suspect_bar_count": 3,
+        "last_suspect_date": "2020-09-28",
+        "trailing_valid_sessions": 1524,
+        "trailing_650_session_candidate": true,
+        "research_only": true,
+        "official_adjustment_certified": false
+      }
     },
     {
       "code": "002810",
@@ -75,7 +91,15 @@
       "code": "006120",
       "error": "음수 또는 0인 가격 / 음수 거래량",
       "reason_code": "nonpositive_price_or_negative_volume",
-      "error_provenance": "local_history_check"
+      "error_provenance": "matched_same_day_collector",
+      "tail_diagnostic": {
+        "suspect_bar_count": 24,
+        "last_suspect_date": "2018-01-04",
+        "trailing_valid_sessions": 2197,
+        "trailing_650_session_candidate": true,
+        "research_only": true,
+        "official_adjustment_certified": false
+      }
     },
     {
       "code": "476830",
@@ -87,7 +111,15 @@
       "code": "002790",
       "error": "종가 범위 오류",
       "reason_code": "ohlc_range_invalid",
-      "error_provenance": "local_history_check"
+      "error_provenance": "matched_same_day_collector",
+      "tail_diagnostic": {
+        "suspect_bar_count": 16,
+        "last_suspect_date": "2019-11-01",
+        "trailing_valid_sessions": 1750,
+        "trailing_650_session_candidate": true,
+        "research_only": true,
+        "official_adjustment_certified": false
+      }
     },
     {
       "code": "187270",
@@ -107,7 +139,15 @@
       "code": "294870",
       "error": "종가 범위 오류",
       "reason_code": "ohlc_range_invalid",
-      "error_provenance": "local_history_check"
+      "error_provenance": "matched_same_day_collector",
+      "tail_diagnostic": {
+        "suspect_bar_count": 7,
+        "last_suspect_date": "2019-11-26",
+        "trailing_valid_sessions": 1733,
+        "trailing_650_session_candidate": true,
+        "research_only": true,
+        "official_adjustment_certified": false
+      }
     },
     {
       "code": "209640",
@@ -223,7 +263,15 @@
       "code": "012790",
       "error": "음수 또는 0인 가격 / 음수 거래량",
       "reason_code": "nonpositive_price_or_negative_volume",
-      "error_provenance": "local_history_check"
+      "error_provenance": "matched_same_day_collector",
+      "tail_diagnostic": {
+        "suspect_bar_count": 49,
+        "last_suspect_date": "2022-10-17",
+        "trailing_valid_sessions": 1021,
+        "trailing_650_session_candidate": true,
+        "research_only": true,
+        "official_adjustment_certified": false
+      }
     },
     {
       "code": "013580",
@@ -271,7 +319,15 @@
       "code": "117730",
       "error": "종가 범위 오류",
       "reason_code": "ohlc_range_invalid",
-      "error_provenance": "local_history_check"
+      "error_provenance": "matched_same_day_collector",
+      "tail_diagnostic": {
+        "suspect_bar_count": 6,
+        "last_suspect_date": "2020-09-01",
+        "trailing_valid_sessions": 1543,
+        "trailing_650_session_candidate": true,
+        "research_only": true,
+        "official_adjustment_certified": false
+      }
     },
     {
       "code": "214180",
@@ -311,13 +367,29 @@
       "code": "050120",
       "error": "음수 또는 0인 가격 / 음수 거래량",
       "reason_code": "nonpositive_price_or_negative_volume",
-      "error_provenance": "local_history_check"
+      "error_provenance": "matched_same_day_collector",
+      "tail_diagnostic": {
+        "suspect_bar_count": 12,
+        "last_suspect_date": "2021-01-22",
+        "trailing_valid_sessions": 1447,
+        "trailing_650_session_candidate": true,
+        "research_only": true,
+        "official_adjustment_certified": false
+      }
     },
     {
       "code": "204620",
       "error": "음수 또는 0인 가격 / 음수 거래량",
       "reason_code": "nonpositive_price_or_negative_volume",
-      "error_provenance": "local_history_check"
+      "error_provenance": "matched_same_day_collector",
+      "tail_diagnostic": {
+        "suspect_bar_count": 20,
+        "last_suspect_date": "2018-12-12",
+        "trailing_valid_sessions": 1967,
+        "trailing_650_session_candidate": true,
+        "research_only": true,
+        "official_adjustment_certified": false
+      }
     },
     {
       "code": "064400",
@@ -355,7 +427,15 @@
       "code": "005320",
       "error": "음수 또는 0인 가격 / 음수 거래량",
       "reason_code": "nonpositive_price_or_negative_volume",
-      "error_provenance": "local_history_check"
+      "error_provenance": "matched_same_day_collector",
+      "tail_diagnostic": {
+        "suspect_bar_count": 1,
+        "last_suspect_date": "2026-08-13",
+        "trailing_valid_sessions": 86,
+        "trailing_650_session_candidate": false,
+        "research_only": true,
+        "official_adjustment_certified": false
+      }
     },
     {
       "code": "009180",
@@ -375,13 +455,29 @@
       "code": "011200",
       "error": "음수 또는 0인 가격 / 음수 거래량",
       "reason_code": "nonpositive_price_or_negative_volume",
-      "error_provenance": "local_history_check"
+      "error_provenance": "matched_same_day_collector",
+      "tail_diagnostic": {
+        "suspect_bar_count": 12,
+        "last_suspect_date": "2018-02-01",
+        "trailing_valid_sessions": 2177,
+        "trailing_650_session_candidate": true,
+        "research_only": true,
+        "official_adjustment_certified": false
+      }
     },
     {
       "code": "016740",
       "error": "종가 범위 오류",
       "reason_code": "ohlc_range_invalid",
-      "error_provenance": "local_history_check"
+      "error_provenance": "matched_same_day_collector",
+      "tail_diagnostic": {
+        "suspect_bar_count": 4,
+        "last_suspect_date": "2018-06-14",
+        "trailing_valid_sessions": 2090,
+        "trailing_650_session_candidate": true,
+        "research_only": true,
+        "official_adjustment_certified": false
+      }
     },
     {
       "code": "307280",
@@ -457,13 +553,29 @@
       "code": "140410",
       "error": "종가 범위 오류",
       "reason_code": "ohlc_range_invalid",
-      "error_provenance": "local_history_check"
+      "error_provenance": "matched_same_day_collector",
+      "tail_diagnostic": {
+        "suspect_bar_count": 13,
+        "last_suspect_date": "2021-03-11",
+        "trailing_valid_sessions": 1416,
+        "trailing_650_session_candidate": true,
+        "research_only": true,
+        "official_adjustment_certified": false
+      }
     },
     {
       "code": "181710",
       "error": "종가 범위 오류",
       "reason_code": "ohlc_range_invalid",
-      "error_provenance": "local_history_check"
+      "error_provenance": "matched_same_day_collector",
+      "tail_diagnostic": {
+        "suspect_bar_count": 23,
+        "last_suspect_date": "2021-09-17",
+        "trailing_valid_sessions": 1283,
+        "trailing_650_session_candidate": true,
+        "research_only": true,
+        "official_adjustment_certified": false
+      }
     },
     {
       "code": "192250",
@@ -495,7 +607,15 @@
       "code": "003490",
       "error": "종가 범위 오류",
       "reason_code": "ohlc_range_invalid",
-      "error_provenance": "local_history_check"
+      "error_provenance": "matched_same_day_collector",
+      "tail_diagnostic": {
+        "suspect_bar_count": 16,
+        "last_suspect_date": "2020-12-30",
+        "trailing_valid_sessions": 1462,
+        "trailing_650_session_candidate": true,
+        "research_only": true,
+        "official_adjustment_certified": false
+      }
     },
     {
       "code": "003610",
@@ -515,7 +635,15 @@
       "code": "012170",
       "error": "음수 또는 0인 가격 / 음수 거래량",
       "reason_code": "nonpositive_price_or_negative_volume",
-      "error_provenance": "local_history_check"
+      "error_provenance": "matched_same_day_collector",
+      "tail_diagnostic": {
+        "suspect_bar_count": 462,
+        "last_suspect_date": "2026-08-28",
+        "trailing_valid_sessions": 76,
+        "trailing_650_session_candidate": false,
+        "research_only": true,
+        "official_adjustment_certified": false
+      }
     }
   ],
   "stocks": [
@@ -23864,8 +23992,8 @@
     "all_exclusions_listed": true,
     "official_adjusted_prices_certified": false,
     "delisted_historical_universe_included": false,
-    "audited_vendor_tail_diagnostics": 25,
-    "unverified_tail_650_candidates": 21
+    "audited_vendor_tail_diagnostics": 41,
+    "unverified_tail_650_candidates": 35
   },
   "bias_audit": {
     "lookahead_features": "trailing-only tested; next session open entry",
@@ -23875,7 +24003,5 @@
     "corporate_actions": "adjusted prices/provider consistency, dividends and trading suspensions NOT verified",
     "holdout": "chronological diagnostics only; no walk-forward predictive validation",
     "prediction_validated": false
-  },
-  "report_file": "reports/quant_2026-12-18_100337.xlsx",
-  "combined_report_file": "reports/한국주식_통합퀀트_2026-12-18_100337.xlsx"
+  }
 }
