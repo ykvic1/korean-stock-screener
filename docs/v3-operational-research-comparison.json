@@ -24,7 +24,7 @@
       "old_kospi": 26
     },
     "100": {
-      "overlap": 62,
+      "overlap": 63,
       "new_kospi": 46,
       "old_kospi": 47
     },
@@ -36,7 +36,7 @@
   },
   "operational_coverage": {
     "status": "provisional_operational",
-    "source_digest": "f0920e0ebc2ab068ef06f40e785efe71e6cb86b1b85fa90aeda809c15081313e",
+    "source_digest": "1fbce5a4ab16d2505190e8dfcf243ee8e78a82e40a1275af940dd2cbfe54a366",
     "listed_total": 2596,
     "ranked_count": 2578,
     "available_100_count": 1469,
