@@ -19,6 +19,367 @@
   "issuer_continuity_certified": false,
   "adjusted_entry_prices_certified": false,
   "performance_validated": false,
-  "status": "waiting_for_official_publish_window",
-  "official_publish_candidate_utc": "2026-12-22T23:00:00+00:00"
+  "status": "official_openings_archived_privately",
+  "retrieved_at_utc": "2026-12-23T03:20:52.606794+00:00",
+  "krx_market_source_sha256": {
+    "KOSPI": "fce60671c33941c453573ecc7ede162ef96766b20847122d9102631f0a317e95",
+    "KOSDAQ": "c63dbd7cb12150461f56223ff52245331c5880ec5ba49664d99fe4a91f8d8d7d"
+  },
+  "entry_status_counts": {
+    "unranked": 19,
+    "absent": 0,
+    "identity_unresolved": 0,
+    "not_traded": 110,
+    "open_unavailable": 0,
+    "official_open_observed": 2467
+  },
+  "entry_daily_crosscheck": {
+    "status": "matched",
+    "observed_openings_checked": 2467,
+    "mismatched_openings": 0,
+    "entry_source_sha256": {
+      "KOSPI": "fce60671c33941c453573ecc7ede162ef96766b20847122d9102631f0a317e95",
+      "KOSDAQ": "c63dbd7cb12150461f56223ff52245331c5880ec5ba49664d99fe4a91f8d8d7d"
+    },
+    "daily_source_sha256": {
+      "KOSPI": "fce60671c33941c453573ecc7ede162ef96766b20847122d9102631f0a317e95",
+      "KOSDAQ": "c63dbd7cb12150461f56223ff52245331c5880ec5ba49664d99fe4a91f8d8d7d"
+    },
+    "corporate_actions_certified": false,
+    "performance_validated": false,
+    "official_ma_references": {
+      "schema": "v3-forward-official-ma-reference-3",
+      "score_asof": "2026-12-21",
+      "entry_session": "2026-12-22",
+      "basis": "official_krx_closing_sma_to_official_entry_ohlc",
+      "archived_history_sessions": 60,
+      "history_start": "2026-09-23",
+      "reviewed_ma_notices_sha256": "a43d880fbd6bb8ed85e072431e51f04b7d8d74fce67fa445d1c757648f367262",
+      "history_sources_sha256": "99758385948dcb8069af3483f100bfb93ea5a88c9b0b5b4f0dd1b419c838db02",
+      "intervening_sessions": [],
+      "intervening_source_sha256": {},
+      "signal_source_sha256": {
+        "KOSPI": "c68e14303a26b2d4cb787270a5bd35d721f1e3fe476988d72bf62a2a38525462",
+        "KOSDAQ": "dd2c1e3f86dfb5cb155fe7782e0cac3a2b422dc4db68430cbe1d178d4b67c70f"
+      },
+      "entry_source_sha256": {
+        "KOSPI": "fce60671c33941c453573ecc7ede162ef96766b20847122d9102631f0a317e95",
+        "KOSDAQ": "c63dbd7cb12150461f56223ff52245331c5880ec5ba49664d99fe4a91f8d8d7d"
+      },
+      "score_impact": 0,
+      "full_corporate_action_history_certified": false,
+      "performance_validated": false,
+      "status": "compared",
+      "groups": {
+        "top20": {
+          "matched_openings": 20,
+          "using_reviewed_share_continuity": {
+            "20": 0,
+            "60": 2
+          },
+          "20": {
+            "signal_trade_unavailable": 0,
+            "signal_basis_unresolved": 0,
+            "reviewed_entry_action": 0,
+            "history_session_missing": 0,
+            "issuer_history_missing": 0,
+            "issuer_identity_changed": 0,
+            "share_count_changed": 2,
+            "reviewed_share_basis_unresolved": 0,
+            "price_basis_discontinuous": 0,
+            "trade_state_unavailable": 0,
+            "pre_entry_issuer_unresolved": 0,
+            "pre_entry_share_basis_unresolved": 0,
+            "pre_entry_price_basis_discontinuous": 0,
+            "average_at_or_above_signal_close": 1,
+            "open_at_or_below_average": 0,
+            "intraday_average_touched": 1,
+            "average_not_touched": 16
+          },
+          "60": {
+            "signal_trade_unavailable": 0,
+            "signal_basis_unresolved": 0,
+            "reviewed_entry_action": 0,
+            "history_session_missing": 0,
+            "issuer_history_missing": 0,
+            "issuer_identity_changed": 0,
+            "share_count_changed": 2,
+            "reviewed_share_basis_unresolved": 0,
+            "price_basis_discontinuous": 0,
+            "trade_state_unavailable": 0,
+            "pre_entry_issuer_unresolved": 0,
+            "pre_entry_share_basis_unresolved": 0,
+            "pre_entry_price_basis_discontinuous": 0,
+            "average_at_or_above_signal_close": 1,
+            "open_at_or_below_average": 0,
+            "intraday_average_touched": 0,
+            "average_not_touched": 17
+          }
+        },
+        "top100": {
+          "matched_openings": 100,
+          "using_reviewed_share_continuity": {
+            "20": 0,
+            "60": 7
+          },
+          "20": {
+            "signal_trade_unavailable": 0,
+            "signal_basis_unresolved": 1,
+            "reviewed_entry_action": 0,
+            "history_session_missing": 0,
+            "issuer_history_missing": 0,
+            "issuer_identity_changed": 0,
+            "share_count_changed": 8,
+            "reviewed_share_basis_unresolved": 0,
+            "price_basis_discontinuous": 1,
+            "trade_state_unavailable": 0,
+            "pre_entry_issuer_unresolved": 0,
+            "pre_entry_share_basis_unresolved": 0,
+            "pre_entry_price_basis_discontinuous": 0,
+            "average_at_or_above_signal_close": 7,
+            "open_at_or_below_average": 0,
+            "intraday_average_touched": 7,
+            "average_not_touched": 76
+          },
+          "60": {
+            "signal_trade_unavailable": 0,
+            "signal_basis_unresolved": 1,
+            "reviewed_entry_action": 0,
+            "history_session_missing": 0,
+            "issuer_history_missing": 0,
+            "issuer_identity_changed": 1,
+            "share_count_changed": 8,
+            "reviewed_share_basis_unresolved": 0,
+            "price_basis_discontinuous": 1,
+            "trade_state_unavailable": 0,
+            "pre_entry_issuer_unresolved": 0,
+            "pre_entry_share_basis_unresolved": 0,
+            "pre_entry_price_basis_discontinuous": 0,
+            "average_at_or_above_signal_close": 5,
+            "open_at_or_below_average": 0,
+            "intraday_average_touched": 5,
+            "average_not_touched": 79
+          }
+        },
+        "all_ranked": {
+          "matched_openings": 2467,
+          "using_reviewed_share_continuity": {
+            "20": 0,
+            "60": 145
+          },
+          "20": {
+            "signal_trade_unavailable": 0,
+            "signal_basis_unresolved": 9,
+            "reviewed_entry_action": 0,
+            "history_session_missing": 0,
+            "issuer_history_missing": 0,
+            "issuer_identity_changed": 5,
+            "share_count_changed": 177,
+            "reviewed_share_basis_unresolved": 0,
+            "price_basis_discontinuous": 7,
+            "trade_state_unavailable": 0,
+            "pre_entry_issuer_unresolved": 0,
+            "pre_entry_share_basis_unresolved": 0,
+            "pre_entry_price_basis_discontinuous": 0,
+            "average_at_or_above_signal_close": 627,
+            "open_at_or_below_average": 49,
+            "intraday_average_touched": 332,
+            "average_not_touched": 1261
+          },
+          "60": {
+            "signal_trade_unavailable": 0,
+            "signal_basis_unresolved": 9,
+            "reviewed_entry_action": 0,
+            "history_session_missing": 0,
+            "issuer_history_missing": 7,
+            "issuer_identity_changed": 13,
+            "share_count_changed": 266,
+            "reviewed_share_basis_unresolved": 2,
+            "price_basis_discontinuous": 10,
+            "trade_state_unavailable": 0,
+            "pre_entry_issuer_unresolved": 0,
+            "pre_entry_share_basis_unresolved": 0,
+            "pre_entry_price_basis_discontinuous": 0,
+            "average_at_or_above_signal_close": 1128,
+            "open_at_or_below_average": 25,
+            "intraday_average_touched": 145,
+            "average_not_touched": 862
+          }
+        }
+      }
+    },
+    "structural_reference_status": "compared",
+    "structural_reference_basis": {
+      "signal_published_market_sha256": "eb85f6949a52a7fcb29cb6e3a49defe293e90c0c7970c4520ebd28faba0d4c66",
+      "signal_krx_source_sha256": {
+        "KOSPI": "c68e14303a26b2d4cb787270a5bd35d721f1e3fe476988d72bf62a2a38525462",
+        "KOSDAQ": "dd2c1e3f86dfb5cb155fe7782e0cac3a2b422dc4db68430cbe1d178d4b67c70f"
+      },
+      "reviewed_entry_notices_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "corporate_actions_certified": false,
+      "stop_execution_validated": false
+    },
+    "entry_session_path": {
+      "schema": "v3-forward-entry-session-path-4",
+      "session": "2026-12-22",
+      "basis": "official_open_to_same_session_ohlc",
+      "groups": {
+        "top20": {
+          "selected_count": 20,
+          "observed_count": 20,
+          "missing_entry_counts": {
+            "unranked": 0,
+            "absent": 0,
+            "identity_unresolved": 0,
+            "not_traded": 0,
+            "open_unavailable": 0
+          },
+          "worst_low_return_pct": -5.5495,
+          "median_low_return_pct": -1.3988,
+          "median_high_return_pct": 1.7951,
+          "median_close_return_pct": 0.8618,
+          "negative_close_count": 3,
+          "structural_reference_counts": {
+            "reference_unavailable": 0,
+            "signal_basis_unmatched": 14,
+            "share_basis_unresolved": 0,
+            "open_at_or_below_reference": 0,
+            "intraday_reference_touched": 0,
+            "reference_not_touched": 6
+          },
+          "same_market_rank_comparison": {
+            "reference_min_rank": 21,
+            "reference_max_rank": 100,
+            "weight_basis": "frozen_candidate_market_mix",
+            "markets": {
+              "KOSDAQ": {
+                "candidate": {
+                  "selected_count": 6,
+                  "confirmed_opening_count": 6,
+                  "valued_count": 6,
+                  "negative_return_count": 1
+                },
+                "reference": {
+                  "selected_count": 46,
+                  "confirmed_opening_count": 46,
+                  "valued_count": 46,
+                  "negative_return_count": 27
+                }
+              },
+              "KOSPI": {
+                "candidate": {
+                  "selected_count": 14,
+                  "confirmed_opening_count": 14,
+                  "valued_count": 14,
+                  "negative_return_count": 2
+                },
+                "reference": {
+                  "selected_count": 34,
+                  "confirmed_opening_count": 34,
+                  "valued_count": 34,
+                  "negative_return_count": 12
+                }
+              }
+            },
+            "observed_mean_return_spread_pct_points": 1.1433,
+            "loss_rate_spread_bounds_pct_points": [
+              -27.3146,
+              -27.3145
+            ]
+          }
+        },
+        "top100": {
+          "selected_count": 100,
+          "observed_count": 100,
+          "missing_entry_counts": {
+            "unranked": 0,
+            "absent": 0,
+            "identity_unresolved": 0,
+            "not_traded": 0,
+            "open_unavailable": 0
+          },
+          "worst_low_return_pct": -12.8933,
+          "median_low_return_pct": -1.7434,
+          "median_high_return_pct": 1.3961,
+          "median_close_return_pct": 0.1784,
+          "negative_close_count": 42,
+          "structural_reference_counts": {
+            "reference_unavailable": 0,
+            "signal_basis_unmatched": 85,
+            "share_basis_unresolved": 1,
+            "open_at_or_below_reference": 0,
+            "intraday_reference_touched": 0,
+            "reference_not_touched": 14
+          },
+          "same_market_rank_comparison": {
+            "reference_min_rank": 101,
+            "reference_max_rank": null,
+            "weight_basis": "frozen_candidate_market_mix",
+            "markets": {
+              "KOSDAQ": {
+                "candidate": {
+                  "selected_count": 52,
+                  "confirmed_opening_count": 52,
+                  "valued_count": 52,
+                  "negative_return_count": 28
+                },
+                "reference": {
+                  "selected_count": 1697,
+                  "confirmed_opening_count": 1613,
+                  "valued_count": 1613,
+                  "negative_return_count": 1083
+                }
+              },
+              "KOSPI": {
+                "candidate": {
+                  "selected_count": 48,
+                  "confirmed_opening_count": 48,
+                  "valued_count": 48,
+                  "negative_return_count": 14
+                },
+                "reference": {
+                  "selected_count": 780,
+                  "confirmed_opening_count": 754,
+                  "valued_count": 754,
+                  "negative_return_count": 355
+                }
+              }
+            },
+            "observed_mean_return_spread_pct_points": 1.2533,
+            "loss_rate_spread_bounds_pct_points": [
+              -15.5133,
+              -15.5132
+            ]
+          }
+        },
+        "all_ranked": {
+          "selected_count": 2577,
+          "observed_count": 2467,
+          "missing_entry_counts": {
+            "unranked": 0,
+            "absent": 0,
+            "identity_unresolved": 0,
+            "not_traded": 110,
+            "open_unavailable": 0
+          },
+          "worst_low_return_pct": -25.4335,
+          "median_low_return_pct": -2.2654,
+          "median_high_return_pct": 1.0249,
+          "median_close_return_pct": -0.647,
+          "negative_close_count": 1480,
+          "structural_reference_counts": {
+            "reference_unavailable": 144,
+            "signal_basis_unmatched": 1984,
+            "share_basis_unresolved": 3,
+            "open_at_or_below_reference": 0,
+            "intraday_reference_touched": 17,
+            "reference_not_touched": 319
+          }
+        }
+      },
+      "fees_and_taxes_included": false,
+      "performance_validated": false
+    }
+  },
+  "last_entry_daily_crosscheck_at_utc": "2026-12-23T03:20:35.732238+00:00"
 }
