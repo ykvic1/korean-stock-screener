@@ -31,6 +31,7 @@ from v3_actual_money_contract import (
     SCHEMA, MODEL, OUTPUT, DAILY, WEEKLY_WINDOWS, usable_records, closed_week_end)
 from v3_actual_money_structure import derive as derive_r1c_structure
 from v3_actual_money_structure import derive_components, COMPONENT_SCHEMA, COMPONENT_MAX
+from v3_reviewed_money_market_transfer import recovered_components
 from v3_actual_money_contract import usable_component_records
 from v3_krx_money_week_repair import (CHECKPOINT as WEEK_REPAIR,
     PREFIX as WEEK_REPAIR_PREFIX, index as repair_index, overlay as repair_overlay)
@@ -288,6 +289,8 @@ def collect(store, *, asof, catalog, source_revision, days=None, digest=None,
             if family_coverage_reason(wv,(n,))=='complete':
                 weekly_window_counts[str(n)]+=1
         component = derive_components(dv, wv, d)
+        component = recovered_components(item, weekly, dv, d, component,
+                                         asof=asof, fixed_cutoff=fixed_cutoff)
         if component is not None:
             component_records[code] = {
                 'market': market, 'issuer_name': item['name'], 'model': MODEL,
