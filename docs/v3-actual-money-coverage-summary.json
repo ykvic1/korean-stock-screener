@@ -22,16 +22,16 @@
     "full_weight_issuers": {
       "concentration_quality": 2464,
       "correction_contraction": 2382,
-      "persistence": 2013,
+      "persistence": 2016,
       "up_down_asymmetry": 2395,
-      "weekly_structure_increment": 2027
+      "weekly_structure_increment": 2030
     },
     "observed_issuers": {
       "concentration_quality": 2486,
       "correction_contraction": 2382,
       "persistence": 2488,
       "up_down_asymmetry": 2395,
-      "weekly_structure_increment": 2027
+      "weekly_structure_increment": 2030
     },
     "partial_weight_not_renormalized": true,
     "structure_only_issuers": 475

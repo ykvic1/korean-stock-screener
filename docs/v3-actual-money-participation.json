@@ -33,16 +33,16 @@
     "full_weight_issuers": {
       "concentration_quality": 2464,
       "correction_contraction": 2382,
-      "persistence": 2013,
+      "persistence": 2016,
       "up_down_asymmetry": 2395,
-      "weekly_structure_increment": 2027
+      "weekly_structure_increment": 2030
     },
     "observed_issuers": {
       "concentration_quality": 2486,
       "correction_contraction": 2382,
       "persistence": 2488,
       "up_down_asymmetry": 2395,
-      "weekly_structure_increment": 2027
+      "weekly_structure_increment": 2030
     },
     "partial_weight_not_renormalized": true,
     "structure_only_issuers": 475
@@ -23377,14 +23377,17 @@
             1
           ],
           "persistence": [
-            1.363021,
-            4.5
+            1.392187,
+            5.0
           ],
           "up_down_asymmetry": [
             0.696633,
             2
           ],
-          "weekly_structure_increment": null
+          "weekly_structure_increment": [
+            0.0,
+            2
+          ]
         },
         "correction_window_cohorts": 12,
         "derived_from_private_reported_acc_trdval": true,
@@ -29119,14 +29122,17 @@
             1
           ],
           "persistence": [
-            1.633854,
-            4.5
+            1.813021,
+            5.0
           ],
           "up_down_asymmetry": [
             0.0,
             2
           ],
-          "weekly_structure_increment": null
+          "weekly_structure_increment": [
+            0.045685,
+            2
+          ]
         },
         "correction_window_cohorts": 12,
         "derived_from_private_reported_acc_trdval": true,
@@ -44479,14 +44485,17 @@
             1
           ],
           "persistence": [
-            1.438021,
-            4.5
+            1.467188,
+            5.0
           ],
           "up_down_asymmetry": [
             0.0,
             2
           ],
-          "weekly_structure_increment": null
+          "weekly_structure_increment": [
+            0.0,
+            2
+          ]
         },
         "correction_window_cohorts": 12,
         "derived_from_private_reported_acc_trdval": true,
