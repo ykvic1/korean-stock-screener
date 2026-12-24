@@ -1,6 +1,6 @@
 {
   "added_available_weight": 0,
-  "asof": "2026-12-22",
+  "asof": "2026-12-23",
   "capture_time_exposure": {
     "aftermarket_capture_is_not_proof_of_trade_session": true,
     "changing_schedule_to_after_2000_does_not_certify_close": true,
@@ -15,8 +15,8 @@
       },
       "after_trade_date": {
         "absent_in_krx": 0,
-        "different_close": 2082,
-        "exact_close": 355,
+        "different_close": 2044,
+        "exact_close": 393,
         "invalid_krx_price_row": 0,
         "requested": 2437,
         "unusable_saved_close": 0
@@ -94,16 +94,16 @@
     },
     "ninety_plus_ma_priority": {
       "absent_in_krx": 0,
-      "different_close": 118,
-      "exact_close": 22,
+      "different_close": 121,
+      "exact_close": 19,
       "invalid_krx_price_row": 0,
       "requested": 140,
       "unusable_saved_close": 0
     },
     "saved_market": {
       "absent_in_krx": 0,
-      "different_close": 2082,
-      "exact_close": 355,
+      "different_close": 2044,
+      "exact_close": 393,
       "invalid_krx_price_row": 0,
       "requested": 2437,
       "unusable_saved_close": 0
@@ -124,7 +124,7 @@
     "krx_nxt_consolidated_volume_certified": false,
     "licensed_krx_data_republished": false,
     "public_cache_source_requests": 1,
-    "public_cache_source_sha256": "d7f950594d0adb60cbb97d2f5993c2c96e80853c41c64ebf8d24112d83662f28",
+    "public_cache_source_sha256": "6379beb6b467d12e03f9d3e2d7ca8b987e584624f9be1f119c747ae35a62414a",
     "raw_quotes_or_issuer_identities_exported": false,
     "regular_close_full_market_corroborated": true,
     "schema": "v3-dated-fdr-close-versus-official-krx-aggregate-v1",
@@ -135,19 +135,19 @@
   "historical_issuer_pit_verified": false,
   "investment_score_certified": false,
   "krx_market_source_sha256": {
-    "KOSDAQ": "c63dbd7cb12150461f56223ff52245331c5880ec5ba49664d99fe4a91f8d8d7d",
-    "KOSPI": "fce60671c33941c453573ecc7ede162ef96766b20847122d9102631f0a317e95"
+    "KOSDAQ": "79fee5521d17d7737ce389ca0240533553a2465272821fa4de3815507e65fe45",
+    "KOSPI": "c8cf4c4188a41d1702891812174f2b8e7f5d95f12c0aaa363a0776c574cb8ccf"
   },
   "krx_regular_only_volume_verified": false,
   "mismatch_distance_profile": {
     "below90_ma_priority": {
       "absolute_close_gap_pct": {
-        "0_1_to_0_5pct": 7,
-        "0_5_to_1pct": 8,
+        "0_1_to_0_5pct": 8,
+        "0_5_to_1pct": 11,
         "1_to_3pct": 5,
-        "3_to_10pct": 3,
+        "3_to_10pct": 0,
         "ge_10pct": 0,
-        "lt_0_1pct": 1
+        "lt_0_1pct": 0
       },
       "different_close": 24,
       "direction": {
@@ -155,61 +155,61 @@
         "saved_below_krx": 9
       },
       "krx_daily_high_low_position": {
-        "inside_krx_daily_low_high": 19,
-        "outside_krx_daily_low_high": 5
+        "inside_krx_daily_low_high": 22,
+        "outside_krx_daily_low_high": 2
       },
       "saved_equals_other_krx_ohlc": {
-        "high": 1,
+        "high": 0,
         "low": 0,
         "open": 1
       }
     },
     "ninety_plus_ma_priority": {
       "absolute_close_gap_pct": {
-        "0_1_to_0_5pct": 45,
-        "0_5_to_1pct": 33,
-        "1_to_3pct": 36,
+        "0_1_to_0_5pct": 44,
+        "0_5_to_1pct": 31,
+        "1_to_3pct": 40,
         "3_to_10pct": 3,
         "ge_10pct": 0,
-        "lt_0_1pct": 1
+        "lt_0_1pct": 3
       },
-      "different_close": 118,
+      "different_close": 121,
       "direction": {
-        "saved_above_krx": 52,
-        "saved_below_krx": 66
+        "saved_above_krx": 77,
+        "saved_below_krx": 44
       },
       "krx_daily_high_low_position": {
-        "inside_krx_daily_low_high": 99,
-        "outside_krx_daily_low_high": 19
+        "inside_krx_daily_low_high": 112,
+        "outside_krx_daily_low_high": 9
       },
       "saved_equals_other_krx_ohlc": {
-        "high": 0,
-        "low": 0,
-        "open": 4
+        "high": 4,
+        "low": 1,
+        "open": 5
       }
     },
     "saved_market": {
       "absolute_close_gap_pct": {
-        "0_1_to_0_5pct": 777,
-        "0_5_to_1pct": 633,
-        "1_to_3pct": 554,
+        "0_1_to_0_5pct": 884,
+        "0_5_to_1pct": 577,
+        "1_to_3pct": 461,
         "3_to_10pct": 60,
-        "ge_10pct": 2,
-        "lt_0_1pct": 56
+        "ge_10pct": 1,
+        "lt_0_1pct": 61
       },
-      "different_close": 2082,
+      "different_close": 2044,
       "direction": {
-        "saved_above_krx": 821,
-        "saved_below_krx": 1261
+        "saved_above_krx": 1317,
+        "saved_below_krx": 727
       },
       "krx_daily_high_low_position": {
-        "inside_krx_daily_low_high": 1742,
-        "outside_krx_daily_low_high": 340
+        "inside_krx_daily_low_high": 1799,
+        "outside_krx_daily_low_high": 245
       },
       "saved_equals_other_krx_ohlc": {
-        "high": 21,
-        "low": 60,
-        "open": 55
+        "high": 55,
+        "low": 8,
+        "open": 79
       }
     }
   },
@@ -245,7 +245,7 @@
     "status": "sampled"
   },
   "schema": "v3-saved-close-official-krx-diagnostic-v1",
-  "snapshot_sha256": "ffc87e59f36951ae201797a024480e96af4b76f1c20d63f76b405241bedd5ec3",
+  "snapshot_sha256": "ff800814e7724d82e7d6080028475b205014a942ce65116e908d8e245ba56a35",
   "source_requests": 2,
   "source_scope": "KRX_DAILY_EOD_RAW_UNVERIFIED_SESSION_SPLIT"
 }
