@@ -49,6 +49,29 @@ REVIEWED_FILINGS = {
             'cfo': -4_675_991_674, 'reported_eps': -413,
         },
     },
+
+    '123330': {
+        'receipt': '20260316001140', 'market': 'KOSDAQ',
+        'url': 'https://kind.krx.co.kr/external/2026/03/16/001769/20260316005236/11011.htm',
+        # Consolidated income/owner allocation, equity changes and CFO agree;
+        # basic EPS 2,414 is separately confirmed in the reported EPS note.
+        'profit': 18_886_570_777,
+        'anchors': {
+            'revenue': 78_198_461_125, 'operating_income': 14_973_754_098,
+            'cfo': 20_650_775_397, 'reported_eps': 2_414,
+        },
+    },
+    '021650': {
+        'receipt': '20260313000831', 'market': 'KOSDAQ',
+        'url': 'https://kind.krx.co.kr/external/2026/03/13/001243/20260313003192/11011.htm',
+        # The consolidated equity changes explicitly attribute the entire
+        # annual profit to owners; the income statement and cashflow agree.
+        'profit': 4_617_518_631,
+        'anchors': {
+            'revenue': 227_225_841_275, 'operating_income': 7_932_698_423,
+            'cfo': 9_712_534_380, 'reported_eps': 284,
+        },
+    },
 }
 
 
