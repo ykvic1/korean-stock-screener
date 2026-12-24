@@ -289,7 +289,8 @@ def collect(store, *, asof, catalog, source_revision, days=None, digest=None,
             if family_coverage_reason(wv,(n,))=='complete':
                 weekly_window_counts[str(n)]+=1
         component = derive_components(dv, wv, d)
-        component = recovered_components(item, weekly, dv, d, component)
+        component = recovered_components(item, weekly, dv, d, component,
+                                         asof=asof, fixed_cutoff=fixed_cutoff)
         if component is not None:
             component_records[code] = {
                 'market': market, 'issuer_name': item['name'], 'model': MODEL,

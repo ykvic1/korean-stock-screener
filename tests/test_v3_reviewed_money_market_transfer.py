@@ -2,7 +2,10 @@ import copy
 import unittest
 from datetime import date, timedelta
 from v3_actual_money_structure import derive_components
-from v3_reviewed_money_market_transfer import REVIEWED, recovered_components
+from v3_reviewed_money_market_transfer import REVIEWED, recovered_components as _recover
+
+def recovered_components(*args, asof='2026-12-23', fixed_cutoff=False):
+    return _recover(*args, asof=asof, fixed_cutoff=fixed_cutoff)
 
 def fixture(code='022100'):
     name,isin,boundary=REVIEWED[code]
@@ -61,6 +64,11 @@ class ReviewedMarketTransferTests(unittest.TestCase):
                 weeks[i]['session_dates'].insert(0,'2024-01-01')
                 weeks[i]['issuer_week_factors']['KOSPI:'+item['code']]['observed_sessions']+=1
             self.assertIs(recovered_components(item,weeks,d,rows,base),base,change)
+    def test_frozen_or_preapproval_snapshot_untouched(self):
+        args=fixture()
+        self.assertIs(recovered_components(*args,asof='2026-11-20'),args[-1])
+        self.assertIs(recovered_components(*args,fixed_cutoff=True),args[-1])
+
     def test_full_weight_observation_is_not_overwritten(self):
         item,w,d,rows,base=fixture()
         full=derive_components(d,[1.]*240,rows)

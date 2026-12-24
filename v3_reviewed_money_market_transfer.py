@@ -16,15 +16,19 @@ REVIEWED = {
     '034230': ('파라다이스', 'KR7034230003', '2024-06-24'),
 }
 RECOVERABLE = ('persistence', 'weekly_structure_increment')
+APPROVED_FROM = '2026-12-23'
 
 
-def recovered_components(member, weekly, daily_values, daily_rows, baseline):
+def recovered_components(member, weekly, daily_values, daily_rows, baseline, *, asof, fixed_cutoff=False):
     """Extend only unavailable weights from independently complete week facts.
 
     Called AFTER archive, exact calendar and additive repair validation. Any
     duplicate, cross-market boundary week, gap, wrong identity/date or already
     full component returns the unchanged input. Never sum old/new observations.
     """
+    # Frozen research snapshots precede the explicit current-operation approval.
+    if fixed_cutoff or type(asof) is not str or asof < APPROVED_FROM:
+        return baseline
     expected = REVIEWED.get(member.get('code'))
     if (expected is None or member.get('market') != 'KOSPI'
             or member.get('name') != expected[0]
