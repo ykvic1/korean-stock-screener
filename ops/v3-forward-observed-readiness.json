@@ -729,8 +729,8 @@
       "horizons": {
         "1": {
           "target_date": "2026-12-24",
-          "target_session_candidate": null,
-          "status": "waiting_for_target_session",
+          "target_session_candidate": "2026-12-24",
+          "status": "waiting_for_official_publication",
           "due_session_count": 22,
           "archived_session_count": 22,
           "first_missing_due_session": null,
@@ -3725,7 +3725,8 @@
     "horizon_readiness_counts": {
       "1": {
         "daily_archive_ready_for_path_replay": 4,
-        "waiting_for_target_session": 23
+        "waiting_for_official_publication": 1,
+        "waiting_for_target_session": 22
       },
       "2": {
         "waiting_for_target_session": 27
