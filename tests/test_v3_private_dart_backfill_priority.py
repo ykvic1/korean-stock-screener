@@ -63,7 +63,10 @@ class PrivateDartBackfillPriorityTests(unittest.TestCase):
             self.assertIn("cancel-in-progress: false", workflow)
             self.assertIn("v3_dart_historical_event_receipts.py", workflow)
         self.assertIn("30 17 * * 1-5", legacy)
-        self.assertIn("--overnight-previous-day", legacy)
+        self.assertIn('xcals.get_calendar("XKRX").date_to_session(day, direction="previous")', legacy)
+        self.assertIn('SCHEDULED_ASOF: ${{ steps.census.outputs.asof }}', legacy)
+        self.assertIn('python full_market_batch.py plan --date-pinned-roster --asof "$SCHEDULED_ASOF"', legacy)
+        self.assertIn('10#$hour < 1 || 10#$hour >= 9 || weekday < 2 || weekday > 6', legacy)
         self.assertNotIn("30 12 * * 1-5", legacy)
 
 
