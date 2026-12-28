@@ -1,6 +1,6 @@
 {
   "schema": "v22-full-market-accounting-0.1",
-  "asof": "2026-12-24",
+  "asof": "2026-12-28",
   "status": "census_accounted_with_unresolved_quality",
   "market_listing_size": 2599,
   "attempted_stock_count": 2599,
@@ -15,8 +15,8 @@
     "price_zero_latest_volume": 112
   },
   "priced_by_market": {
-    "KOSPI": 801,
-    "KOSDAQ": 1634
+    "KOSPI": 802,
+    "KOSDAQ": 1633
   },
   "flow_confirmed_count": 0,
   "flow_unavailable_in_errors_count": 3,
