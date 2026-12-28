@@ -19,27 +19,27 @@
   "performance_validated": false,
   "top": {
     "50": {
-      "overlap": 32,
-      "new_kospi": 27,
+      "overlap": 29,
+      "new_kospi": 26,
       "old_kospi": 28
     },
     "100": {
       "overlap": 59,
-      "new_kospi": 47,
+      "new_kospi": 49,
       "old_kospi": 47
     },
     "200": {
-      "overlap": 126,
-      "new_kospi": 94,
+      "overlap": 128,
+      "new_kospi": 96,
       "old_kospi": 83
     }
   },
   "operational_coverage": {
     "status": "provisional_operational",
-    "source_digest": "5abe76b95e1b0701e4d47bda4d90b99824bfeeb7049ec8938b756d6254b43b87",
+    "source_digest": "c0778b455f3d96b55a08e5c8077a49095d063afcef76b5bce3b29de6c70ab875",
     "listed_total": 2599,
     "ranked_count": 2579,
-    "available_100_count": 1477,
+    "available_100_count": 1478,
     "available_95_count": 1826,
     "available_90_count": 2235,
     "budgets": {
