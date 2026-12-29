@@ -1,0 +1,1967 @@
+{
+  "schema": "v3-forward-horizon-price-outcome-14",
+  "score_asof": "2026-11-26",
+  "months": 1,
+  "entry_session": "2026-11-27",
+  "target_date": "2026-12-27",
+  "entry_session_sample": {
+    "representative_score_asof": "2026-11-26",
+    "counts_toward_distinct_entry_sessions": true
+  },
+  "holding_window_sample": {
+    "status": "overlapping",
+    "compared_with_score_asof": "2026-11-13"
+  },
+  "evaluation_session_candidate": "2026-12-28",
+  "session_count": 21,
+  "inputs_sha256": "c4c7352f0545a118ddcd99f7456e99f5c39cb3b63f51978f3f451c47b4d3b125",
+  "liquidity_policy": {
+    "regime": "base_pre_overlay",
+    "source": null,
+    "observed_count": 0
+  },
+  "groups": {
+    "top20": {
+      "selected_count": 20,
+      "entry_status_counts": {
+        "absent": 0,
+        "identity_unresolved": 0,
+        "not_traded": 0,
+        "open_unavailable": 0,
+        "official_open_observed": 20
+      },
+      "observed_price_path_count": 17,
+      "price_paths_with_no_trade_sessions": 0,
+      "unresolved_counts": {
+        "change_needs_notice": 3
+      },
+      "terminal_return_coverage": {
+        "valued_count": 17,
+        "unvalued_confirmed_openings_count": 3,
+        "negative_return_count": 8,
+        "loss_rate_bounds_pct": [
+          40.0,
+          55.0
+        ]
+      },
+      "median_terminal_return_pct": 0.1997,
+      "median_mae_pct": -5.9349,
+      "median_mfe_pct": 5.3237,
+      "reference_compared_count": 2,
+      "reference_touched_count": 0,
+      "delisting_settlements": {
+        "observed_count": 0,
+        "counts_by_treatment": {},
+        "median_settlement_terminal_return_pct": null,
+        "median_terminal_return_including_settlements_pct": 0.1997
+      },
+      "liquidation_exit_proxies": {
+        "observed_count": 0,
+        "median_final_session_close_proxy_return_pct": null,
+        "actual_execution_validated": false
+      },
+      "cash_dividends": {
+        "issuers_with_confirmed_payment": 0,
+        "confirmed_payment_events": 0,
+        "entitled_events_awaiting_payment_evidence": 0,
+        "events_with_unlinked_issuer_identity": 0,
+        "median_price_plus_confirmed_dividend_pct": null
+      },
+      "same_market_rank_comparison": {
+        "reference_min_rank": 21,
+        "reference_max_rank": 100,
+        "weight_basis": "frozen_candidate_market_mix",
+        "markets": {
+          "KOSDAQ": {
+            "candidate": {
+              "selected_count": 9,
+              "confirmed_opening_count": 9,
+              "valued_count": 7,
+              "negative_return_count": 3
+            },
+            "reference": {
+              "selected_count": 41,
+              "confirmed_opening_count": 41,
+              "valued_count": 37,
+              "negative_return_count": 12
+            }
+          },
+          "KOSPI": {
+            "candidate": {
+              "selected_count": 11,
+              "confirmed_opening_count": 11,
+              "valued_count": 10,
+              "negative_return_count": 5
+            },
+            "reference": {
+              "selected_count": 39,
+              "confirmed_opening_count": 39,
+              "valued_count": 34,
+              "negative_return_count": 14
+            }
+          }
+        },
+        "observed_mean_return_spread_pct_points": -10.762,
+        "loss_rate_spread_bounds_pct_points": [
+          -4.3559,
+          22.0857
+        ]
+      }
+    },
+    "top100": {
+      "selected_count": 100,
+      "entry_status_counts": {
+        "absent": 0,
+        "identity_unresolved": 0,
+        "not_traded": 0,
+        "open_unavailable": 0,
+        "official_open_observed": 100
+      },
+      "observed_price_path_count": 88,
+      "price_paths_with_no_trade_sessions": 0,
+      "unresolved_counts": {
+        "change_needs_notice": 11,
+        "identity_changed": 1
+      },
+      "terminal_return_coverage": {
+        "valued_count": 88,
+        "unvalued_confirmed_openings_count": 12,
+        "negative_return_count": 34,
+        "loss_rate_bounds_pct": [
+          34.0,
+          46.0
+        ]
+      },
+      "median_terminal_return_pct": 3.2365,
+      "median_mae_pct": -4.2734,
+      "median_mfe_pct": 8.4132,
+      "reference_compared_count": 6,
+      "reference_touched_count": 1,
+      "delisting_settlements": {
+        "observed_count": 0,
+        "counts_by_treatment": {},
+        "median_settlement_terminal_return_pct": null,
+        "median_terminal_return_including_settlements_pct": 3.2365
+      },
+      "liquidation_exit_proxies": {
+        "observed_count": 0,
+        "median_final_session_close_proxy_return_pct": null,
+        "actual_execution_validated": false
+      },
+      "cash_dividends": {
+        "issuers_with_confirmed_payment": 0,
+        "confirmed_payment_events": 0,
+        "entitled_events_awaiting_payment_evidence": 0,
+        "events_with_unlinked_issuer_identity": 0,
+        "median_price_plus_confirmed_dividend_pct": null
+      },
+      "same_market_rank_comparison": {
+        "reference_min_rank": 101,
+        "reference_max_rank": null,
+        "weight_basis": "frozen_candidate_market_mix",
+        "markets": {
+          "KOSDAQ": {
+            "candidate": {
+              "selected_count": 50,
+              "confirmed_opening_count": 50,
+              "valued_count": 44,
+              "negative_return_count": 15
+            },
+            "reference": {
+              "selected_count": 1696,
+              "confirmed_opening_count": 1613,
+              "valued_count": 1455,
+              "negative_return_count": 314
+            }
+          },
+          "KOSPI": {
+            "candidate": {
+              "selected_count": 50,
+              "confirmed_opening_count": 50,
+              "valued_count": 44,
+              "negative_return_count": 19
+            },
+            "reference": {
+              "selected_count": 778,
+              "confirmed_opening_count": 752,
+              "valued_count": 697,
+              "negative_return_count": 94
+            }
+          }
+        },
+        "observed_mean_return_spread_pct_points": -3.7375,
+        "loss_rate_spread_bounds_pct_points": [
+          9.4619,
+          30.0166
+        ]
+      }
+    },
+    "all_ranked": {
+      "selected_count": 2574,
+      "entry_status_counts": {
+        "absent": 0,
+        "identity_unresolved": 1,
+        "not_traded": 108,
+        "open_unavailable": 0,
+        "official_open_observed": 2465
+      },
+      "observed_price_path_count": 2240,
+      "price_paths_with_no_trade_sessions": 6,
+      "unresolved_counts": {
+        "change_needs_notice": 205,
+        "evaluation_session_no_reported_volume": 15,
+        "identity_changed": 5,
+        "identity_unresolved": 1,
+        "not_traded": 108
+      },
+      "terminal_return_coverage": {
+        "valued_count": 2240,
+        "unvalued_confirmed_openings_count": 225,
+        "negative_return_count": 442,
+        "loss_rate_bounds_pct": [
+          17.931,
+          27.0589
+        ]
+      },
+      "median_terminal_return_pct": 8.6756,
+      "median_mae_pct": -1.6129,
+      "median_mfe_pct": 19.2545,
+      "reference_compared_count": 239,
+      "reference_touched_count": 36,
+      "delisting_settlements": {
+        "observed_count": 0,
+        "counts_by_treatment": {},
+        "median_settlement_terminal_return_pct": null,
+        "median_terminal_return_including_settlements_pct": 8.6756
+      },
+      "liquidation_exit_proxies": {
+        "observed_count": 0,
+        "median_final_session_close_proxy_return_pct": null,
+        "actual_execution_validated": false
+      },
+      "cash_dividends": {
+        "issuers_with_confirmed_payment": 0,
+        "confirmed_payment_events": 0,
+        "entitled_events_awaiting_payment_evidence": 3,
+        "events_with_unlinked_issuer_identity": 0,
+        "median_price_plus_confirmed_dividend_pct": null
+      }
+    },
+    "v31_summary": {
+      "top3": {
+        "selected_count": 3,
+        "confirmed_opening_count": 3,
+        "valued_count": 3,
+        "unvalued_confirmed_openings_count": 0,
+        "positive_count": 2,
+        "negative_count": 1,
+        "flat_count": 0,
+        "observed_mean_return_pct": -0.0603,
+        "market_breakdown": {
+          "KOSPI": {
+            "valued_count": 3,
+            "observed_mean_return_pct": -0.0603
+          },
+          "KOSDAQ": {
+            "valued_count": 0,
+            "observed_mean_return_pct": null
+          }
+        },
+        "observed_win_rate_bounds_pct": [
+          66.6666,
+          66.6667
+        ],
+        "observed_mean_gain_loss_ratio": 0.4801,
+        "downside_observed_count": 3,
+        "worst_entry_relative_mae_pct": -8.250355618776672
+      },
+      "top10": {
+        "selected_count": 10,
+        "confirmed_opening_count": 10,
+        "valued_count": 9,
+        "unvalued_confirmed_openings_count": 1,
+        "positive_count": 4,
+        "negative_count": 5,
+        "flat_count": 0,
+        "observed_mean_return_pct": -2.1673,
+        "market_breakdown": {
+          "KOSPI": {
+            "valued_count": 7,
+            "observed_mean_return_pct": -2.8211
+          },
+          "KOSDAQ": {
+            "valued_count": 2,
+            "observed_mean_return_pct": 0.1209
+          }
+        },
+        "observed_win_rate_bounds_pct": [
+          40.0,
+          50.0
+        ],
+        "observed_mean_gain_loss_ratio": 0.3369,
+        "downside_observed_count": 9,
+        "worst_entry_relative_mae_pct": -17.13848508033665
+      },
+      "top20": {
+        "selected_count": 20,
+        "confirmed_opening_count": 20,
+        "valued_count": 17,
+        "unvalued_confirmed_openings_count": 3,
+        "positive_count": 9,
+        "negative_count": 8,
+        "flat_count": 0,
+        "observed_mean_return_pct": -1.1895,
+        "market_breakdown": {
+          "KOSPI": {
+            "valued_count": 10,
+            "observed_mean_return_pct": -1.5525
+          },
+          "KOSDAQ": {
+            "valued_count": 7,
+            "observed_mean_return_pct": -0.6708
+          }
+        },
+        "observed_win_rate_bounds_pct": [
+          45.0,
+          60.0
+        ],
+        "observed_mean_gain_loss_ratio": 0.488,
+        "downside_observed_count": 17,
+        "worst_entry_relative_mae_pct": -17.13848508033665
+      },
+      "top30": {
+        "selected_count": 30,
+        "confirmed_opening_count": 30,
+        "valued_count": 26,
+        "unvalued_confirmed_openings_count": 4,
+        "positive_count": 17,
+        "negative_count": 9,
+        "flat_count": 0,
+        "observed_mean_return_pct": 1.0602,
+        "market_breakdown": {
+          "KOSPI": {
+            "valued_count": 13,
+            "observed_mean_return_pct": 0.4921
+          },
+          "KOSDAQ": {
+            "valued_count": 13,
+            "observed_mean_return_pct": 1.6283
+          }
+        },
+        "observed_win_rate_bounds_pct": [
+          56.6666,
+          70.0
+        ],
+        "observed_mean_gain_loss_ratio": 0.8191,
+        "downside_observed_count": 26,
+        "worst_entry_relative_mae_pct": -17.13848508033665
+      },
+      "top100": {
+        "selected_count": 100,
+        "confirmed_opening_count": 100,
+        "valued_count": 88,
+        "unvalued_confirmed_openings_count": 12,
+        "positive_count": 53,
+        "negative_count": 34,
+        "flat_count": 1,
+        "observed_mean_return_pct": 8.5186,
+        "market_breakdown": {
+          "KOSPI": {
+            "valued_count": 44,
+            "observed_mean_return_pct": 1.0235
+          },
+          "KOSDAQ": {
+            "valued_count": 44,
+            "observed_mean_return_pct": 16.0137
+          }
+        },
+        "observed_win_rate_bounds_pct": [
+          53.0,
+          65.0
+        ],
+        "observed_mean_gain_loss_ratio": 2.4142,
+        "downside_observed_count": 88,
+        "worst_entry_relative_mae_pct": -34.752066115702476
+      },
+      "below40": {
+        "selected_count": 2496,
+        "confirmed_opening_count": 2387,
+        "valued_count": 2169,
+        "unvalued_confirmed_openings_count": 218,
+        "positive_count": 1740,
+        "negative_count": 417,
+        "flat_count": 12,
+        "observed_mean_return_pct": 12.5494,
+        "market_breakdown": {
+          "KOSPI": {
+            "valued_count": 705,
+            "observed_mean_return_pct": 11.1097
+          },
+          "KOSDAQ": {
+            "valued_count": 1464,
+            "observed_mean_return_pct": 13.2427
+          }
+        },
+        "observed_win_rate_bounds_pct": [
+          72.8948,
+          82.0277
+        ],
+        "observed_mean_gain_loss_ratio": 2.1432,
+        "downside_observed_count": 2169,
+        "worst_entry_relative_mae_pct": -57.52577319587629
+      },
+      "40to60": {
+        "selected_count": 78,
+        "confirmed_opening_count": 78,
+        "valued_count": 71,
+        "unvalued_confirmed_openings_count": 7,
+        "positive_count": 45,
+        "negative_count": 25,
+        "flat_count": 1,
+        "observed_mean_return_pct": 9.4576,
+        "market_breakdown": {
+          "KOSPI": {
+            "valued_count": 36,
+            "observed_mean_return_pct": 1.3991
+          },
+          "KOSDAQ": {
+            "valued_count": 35,
+            "observed_mean_return_pct": 17.7464
+          }
+        },
+        "observed_win_rate_bounds_pct": [
+          57.6923,
+          66.6667
+        ],
+        "observed_mean_gain_loss_ratio": 2.3932,
+        "downside_observed_count": 71,
+        "worst_entry_relative_mae_pct": -34.752066115702476
+      },
+      "60to80": {
+        "selected_count": 0,
+        "confirmed_opening_count": 0,
+        "valued_count": 0,
+        "unvalued_confirmed_openings_count": 0,
+        "positive_count": 0,
+        "negative_count": 0,
+        "flat_count": 0,
+        "observed_mean_return_pct": null,
+        "market_breakdown": {
+          "KOSPI": {
+            "valued_count": 0,
+            "observed_mean_return_pct": null
+          },
+          "KOSDAQ": {
+            "valued_count": 0,
+            "observed_mean_return_pct": null
+          }
+        },
+        "observed_win_rate_bounds_pct": null,
+        "observed_mean_gain_loss_ratio": null,
+        "downside_observed_count": 0,
+        "worst_entry_relative_mae_pct": null
+      },
+      "80plus": {
+        "selected_count": 0,
+        "confirmed_opening_count": 0,
+        "valued_count": 0,
+        "unvalued_confirmed_openings_count": 0,
+        "positive_count": 0,
+        "negative_count": 0,
+        "flat_count": 0,
+        "observed_mean_return_pct": null,
+        "market_breakdown": {
+          "KOSPI": {
+            "valued_count": 0,
+            "observed_mean_return_pct": null
+          },
+          "KOSDAQ": {
+            "valued_count": 0,
+            "observed_mean_return_pct": null
+          }
+        },
+        "observed_win_rate_bounds_pct": null,
+        "observed_mean_gain_loss_ratio": null,
+        "downside_observed_count": 0,
+        "worst_entry_relative_mae_pct": null
+      }
+    },
+    "factor_validation": {
+      "status": "observed_descriptive_only",
+      "source_score_sha256": "508dea9002e02db71e7c33f1aee1e7c13bfab1a0de57f5fd0d0f5dc64121edfe",
+      "threshold": "half_of_full_factor_weight",
+      "minimum_valued_per_side": 20,
+      "factors": {
+        "volume.long_horizon_growth": {
+          "maximum": 6,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 54,
+                "confirmed_opening_count": 54,
+                "valued_count": 51,
+                "negative_return_count": 15,
+                "observed_mean_return_pct": 7.8025
+              },
+              "low": {
+                "selected_count": 750,
+                "confirmed_opening_count": 747,
+                "valued_count": 690,
+                "negative_return_count": 98,
+                "observed_mean_return_pct": 10.8475
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 24,
+              "observed_mean_return_spread_pct_points": -3.045
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 145,
+                "confirmed_opening_count": 145,
+                "valued_count": 120,
+                "negative_return_count": 31,
+                "observed_mean_return_pct": 21.0056
+              },
+              "low": {
+                "selected_count": 1504,
+                "confirmed_opening_count": 1491,
+                "valued_count": 1358,
+                "negative_return_count": 295,
+                "observed_mean_return_pct": 12.5733
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 97,
+              "observed_mean_return_spread_pct_points": 8.4323
+            }
+          }
+        },
+        "volume.persistence": {
+          "maximum": 5,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 46,
+                "confirmed_opening_count": 46,
+                "valued_count": 37,
+                "negative_return_count": 8,
+                "observed_mean_return_pct": 12.53
+              },
+              "low": {
+                "selected_count": 693,
+                "confirmed_opening_count": 690,
+                "valued_count": 642,
+                "negative_return_count": 96,
+                "observed_mean_return_pct": 10.3898
+              },
+              "partial_weight_count": 66,
+              "missing_weight_count": 23,
+              "observed_mean_return_spread_pct_points": 2.1402
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 47,
+                "confirmed_opening_count": 47,
+                "valued_count": 42,
+                "negative_return_count": 8,
+                "observed_mean_return_pct": 26.3409
+              },
+              "low": {
+                "selected_count": 1217,
+                "confirmed_opening_count": 1206,
+                "valued_count": 1110,
+                "negative_return_count": 254,
+                "observed_mean_return_pct": 11.4657
+              },
+              "partial_weight_count": 398,
+              "missing_weight_count": 84,
+              "observed_mean_return_spread_pct_points": 14.8751
+            }
+          }
+        },
+        "volume.concentration_quality": {
+          "maximum": 2,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 54,
+                "confirmed_opening_count": 54,
+                "valued_count": 48,
+                "negative_return_count": 8,
+                "observed_mean_return_pct": 8.6837
+              },
+              "low": {
+                "selected_count": 749,
+                "confirmed_opening_count": 746,
+                "valued_count": 691,
+                "negative_return_count": 105,
+                "observed_mean_return_pct": 10.6541
+              },
+              "partial_weight_count": 2,
+              "missing_weight_count": 23,
+              "observed_mean_return_spread_pct_points": -1.9704
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 59,
+                "confirmed_opening_count": 59,
+                "valued_count": 55,
+                "negative_return_count": 14,
+                "observed_mean_return_pct": 13.6459
+              },
+              "low": {
+                "selected_count": 1594,
+                "confirmed_opening_count": 1582,
+                "valued_count": 1423,
+                "negative_return_count": 310,
+                "observed_mean_return_pct": 13.2819
+              },
+              "partial_weight_count": 9,
+              "missing_weight_count": 84,
+              "observed_mean_return_spread_pct_points": 0.364
+            }
+          }
+        },
+        "volume.up_down_asymmetry": {
+          "maximum": 2,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 9,
+                "confirmed_opening_count": 9,
+                "valued_count": 7,
+                "negative_return_count": 0,
+                "observed_mean_return_pct": 26.0198
+              },
+              "low": {
+                "selected_count": 768,
+                "confirmed_opening_count": 766,
+                "valued_count": 707,
+                "negative_return_count": 109,
+                "observed_mean_return_pct": 10.2811
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 51,
+              "observed_mean_return_spread_pct_points": null
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 54,
+                "confirmed_opening_count": 54,
+                "valued_count": 50,
+                "negative_return_count": 6,
+                "observed_mean_return_pct": 24.7946
+              },
+              "low": {
+                "selected_count": 1540,
+                "confirmed_opening_count": 1531,
+                "valued_count": 1377,
+                "negative_return_count": 297,
+                "observed_mean_return_pct": 12.9721
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 152,
+              "observed_mean_return_spread_pct_points": 11.8225
+            }
+          }
+        },
+        "volume.post_spike_absorption": {
+          "maximum": 3,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 156,
+                "confirmed_opening_count": 155,
+                "valued_count": 142,
+                "negative_return_count": 32,
+                "observed_mean_return_pct": 5.8957
+              },
+              "low": {
+                "selected_count": 636,
+                "confirmed_opening_count": 634,
+                "valued_count": 587,
+                "negative_return_count": 79,
+                "observed_mean_return_pct": 11.6484
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 36,
+              "observed_mean_return_spread_pct_points": -5.7527
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 284,
+                "confirmed_opening_count": 281,
+                "valued_count": 242,
+                "negative_return_count": 60,
+                "observed_mean_return_pct": 11.8035
+              },
+              "low": {
+                "selected_count": 1345,
+                "confirmed_opening_count": 1337,
+                "valued_count": 1218,
+                "negative_return_count": 260,
+                "observed_mean_return_pct": 13.621
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 117,
+              "observed_mean_return_spread_pct_points": -1.8176
+            }
+          }
+        },
+        "volume.correction_contraction": {
+          "maximum": 1,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 253,
+                "confirmed_opening_count": 252,
+                "valued_count": 236,
+                "negative_return_count": 32,
+                "observed_mean_return_pct": 10.9721
+              },
+              "low": {
+                "selected_count": 522,
+                "confirmed_opening_count": 521,
+                "valued_count": 476,
+                "negative_return_count": 77,
+                "observed_mean_return_pct": 10.1696
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 53,
+              "observed_mean_return_spread_pct_points": 0.8025
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 685,
+                "confirmed_opening_count": 681,
+                "valued_count": 608,
+                "negative_return_count": 130,
+                "observed_mean_return_pct": 14.2423
+              },
+              "low": {
+                "selected_count": 903,
+                "confirmed_opening_count": 898,
+                "valued_count": 813,
+                "negative_return_count": 171,
+                "observed_mean_return_pct": 12.7605
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 158,
+              "observed_mean_return_spread_pct_points": 1.4818
+            }
+          }
+        },
+        "volume.weekly_structure_increment": {
+          "maximum": 2,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 219,
+                "confirmed_opening_count": 218,
+                "valued_count": 202,
+                "negative_return_count": 15,
+                "observed_mean_return_pct": 14.4529
+              },
+              "low": {
+                "selected_count": 524,
+                "confirmed_opening_count": 522,
+                "valued_count": 481,
+                "negative_return_count": 90,
+                "observed_mean_return_pct": 8.7715
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 85,
+              "observed_mean_return_spread_pct_points": 5.6814
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 251,
+                "confirmed_opening_count": 247,
+                "valued_count": 224,
+                "negative_return_count": 39,
+                "observed_mean_return_pct": 15.1056
+              },
+              "low": {
+                "selected_count": 1022,
+                "confirmed_opening_count": 1014,
+                "valued_count": 934,
+                "negative_return_count": 226,
+                "observed_mean_return_pct": 11.2054
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 473,
+              "observed_mean_return_spread_pct_points": 3.9002
+            }
+          }
+        },
+        "volume.obv_price_divergence": {
+          "maximum": 4,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 118,
+                "confirmed_opening_count": 118,
+                "valued_count": 107,
+                "negative_return_count": 30,
+                "observed_mean_return_pct": 5.4607
+              },
+              "low": {
+                "selected_count": 686,
+                "confirmed_opening_count": 683,
+                "valued_count": 634,
+                "negative_return_count": 83,
+                "observed_mean_return_pct": 11.5117
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 24,
+              "observed_mean_return_spread_pct_points": -6.0511
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 284,
+                "confirmed_opening_count": 283,
+                "valued_count": 254,
+                "negative_return_count": 48,
+                "observed_mean_return_pct": 12.9399
+              },
+              "low": {
+                "selected_count": 1366,
+                "confirmed_opening_count": 1354,
+                "valued_count": 1224,
+                "negative_return_count": 278,
+                "observed_mean_return_pct": 13.3239
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 96,
+              "observed_mean_return_spread_pct_points": -0.384
+            }
+          }
+        },
+        "technical.daily_pattern": {
+          "maximum": 8.4,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 175,
+                "confirmed_opening_count": 174,
+                "valued_count": 161,
+                "negative_return_count": 29,
+                "observed_mean_return_pct": 7.7282
+              },
+              "low": {
+                "selected_count": 624,
+                "confirmed_opening_count": 622,
+                "valued_count": 575,
+                "negative_return_count": 84,
+                "observed_mean_return_pct": 11.2397
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 29,
+              "observed_mean_return_spread_pct_points": -3.5115
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 378,
+                "confirmed_opening_count": 378,
+                "valued_count": 348,
+                "negative_return_count": 78,
+                "observed_mean_return_pct": 13.0694
+              },
+              "low": {
+                "selected_count": 1243,
+                "confirmed_opening_count": 1232,
+                "valued_count": 1105,
+                "negative_return_count": 240,
+                "observed_mean_return_pct": 13.3606
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 125,
+              "observed_mean_return_spread_pct_points": -0.2913
+            }
+          }
+        },
+        "technical.weekly_pattern": {
+          "maximum": 9.6,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 96,
+                "confirmed_opening_count": 96,
+                "valued_count": 89,
+                "negative_return_count": 12,
+                "observed_mean_return_pct": 8.3568
+              },
+              "low": {
+                "selected_count": 679,
+                "confirmed_opening_count": 676,
+                "valued_count": 625,
+                "negative_return_count": 96,
+                "observed_mean_return_pct": 10.7178
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 53,
+              "observed_mean_return_spread_pct_points": -2.361
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 138,
+                "confirmed_opening_count": 137,
+                "valued_count": 127,
+                "negative_return_count": 32,
+                "observed_mean_return_pct": 9.0588
+              },
+              "low": {
+                "selected_count": 1398,
+                "confirmed_opening_count": 1388,
+                "valued_count": 1256,
+                "negative_return_count": 277,
+                "observed_mean_return_pct": 12.8603
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 210,
+              "observed_mean_return_spread_pct_points": -3.8015
+            }
+          }
+        },
+        "technical.ma20_ma60_cross_near_ma240": {
+          "maximum": 6,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 41,
+                "confirmed_opening_count": 41,
+                "valued_count": 37,
+                "negative_return_count": 15,
+                "observed_mean_return_pct": 4.2691
+              },
+              "low": {
+                "selected_count": 753,
+                "confirmed_opening_count": 750,
+                "valued_count": 696,
+                "negative_return_count": 95,
+                "observed_mean_return_pct": 10.8401
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 34,
+              "observed_mean_return_spread_pct_points": -6.571
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 28,
+                "confirmed_opening_count": 28,
+                "valued_count": 22,
+                "negative_return_count": 8,
+                "observed_mean_return_pct": 9.3371
+              },
+              "low": {
+                "selected_count": 1588,
+                "confirmed_opening_count": 1575,
+                "valued_count": 1427,
+                "negative_return_count": 315,
+                "observed_mean_return_pct": 13.0367
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 130,
+              "observed_mean_return_spread_pct_points": -3.6996
+            }
+          }
+        },
+        "technical.daily_rsi": {
+          "maximum": 1.2,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 302,
+                "confirmed_opening_count": 300,
+                "valued_count": 278,
+                "negative_return_count": 30,
+                "observed_mean_return_pct": 11.6648
+              },
+              "low": {
+                "selected_count": 517,
+                "confirmed_opening_count": 497,
+                "valued_count": 459,
+                "negative_return_count": 83,
+                "observed_mean_return_pct": 9.928
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 9,
+              "observed_mean_return_spread_pct_points": 1.7368
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 583,
+                "confirmed_opening_count": 582,
+                "valued_count": 525,
+                "negative_return_count": 108,
+                "observed_mean_return_pct": 14.1669
+              },
+              "low": {
+                "selected_count": 1118,
+                "confirmed_opening_count": 1044,
+                "valued_count": 941,
+                "negative_return_count": 212,
+                "observed_mean_return_pct": 12.8979
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 45,
+              "observed_mean_return_spread_pct_points": 1.269
+            }
+          }
+        },
+        "technical.weekly_rsi": {
+          "maximum": 1.8,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 89,
+                "confirmed_opening_count": 89,
+                "valued_count": 83,
+                "negative_return_count": 23,
+                "observed_mean_return_pct": 6.9359
+              },
+              "low": {
+                "selected_count": 687,
+                "confirmed_opening_count": 684,
+                "valued_count": 632,
+                "negative_return_count": 85,
+                "observed_mean_return_pct": 10.8903
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 52,
+              "observed_mean_return_spread_pct_points": -3.9544
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 249,
+                "confirmed_opening_count": 244,
+                "valued_count": 224,
+                "negative_return_count": 68,
+                "observed_mean_return_pct": 10.2183
+              },
+              "low": {
+                "selected_count": 1288,
+                "confirmed_opening_count": 1282,
+                "valued_count": 1160,
+                "negative_return_count": 241,
+                "observed_mean_return_pct": 12.9634
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 209,
+              "observed_mean_return_spread_pct_points": -2.7451
+            }
+          }
+        },
+        "technical.long_ma_position": {
+          "maximum": 1.8,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 162,
+                "confirmed_opening_count": 162,
+                "valued_count": 150,
+                "negative_return_count": 19,
+                "observed_mean_return_pct": 10.8465
+              },
+              "low": {
+                "selected_count": 605,
+                "confirmed_opening_count": 602,
+                "valued_count": 557,
+                "negative_return_count": 88,
+                "observed_mean_return_pct": 10.2207
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 61,
+              "observed_mean_return_spread_pct_points": 0.6258
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 182,
+                "confirmed_opening_count": 182,
+                "valued_count": 159,
+                "negative_return_count": 27,
+                "observed_mean_return_pct": 10.384
+              },
+              "low": {
+                "selected_count": 1291,
+                "confirmed_opening_count": 1280,
+                "valued_count": 1167,
+                "negative_return_count": 272,
+                "observed_mean_return_pct": 12.4779
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 273,
+              "observed_mean_return_spread_pct_points": -2.0939
+            }
+          }
+        },
+        "technical.independent_breakout_confirmation": {
+          "maximum": 1.2,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 18,
+                "confirmed_opening_count": 18,
+                "valued_count": 16,
+                "negative_return_count": 9,
+                "observed_mean_return_pct": -0.1434
+              },
+              "low": {
+                "selected_count": 785,
+                "confirmed_opening_count": 782,
+                "valued_count": 724,
+                "negative_return_count": 103,
+                "observed_mean_return_pct": 10.9031
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 25,
+              "observed_mean_return_spread_pct_points": null
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 28,
+                "confirmed_opening_count": 28,
+                "valued_count": 26,
+                "negative_return_count": 13,
+                "observed_mean_return_pct": 4.0202
+              },
+              "low": {
+                "selected_count": 1622,
+                "confirmed_opening_count": 1609,
+                "valued_count": 1452,
+                "negative_return_count": 313,
+                "observed_mean_return_pct": 13.4233
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 96,
+              "observed_mean_return_spread_pct_points": -9.4031
+            }
+          }
+        },
+        "financial.revenue_growth": {
+          "maximum": 3.5,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 376,
+                "confirmed_opening_count": 368,
+                "valued_count": 337,
+                "negative_return_count": 54,
+                "observed_mean_return_pct": 10.9835
+              },
+              "low": {
+                "selected_count": 375,
+                "confirmed_opening_count": 358,
+                "valued_count": 333,
+                "negative_return_count": 46,
+                "observed_mean_return_pct": 10.3817
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 77,
+              "observed_mean_return_spread_pct_points": 0.6018
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 800,
+                "confirmed_opening_count": 774,
+                "valued_count": 698,
+                "negative_return_count": 148,
+                "observed_mean_return_pct": 14.4193
+              },
+              "low": {
+                "selected_count": 786,
+                "confirmed_opening_count": 733,
+                "valued_count": 670,
+                "negative_return_count": 154,
+                "observed_mean_return_pct": 11.0079
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 160,
+              "observed_mean_return_spread_pct_points": 3.4114
+            }
+          }
+        },
+        "financial.operating_growth_margin": {
+          "maximum": 3,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 377,
+                "confirmed_opening_count": 376,
+                "valued_count": 345,
+                "negative_return_count": 46,
+                "observed_mean_return_pct": 10.9708
+              },
+              "low": {
+                "selected_count": 380,
+                "confirmed_opening_count": 356,
+                "valued_count": 331,
+                "negative_return_count": 54,
+                "observed_mean_return_pct": 10.3363
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 71,
+              "observed_mean_return_spread_pct_points": 0.6345
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 791,
+                "confirmed_opening_count": 786,
+                "valued_count": 734,
+                "negative_return_count": 113,
+                "observed_mean_return_pct": 13.9517
+              },
+              "low": {
+                "selected_count": 791,
+                "confirmed_opening_count": 719,
+                "valued_count": 634,
+                "negative_return_count": 191,
+                "observed_mean_return_pct": 11.322
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 164,
+              "observed_mean_return_spread_pct_points": 2.6297
+            }
+          }
+        },
+        "financial.cashflow_fcf_persistence": {
+          "maximum": 3,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 341,
+                "confirmed_opening_count": 338,
+                "valued_count": 305,
+                "negative_return_count": 47,
+                "observed_mean_return_pct": 10.9411
+              },
+              "low": {
+                "selected_count": 341,
+                "confirmed_opening_count": 329,
+                "valued_count": 308,
+                "negative_return_count": 41,
+                "observed_mean_return_pct": 11.0573
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 146,
+              "observed_mean_return_spread_pct_points": -0.1162
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 641,
+                "confirmed_opening_count": 636,
+                "valued_count": 589,
+                "negative_return_count": 114,
+                "observed_mean_return_pct": 13.6649
+              },
+              "low": {
+                "selected_count": 645,
+                "confirmed_opening_count": 610,
+                "valued_count": 543,
+                "negative_return_count": 133,
+                "observed_mean_return_pct": 12.792
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 460,
+              "observed_mean_return_spread_pct_points": 0.8729
+            }
+          }
+        },
+        "financial.balance_sheet_strength": {
+          "maximum": 3,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 403,
+                "confirmed_opening_count": 397,
+                "valued_count": 363,
+                "negative_return_count": 54,
+                "observed_mean_return_pct": 9.9191
+              },
+              "low": {
+                "selected_count": 403,
+                "confirmed_opening_count": 387,
+                "valued_count": 361,
+                "negative_return_count": 54,
+                "observed_mean_return_pct": 11.5523
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 22,
+              "observed_mean_return_spread_pct_points": -1.6333
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 847,
+                "confirmed_opening_count": 823,
+                "valued_count": 749,
+                "negative_return_count": 153,
+                "observed_mean_return_pct": 14.1773
+              },
+              "low": {
+                "selected_count": 844,
+                "confirmed_opening_count": 792,
+                "valued_count": 709,
+                "negative_return_count": 165,
+                "observed_mean_return_pct": 12.4318
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 55,
+              "observed_mean_return_spread_pct_points": 1.7455
+            }
+          }
+        },
+        "valuation.per_eps_quality_growth": {
+          "maximum": 5,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 311,
+                "confirmed_opening_count": 309,
+                "valued_count": 281,
+                "negative_return_count": 32,
+                "observed_mean_return_pct": 10.9504
+              },
+              "low": {
+                "selected_count": 420,
+                "confirmed_opening_count": 407,
+                "valued_count": 378,
+                "negative_return_count": 66,
+                "observed_mean_return_pct": 10.2857
+              },
+              "partial_weight_count": 84,
+              "missing_weight_count": 13,
+              "observed_mean_return_spread_pct_points": 0.6647
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 429,
+                "confirmed_opening_count": 427,
+                "valued_count": 397,
+                "negative_return_count": 41,
+                "observed_mean_return_pct": 15.7569
+              },
+              "low": {
+                "selected_count": 1103,
+                "confirmed_opening_count": 1034,
+                "valued_count": 914,
+                "negative_return_count": 234,
+                "observed_mean_return_pct": 12.4732
+              },
+              "partial_weight_count": 163,
+              "missing_weight_count": 51,
+              "observed_mean_return_spread_pct_points": 3.2837
+            }
+          }
+        },
+        "valuation.pbr_equity_quality": {
+          "maximum": 2.5,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 408,
+                "confirmed_opening_count": 397,
+                "valued_count": 374,
+                "negative_return_count": 37,
+                "observed_mean_return_pct": 10.872
+              },
+              "low": {
+                "selected_count": 407,
+                "confirmed_opening_count": 397,
+                "valued_count": 360,
+                "negative_return_count": 73,
+                "observed_mean_return_pct": 10.5802
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 13,
+              "observed_mean_return_spread_pct_points": 0.2918
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 842,
+                "confirmed_opening_count": 806,
+                "valued_count": 741,
+                "negative_return_count": 140,
+                "observed_mean_return_pct": 12.2096
+              },
+              "low": {
+                "selected_count": 841,
+                "confirmed_opening_count": 803,
+                "valued_count": 712,
+                "negative_return_count": 179,
+                "observed_mean_return_pct": 14.4066
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 63,
+              "observed_mean_return_spread_pct_points": -2.197
+            }
+          }
+        },
+        "valuation.fcf_yield": {
+          "maximum": 2.5,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 364,
+                "confirmed_opening_count": 358,
+                "valued_count": 329,
+                "negative_return_count": 50,
+                "observed_mean_return_pct": 10.8388
+              },
+              "low": {
+                "selected_count": 363,
+                "confirmed_opening_count": 352,
+                "valued_count": 326,
+                "negative_return_count": 44,
+                "observed_mean_return_pct": 11.3388
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 101,
+              "observed_mean_return_spread_pct_points": -0.5
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 739,
+                "confirmed_opening_count": 732,
+                "valued_count": 675,
+                "negative_return_count": 132,
+                "observed_mean_return_pct": 13.4174
+              },
+              "low": {
+                "selected_count": 738,
+                "confirmed_opening_count": 692,
+                "valued_count": 613,
+                "negative_return_count": 148,
+                "observed_mean_return_pct": 14.0568
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 269,
+              "observed_mean_return_spread_pct_points": -0.6394
+            }
+          }
+        },
+        "valuation.sales_to_cap": {
+          "maximum": 2.5,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 390,
+                "confirmed_opening_count": 380,
+                "valued_count": 356,
+                "negative_return_count": 38,
+                "observed_mean_return_pct": 11.8198
+              },
+              "low": {
+                "selected_count": 391,
+                "confirmed_opening_count": 376,
+                "valued_count": 342,
+                "negative_return_count": 65,
+                "observed_mean_return_pct": 9.6378
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 47,
+              "observed_mean_return_spread_pct_points": 2.182
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 844,
+                "confirmed_opening_count": 807,
+                "valued_count": 742,
+                "negative_return_count": 141,
+                "observed_mean_return_pct": 12.1214
+              },
+              "low": {
+                "selected_count": 841,
+                "confirmed_opening_count": 798,
+                "valued_count": 707,
+                "negative_return_count": 176,
+                "observed_mean_return_pct": 14.4586
+              },
+              "partial_weight_count": 0,
+              "missing_weight_count": 61,
+              "observed_mean_return_spread_pct_points": -2.3371
+            }
+          }
+        },
+        "momentum.existing_momentum": {
+          "maximum": 15,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 184,
+                "confirmed_opening_count": 184,
+                "valued_count": 164,
+                "negative_return_count": 49,
+                "observed_mean_return_pct": 5.6542
+              },
+              "low": {
+                "selected_count": 616,
+                "confirmed_opening_count": 613,
+                "valued_count": 573,
+                "negative_return_count": 63,
+                "observed_mean_return_pct": 11.9799
+              },
+              "partial_weight_count": 4,
+              "missing_weight_count": 24,
+              "observed_mean_return_spread_pct_points": -6.3257
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 399,
+                "confirmed_opening_count": 399,
+                "valued_count": 345,
+                "negative_return_count": 112,
+                "observed_mean_return_pct": 12.3818
+              },
+              "low": {
+                "selected_count": 1235,
+                "confirmed_opening_count": 1223,
+                "valued_count": 1119,
+                "negative_return_count": 209,
+                "observed_mean_return_pct": 13.5866
+              },
+              "partial_weight_count": 16,
+              "missing_weight_count": 96,
+              "observed_mean_return_spread_pct_points": -1.2048
+            }
+          }
+        },
+        "momentum.daily_ma_slope_turn": {
+          "maximum": 2,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 6,
+                "confirmed_opening_count": 6,
+                "valued_count": 6,
+                "negative_return_count": 2,
+                "observed_mean_return_pct": 10.1473
+              },
+              "low": {
+                "selected_count": 803,
+                "confirmed_opening_count": 786,
+                "valued_count": 728,
+                "negative_return_count": 109,
+                "observed_mean_return_pct": 10.6062
+              },
+              "partial_weight_count": 11,
+              "missing_weight_count": 8,
+              "observed_mean_return_spread_pct_points": null
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 3,
+                "confirmed_opening_count": 3,
+                "valued_count": 3,
+                "negative_return_count": 1,
+                "observed_mean_return_pct": 2.2503
+              },
+              "low": {
+                "selected_count": 1678,
+                "confirmed_opening_count": 1614,
+                "valued_count": 1458,
+                "negative_return_count": 320,
+                "observed_mean_return_pct": 13.297
+              },
+              "partial_weight_count": 29,
+              "missing_weight_count": 36,
+              "observed_mean_return_spread_pct_points": null
+            }
+          }
+        },
+        "momentum.weekly_ma_slope_turn": {
+          "maximum": 3,
+          "markets": {
+            "KOSPI": {
+              "high": {
+                "selected_count": 2,
+                "confirmed_opening_count": 2,
+                "valued_count": 2,
+                "negative_return_count": 1,
+                "observed_mean_return_pct": 21.1184
+              },
+              "low": {
+                "selected_count": 757,
+                "confirmed_opening_count": 754,
+                "valued_count": 698,
+                "negative_return_count": 104,
+                "observed_mean_return_pct": 10.3517
+              },
+              "partial_weight_count": 32,
+              "missing_weight_count": 37,
+              "observed_mean_return_spread_pct_points": null
+            },
+            "KOSDAQ": {
+              "high": {
+                "selected_count": 12,
+                "confirmed_opening_count": 12,
+                "valued_count": 9,
+                "negative_return_count": 3,
+                "observed_mean_return_pct": 33.0515
+              },
+              "low": {
+                "selected_count": 1437,
+                "confirmed_opening_count": 1426,
+                "valued_count": 1300,
+                "negative_return_count": 296,
+                "observed_mean_return_pct": 11.8673
+              },
+              "partial_weight_count": 157,
+              "missing_weight_count": 140,
+              "observed_mean_return_spread_pct_points": null
+            }
+          }
+        }
+      }
+    },
+    "v33_fcf_exclusions": {
+      "status": "observed_single_window",
+      "source_score_sha256": "508dea9002e02db71e7c33f1aee1e7c13bfab1a0de57f5fd0d0f5dc64121edfe",
+      "ranked_count": 2574,
+      "common_eligible_count": 1968,
+      "excluded_ranked_count": 606,
+      "common_eligible_by_market": {
+        "KOSPI": 682,
+        "KOSDAQ": 1286
+      },
+      "cash_distributions_and_costs_included": false,
+      "performance_validated": false,
+      "variants": {
+        "baseline": {
+          "top3": {
+            "selected_count": 3,
+            "confirmed_opening_count": 3,
+            "valued_count": 3,
+            "unvalued_confirmed_openings_count": 0,
+            "positive_count": 2,
+            "negative_count": 1,
+            "flat_count": 0,
+            "observed_mean_return_pct": -0.0603,
+            "market_breakdown": {
+              "KOSPI": {
+                "valued_count": 3,
+                "observed_mean_return_pct": -0.0603
+              },
+              "KOSDAQ": {
+                "valued_count": 0,
+                "observed_mean_return_pct": null
+              }
+            },
+            "observed_win_rate_bounds_pct": [
+              66.6666,
+              66.6667
+            ],
+            "observed_mean_gain_loss_ratio": 0.4801,
+            "downside_observed_count": 3,
+            "worst_entry_relative_mae_pct": -8.250355618776672
+          },
+          "top10": {
+            "selected_count": 10,
+            "confirmed_opening_count": 10,
+            "valued_count": 9,
+            "unvalued_confirmed_openings_count": 1,
+            "positive_count": 4,
+            "negative_count": 5,
+            "flat_count": 0,
+            "observed_mean_return_pct": -2.1673,
+            "market_breakdown": {
+              "KOSPI": {
+                "valued_count": 7,
+                "observed_mean_return_pct": -2.8211
+              },
+              "KOSDAQ": {
+                "valued_count": 2,
+                "observed_mean_return_pct": 0.1209
+              }
+            },
+            "observed_win_rate_bounds_pct": [
+              40.0,
+              50.0
+            ],
+            "observed_mean_gain_loss_ratio": 0.3369,
+            "downside_observed_count": 9,
+            "worst_entry_relative_mae_pct": -17.13848508033665
+          },
+          "top30": {
+            "selected_count": 30,
+            "confirmed_opening_count": 30,
+            "valued_count": 26,
+            "unvalued_confirmed_openings_count": 4,
+            "positive_count": 17,
+            "negative_count": 9,
+            "flat_count": 0,
+            "observed_mean_return_pct": 1.0602,
+            "market_breakdown": {
+              "KOSPI": {
+                "valued_count": 13,
+                "observed_mean_return_pct": 0.4921
+              },
+              "KOSDAQ": {
+                "valued_count": 13,
+                "observed_mean_return_pct": 1.6283
+              }
+            },
+            "observed_win_rate_bounds_pct": [
+              56.6666,
+              70.0
+            ],
+            "observed_mean_gain_loss_ratio": 0.8191,
+            "downside_observed_count": 26,
+            "worst_entry_relative_mae_pct": -17.13848508033665
+          },
+          "top100": {
+            "selected_count": 100,
+            "confirmed_opening_count": 100,
+            "valued_count": 88,
+            "unvalued_confirmed_openings_count": 12,
+            "positive_count": 52,
+            "negative_count": 35,
+            "flat_count": 1,
+            "observed_mean_return_pct": 8.3334,
+            "market_breakdown": {
+              "KOSPI": {
+                "valued_count": 45,
+                "observed_mean_return_pct": 0.7351
+              },
+              "KOSDAQ": {
+                "valued_count": 43,
+                "observed_mean_return_pct": 16.2852
+              }
+            },
+            "observed_win_rate_bounds_pct": [
+              52.0,
+              64.0
+            ],
+            "observed_mean_gain_loss_ratio": 2.4157,
+            "downside_observed_count": 88,
+            "worst_entry_relative_mae_pct": -34.752066115702476
+          }
+        },
+        "omit_fcf_persistence": {
+          "top3": {
+            "selected_count": 3,
+            "confirmed_opening_count": 3,
+            "valued_count": 3,
+            "unvalued_confirmed_openings_count": 0,
+            "positive_count": 2,
+            "negative_count": 1,
+            "flat_count": 0,
+            "observed_mean_return_pct": -0.0603,
+            "market_breakdown": {
+              "KOSPI": {
+                "valued_count": 3,
+                "observed_mean_return_pct": -0.0603
+              },
+              "KOSDAQ": {
+                "valued_count": 0,
+                "observed_mean_return_pct": null
+              }
+            },
+            "observed_win_rate_bounds_pct": [
+              66.6666,
+              66.6667
+            ],
+            "observed_mean_gain_loss_ratio": 0.4801,
+            "downside_observed_count": 3,
+            "worst_entry_relative_mae_pct": -8.250355618776672
+          },
+          "top10": {
+            "selected_count": 10,
+            "confirmed_opening_count": 10,
+            "valued_count": 9,
+            "unvalued_confirmed_openings_count": 1,
+            "positive_count": 4,
+            "negative_count": 5,
+            "flat_count": 0,
+            "observed_mean_return_pct": -2.1086,
+            "market_breakdown": {
+              "KOSPI": {
+                "valued_count": 8,
+                "observed_mean_return_pct": -2.1627
+              },
+              "KOSDAQ": {
+                "valued_count": 1,
+                "observed_mean_return_pct": -1.6756
+              }
+            },
+            "observed_win_rate_bounds_pct": [
+              40.0,
+              50.0
+            ],
+            "observed_mean_gain_loss_ratio": 0.3617,
+            "downside_observed_count": 9,
+            "worst_entry_relative_mae_pct": -17.13848508033665
+          },
+          "top30": {
+            "selected_count": 30,
+            "confirmed_opening_count": 30,
+            "valued_count": 26,
+            "unvalued_confirmed_openings_count": 4,
+            "positive_count": 17,
+            "negative_count": 9,
+            "flat_count": 0,
+            "observed_mean_return_pct": 1.3556,
+            "market_breakdown": {
+              "KOSPI": {
+                "valued_count": 13,
+                "observed_mean_return_pct": 0.4921
+              },
+              "KOSDAQ": {
+                "valued_count": 13,
+                "observed_mean_return_pct": 2.2191
+              }
+            },
+            "observed_win_rate_bounds_pct": [
+              56.6666,
+              70.0
+            ],
+            "observed_mean_gain_loss_ratio": 0.8999,
+            "downside_observed_count": 26,
+            "worst_entry_relative_mae_pct": -17.13848508033665
+          },
+          "top100": {
+            "selected_count": 100,
+            "confirmed_opening_count": 100,
+            "valued_count": 90,
+            "unvalued_confirmed_openings_count": 10,
+            "positive_count": 56,
+            "negative_count": 33,
+            "flat_count": 1,
+            "observed_mean_return_pct": 9.0058,
+            "market_breakdown": {
+              "KOSPI": {
+                "valued_count": 46,
+                "observed_mean_return_pct": 1.9167
+              },
+              "KOSDAQ": {
+                "valued_count": 44,
+                "observed_mean_return_pct": 16.4171
+              }
+            },
+            "observed_win_rate_bounds_pct": [
+              56.0,
+              66.0
+            ],
+            "observed_mean_gain_loss_ratio": 2.3948,
+            "downside_observed_count": 90,
+            "worst_entry_relative_mae_pct": -34.752066115702476
+          }
+        },
+        "omit_fcf_yield": {
+          "top3": {
+            "selected_count": 3,
+            "confirmed_opening_count": 3,
+            "valued_count": 3,
+            "unvalued_confirmed_openings_count": 0,
+            "positive_count": 3,
+            "negative_count": 0,
+            "flat_count": 0,
+            "observed_mean_return_pct": 1.7601,
+            "market_breakdown": {
+              "KOSPI": {
+                "valued_count": 3,
+                "observed_mean_return_pct": 1.7601
+              },
+              "KOSDAQ": {
+                "valued_count": 0,
+                "observed_mean_return_pct": null
+              }
+            },
+            "observed_win_rate_bounds_pct": [
+              100.0,
+              100.0
+            ],
+            "observed_mean_gain_loss_ratio": null,
+            "downside_observed_count": 3,
+            "worst_entry_relative_mae_pct": -6.818181818181818
+          },
+          "top10": {
+            "selected_count": 10,
+            "confirmed_opening_count": 10,
+            "valued_count": 9,
+            "unvalued_confirmed_openings_count": 1,
+            "positive_count": 3,
+            "negative_count": 6,
+            "flat_count": 0,
+            "observed_mean_return_pct": -3.5332,
+            "market_breakdown": {
+              "KOSPI": {
+                "valued_count": 7,
+                "observed_mean_return_pct": -2.8211
+              },
+              "KOSDAQ": {
+                "valued_count": 2,
+                "observed_mean_return_pct": -6.0255
+              }
+            },
+            "observed_win_rate_bounds_pct": [
+              30.0,
+              40.0
+            ],
+            "observed_mean_gain_loss_ratio": 0.2848,
+            "downside_observed_count": 9,
+            "worst_entry_relative_mae_pct": -17.13848508033665
+          },
+          "top30": {
+            "selected_count": 30,
+            "confirmed_opening_count": 30,
+            "valued_count": 26,
+            "unvalued_confirmed_openings_count": 4,
+            "positive_count": 17,
+            "negative_count": 9,
+            "flat_count": 0,
+            "observed_mean_return_pct": 1.3889,
+            "market_breakdown": {
+              "KOSPI": {
+                "valued_count": 14,
+                "observed_mean_return_pct": 1.4839
+              },
+              "KOSDAQ": {
+                "valued_count": 12,
+                "observed_mean_return_pct": 1.2781
+              }
+            },
+            "observed_win_rate_bounds_pct": [
+              56.6666,
+              70.0
+            ],
+            "observed_mean_gain_loss_ratio": 0.909,
+            "downside_observed_count": 26,
+            "worst_entry_relative_mae_pct": -17.13848508033665
+          },
+          "top100": {
+            "selected_count": 100,
+            "confirmed_opening_count": 100,
+            "valued_count": 88,
+            "unvalued_confirmed_openings_count": 12,
+            "positive_count": 53,
+            "negative_count": 34,
+            "flat_count": 1,
+            "observed_mean_return_pct": 8.439,
+            "market_breakdown": {
+              "KOSPI": {
+                "valued_count": 45,
+                "observed_mean_return_pct": 0.9416
+              },
+              "KOSDAQ": {
+                "valued_count": 43,
+                "observed_mean_return_pct": 16.2852
+              }
+            },
+            "observed_win_rate_bounds_pct": [
+              53.0,
+              65.0
+            ],
+            "observed_mean_gain_loss_ratio": 2.3598,
+            "downside_observed_count": 88,
+            "worst_entry_relative_mae_pct": -34.752066115702476
+          }
+        }
+      }
+    }
+  },
+  "cash_distributions_and_costs_included": false,
+  "dividend_coverage_complete": false,
+  "delisting_settlement_coverage_complete": false,
+  "liquidation_window_coverage_complete": false,
+  "full_corporate_action_history_certified": false,
+  "performance_validated": false
+}
