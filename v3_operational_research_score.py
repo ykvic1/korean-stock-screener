@@ -688,24 +688,49 @@ def coverage_summary(report, source_digest):
         'performance_validated':False}
 
 
+def read_hashed_json(path):
+    """Parse and fingerprint the same source bytes; do not reopen the file."""
+    raw = path.read_bytes()
+    return json.loads(raw.decode('utf-8')), sha256(raw).hexdigest()
+
+
+def compact_report(report):
+    """Build the publish-only representation without a whole-report JSON roundtrip."""
+    compact = dict(report)
+    compact['format'] = 'compact-parts-v1'
+    compact['rows'] = {
+        code: dict(row, parts={
+            area: {key: [part['points'], part['available'], part['asof']]
+                   for key, part in parts.items() if part}
+            for area, parts in row['parts'].items()
+        })
+        for code, row in report['rows'].items()
+    }
+    return compact
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--docs',type=Path,default=Path('docs'));args=parser.parse_args()
     root=args.docs
     def read(name):return json.loads((root/name).read_text())
+    captured_hashes={}
+    def read_source(name):
+        value, captured_hashes[name] = read_hashed_json(root/name)
+        return value
     names=['data.json','v22-market-catalog.json','v3-issuer-last-observed-factors.json','v3-dart-bulk-history.json',
         'v3-actual-money-participation.json','v3-personal-adjusted-score-summary.json','v3-dart-industry-classification.json',
         'v3-dart-book-reference.json','v3-dart-reported-eps.json']
-    inputs=[read(n) for n in names]
+    inputs=[read_source(n) for n in names]
     revenue_2022_file='v3-dart-revenue-2022-supplement.json'
-    revenue_2022_source=read(revenue_2022_file) if (root/revenue_2022_file).exists() else None
+    revenue_2022_source=read_source(revenue_2022_file) if (root/revenue_2022_file).exists() else None
     comparative_file='v3-dart-revenue-2023-comparative.json'
-    comparative_source=read(comparative_file) if (root/comparative_file).exists() else None
+    comparative_source=read_source(comparative_file) if (root/comparative_file).exists() else None
     comparative_2024_file='v3-dart-revenue-2024-comparative.json'
-    comparative_2024_source=(read(comparative_2024_file)
+    comparative_2024_source=(read_source(comparative_2024_file)
         if (root/comparative_2024_file).exists() else None)
     operating_file='v3-dart-operating-income-2025-comparative.json'
-    operating_source=read(operating_file) if (root/operating_file).exists() else None
-    original_source=read(ORIGINAL_REVENUE_OUTPUT) if (root/ORIGINAL_REVENUE_OUTPUT).exists() else None
+    operating_source=read_source(operating_file) if (root/operating_file).exists() else None
+    original_source=read_source(ORIGINAL_REVENUE_OUTPUT) if (root/ORIGINAL_REVENUE_OUTPUT).exists() else None
     basis_files={'eps_basis_source':'v3-eps-basis-audit.json',
         'eps_prior_research':'v3-eps-prior-original-receipt-research.json',
         'cashflow_source':'v3-dart-cashflow-reference.json',
@@ -715,14 +740,14 @@ def main():
         'reviewed_eps_source':REVIEWED_EPS_OUTPUT,
         'regular_close_source':'v3-regular-close-indicators.json',
         'noncalendar_source':NONCALENDAR_OUTPUT}
-    basis_inputs={key:read(name) if (root/name).exists() else None for key,name in basis_files.items()}
+    basis_inputs={key:read_source(name) if (root/name).exists() else None for key,name in basis_files.items()}
     previous=read(OUTPUT) if (root/OUTPUT).exists() else None
     if can_hold_previous_during_temporal_lag(inputs[0],inputs[1],inputs[2],inputs[3],previous):
         print(json.dumps({'status':'waiting_for_aligned_daily_sources',
             'previous_operational_score_preserved':True,
             'previous_score_asof':previous['asof'],'provider_calls':0}))
         return
-    source_hashes={n:sha256((root/n).read_bytes()).hexdigest() for n in names}
+    source_hashes={n:captured_hashes[n] for n in names}
     report=build(*inputs,previous=previous,revenue_2022_source=revenue_2022_source,
                  revenue_2023_comparative=comparative_source,
                  revenue_2024_comparative=comparative_2024_source,
@@ -730,24 +755,22 @@ def main():
                  original_revenue_source=original_source,
                  current_source_hashes=source_hashes,**basis_inputs)
     from v3_liquidity_operational import FILE as LIQUIDITY_FILE, apply_points
-    liquidity_ledger=read(LIQUIDITY_FILE) if (root/LIQUIDITY_FILE).exists() else None
+    liquidity_ledger=read_source(LIQUIDITY_FILE) if (root/LIQUIDITY_FILE).exists() else None
     if apply_points(report,liquidity_ledger):
-        source_hashes[LIQUIDITY_FILE]=sha256((root/LIQUIDITY_FILE).read_bytes()).hexdigest()
+        source_hashes[LIQUIDITY_FILE]=captured_hashes[LIQUIDITY_FILE]
     report['source_hashes']=source_hashes
     if revenue_2022_source is not None:
-        report['source_hashes'][revenue_2022_file]=sha256((root/revenue_2022_file).read_bytes()).hexdigest()
+        report['source_hashes'][revenue_2022_file]=captured_hashes[revenue_2022_file]
     if comparative_source is not None:
-        report['source_hashes'][comparative_file]=sha256((root/comparative_file).read_bytes()).hexdigest()
+        report['source_hashes'][comparative_file]=captured_hashes[comparative_file]
     if comparative_2024_source is not None:
-        report['source_hashes'][comparative_2024_file]=sha256(
-            (root/comparative_2024_file).read_bytes()).hexdigest()
+        report['source_hashes'][comparative_2024_file]=captured_hashes[comparative_2024_file]
     if operating_source is not None:
-        report['source_hashes'][operating_file]=sha256((root/operating_file).read_bytes()).hexdigest()
+        report['source_hashes'][operating_file]=captured_hashes[operating_file]
     if original_source is not None:
-        report['source_hashes'][ORIGINAL_REVENUE_OUTPUT]=sha256(
-            (root/ORIGINAL_REVENUE_OUTPUT).read_bytes()).hexdigest()
+        report['source_hashes'][ORIGINAL_REVENUE_OUTPUT]=captured_hashes[ORIGINAL_REVENUE_OUTPUT]
     for key,name in basis_files.items():
-        if basis_inputs[key] is not None:report['source_hashes'][name]=sha256((root/name).read_bytes()).hexdigest()
+        if basis_inputs[key] is not None:report['source_hashes'][name]=captured_hashes[name]
     report['implementation_sha256']=sha256(Path(__file__).read_bytes()).hexdigest()
     report['implementation_dependency_sha256']={name:sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
         for name in ('v3_revenue_growth_evidence.py','v3_dart_bulk_history.py',
@@ -769,9 +792,7 @@ def main():
     digest=sha256(json.dumps([VERSION,report['implementation_sha256'],report['source_hashes'],
         report['implementation_dependency_sha256'],report['factor_state_sha256']],sort_keys=True).encode()).hexdigest()
     report['source_digest']=digest
-    compact=json.loads(json.dumps(report));compact['format']='compact-parts-v1'
-    for r in compact['rows'].values():
-        r['parts']={a:{k:[p['points'],p['available'],p['asof']] for k,p in ps.items() if p} for a,ps in r['parts'].items()}
+    compact=compact_report(report)
     payload=json.dumps(compact,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n'
     (root/OUTPUT).write_text(payload)
     (root/'v3-operational-research-scores.csv').write_text(to_csv(report),encoding='utf-8-sig')
@@ -787,9 +808,10 @@ def main():
     if prior:
         comparison['prior_operational_version']=report['prior_operational_version']
         comparison['same_input_prior_ranked_issuers']=len(prior)
+        prior_new=sorted(prior,key=lambda x:x[1]['rank'])
+        prior_old=sorted(prior,key=lambda x:x[1]['prior_operational_rank'])
         comparison['prior_top_overlap']={str(n):len(
-            {k for k,_ in sorted(prior,key=lambda x:x[1]['rank'])[:n]} &
-            {k for k,_ in sorted(prior,key=lambda x:x[1]['prior_operational_rank'])[:n]})
+            {k for k,_ in prior_new[:n]} & {k for k,_ in prior_old[:n]})
             for n in (50,100,200)}
     (root/'v3-operational-research-comparison.json').write_text(json.dumps(comparison,ensure_ascii=False,indent=2)+'\n')
     archive=root/'score-history'/VERSION;archive.mkdir(parents=True,exist_ok=True)
