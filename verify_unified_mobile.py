@@ -458,7 +458,26 @@ with sync_playwright() as p:
                 and quote.get("market") == priced_stock["market"]):
             assert "KRX 대조 종가 ·" in personal_card.locator(".u-card-price small").inner_text()
             assert personal_card.locator(".u-card-price b").inner_text() == f'{quote["close"]:,.0f}원'
-            assert "KRX 대조 완료" in page.locator("#regularCloseNote").inner_text()
+            # The summary now reports date and linked/total counts, rather
+            # than the old generic "KRX 대조 완료" phrase. Validate the actual
+            # same-snapshot links and preserve the unmatched-source warning.
+            expected_linked = 0
+            for stock in price_market["stocks"]:
+                candidate = quote_report.get("rows", {}).get(stock["code"])
+                if (candidate and stock.get("price_date") == quote_report["asof"]
+                        and candidate.get("name") == stock["name"]
+                        and candidate.get("market") == stock["market"]
+                        and candidate.get("analysis_close") == stock["price"]
+                        and type(candidate.get("close")) in (int, float)
+                        and candidate["close"] > 0):
+                    expected_linked += 1
+            priced_total = len(price_market["stocks"])
+            expected_note = (f'{price_market["date"]} 정규장 종가 대조 '
+                             f'{expected_linked:,} / {priced_total:,}종목')
+            if expected_linked < priced_total:
+                expected_note += " · 나머지는 FChart 잠정 기준가"
+            assert expected_linked > 0
+            assert page.locator("#regularCloseNote").inner_text() == expected_note
     personal_label = personal_card.locator(".u-card-score > small").last.inner_text()
     assert "개인환산" in personal_label
     first_normalized = personal_label.split("개인환산 ", 1)[1].removesuffix("점")

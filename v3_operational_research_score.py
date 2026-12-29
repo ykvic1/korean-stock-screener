@@ -107,6 +107,14 @@ def session_scope(asof):
         'price_target': REQUIRED_SESSION,
         'volume_target': REQUIRED_SESSION,
         'turnover_target': REQUIRED_SESSION,
+        # The indicator inputs and total-market liquidity observation have
+        # distinct session targets. Do not feed combined volume into OBV.
+        'obv_volume_target': REQUIRED_SESSION,
+        'overall_volume_target': legacy_volume_target,
+        'overall_turnover_target': legacy_volume_target,
+        'overall_volume_observation': 'UNVERIFIED',
+        'overall_turnover_observation': 'UNVERIFIED',
+        'overall_data_used_for_indicator_scoring': False,
         'price_observation': 'PER_COMPONENT_OFFICIAL_CLOSE_WHERE_AVAILABLE',
         'volume_observation': 'UNVERIFIED',
         'turnover_observation': 'UNVERIFIED',
@@ -496,6 +504,12 @@ def build(market,catalog,ledger,history,money_source,personal,industry=None,
                 code,member,prior,day,previous,current_source_hashes,annual_book,history))):
             for area in parts:
                 for key,p in parts[area].items():
+                    # OBV is a dated price-volume signal. A missing current
+                    # observation is unavailable (not zero and not a previous
+                    # session's score). Preserve past observations in archived
+                    # publications, not in this day's factor or denominator.
+                    if area=='volume' and key=='obv_price_divergence':
+                        continue
                     older=prior.get('parts',{}).get(area,{}).get(key)
                     if [area,key] in prior.get('noncalendar_annual_source',{}).get('parts',[]):
                         continue  # re-admit only against current receipt and fiscal proof
