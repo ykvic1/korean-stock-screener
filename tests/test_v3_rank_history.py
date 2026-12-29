@@ -1,8 +1,11 @@
 import json
+import subprocess
+from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from v3_rank_history import VERSION, SCHEMA, build, resolve, needs_history
+from v3_rank_history import (VERSION, SCHEMA, COMPARISON, build, resolve,
+                             needs_history, historical_comparisons)
 
 class RankHistoryTest(unittest.TestCase):
     def setUp(self):
@@ -89,6 +92,67 @@ class RankHistoryTest(unittest.TestCase):
         self.assertEqual(rolled['days'][-1]['source_digest'], 'd'*64)
         path.write_text(json.dumps(rolled))
         self.assertEqual(build(self.root), rolled)
+
+    def git(self, *args):
+        return subprocess.check_output(['git', '-C', str(self.root), *args],
+                                       stderr=subprocess.STDOUT)
+
+    def init_history_git(self):
+        self.git('init', '-q')
+        self.git('config', 'user.name', 'Rank History Test')
+        self.git('config', 'user.email', 'rank-test@example.invalid')
+        path = self.root / COMPARISON
+        path.parent.mkdir(parents=True)
+        return path
+
+    def write_comparison_commit(self, path, value):
+        path.write_text(json.dumps(value, ensure_ascii=False), encoding='utf-8')
+        self.git('add', COMPARISON)
+        self.git('commit', '-qm', 'fixture snapshot')
+
+    def test_batch_history_matches_real_git_show_order_and_stops_early(self):
+        path = self.init_history_git()
+        for value in ({'asof': '2026-12-10', 'name': '가나다'},
+                      {'asof': '2026-12-10', 'name': '재게시'},
+                      {'asof': '2026-12-11', 'name': '신규'}):
+            self.write_comparison_commit(path, value)
+        # Unrelated commits are still excluded by the original path-specific
+        # first-parent history query.
+        (self.root / 'unrelated.txt').write_text('not a ranking')
+        self.git('add', 'unrelated.txt')
+        self.git('commit', '-qm', 'unrelated')
+        refs = self.git('log', '--first-parent', '--format=%H', '--',
+                        COMPARISON).decode().splitlines()
+        expected = [json.loads(self.git('show', f'{ref}:{COMPARISON}')) for ref in refs]
+        self.assertEqual(list(historical_comparisons(self.root)), expected)
+        self.assertEqual(len(expected), 3)
+
+        opened = []
+        popen = subprocess.Popen
+        def track_process(*args, **kwargs):
+            process = popen(*args, **kwargs)
+            if args and args[0] == ['git', 'cat-file', '--batch']:
+                opened.append(process)
+            return process
+        with patch('v3_rank_history.subprocess.Popen', side_effect=track_process):
+            comparisons = historical_comparisons(self.root)
+            self.assertEqual(next(comparisons), expected[0])
+            comparisons.close()
+        self.assertEqual(len(opened), 1)
+        self.assertIsNotNone(opened[0].poll())
+
+    def test_batch_history_does_not_skip_deleted_or_malformed_snapshot(self):
+        path = self.init_history_git()
+        self.write_comparison_commit(path, {'asof': '2026-12-10'})
+        path.write_text('not JSON', encoding='utf-8')
+        self.git('add', COMPARISON)
+        self.git('commit', '-qm', 'malformed')
+        with self.assertRaises(json.JSONDecodeError):
+            list(historical_comparisons(self.root))
+        self.git('rm', '-q', COMPARISON)
+        self.git('commit', '-qm', 'deleted')
+        with self.assertRaisesRegex(ValueError, 'rank_history_comparison_blob_unavailable'):
+            list(historical_comparisons(self.root))
 
     def test_same_ranks_with_wrong_source_digest_fails(self):
         rows = {'000001': ['A', 'KOSPI', 20, 100, 0, 0]}

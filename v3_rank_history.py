@@ -4,6 +4,7 @@ Historical days are resolved by walking the versioned comparison file on main,
 not by choosing an arbitrary digest, file mtime, or today's reconstructed score.
 """
 import argparse
+from contextlib import closing
 from datetime import date
 import json
 import math
@@ -86,13 +87,36 @@ def needs_history(dates, prior):
     return any(day not in prior for day in dates[:-1])
 
 
-def historical_comparisons():
+def historical_comparisons(repo_dir=None):
     commits = subprocess.check_output(
         ['git', 'log', '--first-parent', '--format=%H', '--', COMPARISON],
-        text=True).splitlines()
-    for commit in commits:
-        raw = subprocess.check_output(['git', 'show', f'{commit}:{COMPARISON}'])
-        yield json.loads(raw)
+        text=True, cwd=repo_dir).splitlines()
+    if not commits:
+        return
+
+    # Keep exactly the original newest-first first-parent order, but use one
+    # Git process for the object reads instead of starting git show per commit.
+    # Send only one request at a time so stopping after the wanted dates does
+    # not read the older history or leave a pipe blocked on unwritten output.
+    command = ['git', 'cat-file', '--batch']
+    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          cwd=repo_dir) as process:
+        for commit in commits:
+            process.stdin.write(f'{commit}:{COMPARISON}\n'.encode('ascii'))
+            process.stdin.flush()
+            header = process.stdout.readline().split()
+            if (len(header) != 3 or header[1] != b'blob'
+                    or not re.fullmatch(rb'[0-9a-f]{40}|[0-9a-f]{64}', header[0])
+                    or not header[2].isdigit()):
+                raise ValueError('rank_history_comparison_blob_unavailable')
+            size = int(header[2])
+            raw = process.stdout.read(size)
+            if len(raw) != size or process.stdout.read(1) != b'\n':
+                raise ValueError('rank_history_comparison_blob_truncated')
+            yield json.loads(raw)
+        process.stdin.close()
+        if process.wait() != 0:
+            raise subprocess.CalledProcessError(process.returncode, command)
 
 
 def build(root, comparisons=()):
@@ -135,7 +159,11 @@ def main():
     if args.needs_history:
         print('yes' if needed else 'no')
         return
-    data = build(args.docs, historical_comparisons() if needed else ())
+    if needed:
+        with closing(historical_comparisons()) as comparisons:
+            data = build(args.docs, comparisons)
+    else:
+        data = build(args.docs)
     path = args.docs / OUTPUT
     tmp = path.with_suffix('.tmp')
     tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False)+'\n',
