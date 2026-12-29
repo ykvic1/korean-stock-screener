@@ -1,0 +1,28 @@
+{
+  "schema": "v3-forward-krx-daily-price-evidence-1",
+  "date": "2026-12-28",
+  "status": "archived_privately",
+  "source_sha256": {
+    "KOSPI": "0dfbea600e380ecb5c9524b9dd902c385d2aa6e10f997b81145bf6a97c81b4e8",
+    "KOSDAQ": "bcaa7e29e5fccd5a8da71fd5ebb3f942e6afdabed36c8e647050be65dd1da2cf"
+  },
+  "recorded_at_utc": "2026-12-29T04:39:55.784753+00:00",
+  "daily_row_count": 2775,
+  "market_price_counts": {
+    "KOSPI": {
+      "traded": 908,
+      "no_reported_volume": 26,
+      "price_unavailable": 0
+    },
+    "KOSDAQ": {
+      "traded": 1747,
+      "no_reported_volume": 94,
+      "price_unavailable": 0
+    }
+  },
+  "unavailable_listed_shares_count": 0,
+  "price_source": "KRX_OFFICIAL_STOCK_DAILY_OHLC",
+  "adjusted_history_certified": false,
+  "corporate_actions_certified": false,
+  "performance_validated": false
+}
