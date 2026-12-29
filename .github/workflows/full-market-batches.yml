@@ -6,7 +6,7 @@ on:
   # on weekdays; this replaces the legacy time-limited daily schedule.
   schedule:
     # 02:30 KST Tuesday-Saturday (17:30 UTC Monday-Friday), targeting the
-    # PRIOR KST calendar day. Actual source daily CSVs were refreshed after
+    # latest completed KRX session (not a holiday). Daily CSVs were refreshed after
     # 21:30 on multiple recently observed sessions (e.g. 23:19 on Nov 10).
     # This reduces the risk of hashing a still-changing after-market source.
     - cron: '5 16 * * 1-5' # 01:05 KST Tue-Sat: prior weekday data
@@ -23,7 +23,7 @@ on:
   workflow_dispatch:
     inputs:
       asof:
-        description: 'Manual asof YYYY-MM-DD; empty = today KST. Scheduled 02:30 KST uses previous day.'
+        description: 'Manual asof YYYY-MM-DD; empty = today KST. Scheduled runs use latest prior KRX session.'
         required: false
         default: ''
         type: string
@@ -57,17 +57,42 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Skip another scheduled scan when the target is already published
+      - name: Resolve latest completed KRX session before scheduled scan
         id: census
         if: github.event_name == 'schedule'
         run: |
           set -euo pipefail
-          target=$(TZ=Asia/Seoul date --date=yesterday +%F)
-          if jq -e --arg target "$target" '.date == $target' docs/data.json >/dev/null &&
-             jq -e --arg target "$target" '.date == $target' docs/v22-market-catalog.json >/dev/null; then
-            echo 'already_published=true' >> "$GITHUB_OUTPUT"
-            echo "Market snapshot and catalog are already published for $target"
-          fi
+          # Same pinned exchange calendar as the morning recovery guard.
+          # No live market-roster request or worker launch for a holiday.
+          pip install 'exchange-calendars==4.13.1'
+          python - <<'PY'
+          import json, os
+          from datetime import date, datetime, timedelta
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+          import exchange_calendars as xcals
+
+          now = datetime.now(ZoneInfo("Asia/Seoul"))
+          day = (now.date() - timedelta(days=1)).isoformat()
+          target = str(xcals.get_calendar("XKRX").date_to_session(day, direction="previous").date())
+          dates = [date.fromisoformat(json.loads(Path(p).read_text(encoding="utf-8"))["date"])
+                   for p in ("docs/data.json", "docs/v22-market-catalog.json")]
+          target_day = date.fromisoformat(target)
+          if any(d > target_day for d in dates):
+              raise SystemExit("blocked: newer_market_date_or_calendar_mismatch")
+          already_published = all(d == target_day for d in dates)
+          # A delayed cron must not launch another scan once its latest
+          # completed session is already published. If stale, retain the
+          # existing overnight safety boundary and surface a real failure.
+          if not already_published and (now.weekday() not in (1, 2, 3, 4, 5)
+                                        or not 1 <= now.hour < 9):
+              raise SystemExit("blocked: outside_overnight_market_batch_window_with_stale_market")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"asof={target}\n")
+              f.write(f"already_published={str(already_published).lower()}\n")
+          status = "already_published" if already_published else "scan_required"
+          print(f"status={status}; target_session={target}; prior_calendar_day={day}")
+          PY
       - name: Install full market listing dependencies
         if: steps.census.outputs.already_published != 'true'
         run: pip install -r requirements.txt
@@ -78,6 +103,7 @@ jobs:
         name: Plan all stocks, codes only, chunks of 100
         env:
           REQUESTED_ASOF: ${{ inputs.asof }}
+          SCHEDULED_ASOF: ${{ steps.census.outputs.asof }}
           # FDR cached exact-day market listing is publicly date-indexed;
           # do not require private KRX login for issuer roster discovery.
         shell: bash
@@ -91,9 +117,15 @@ jobs:
             fallback_args+=(--fallback-catalog docs/v22-market-catalog.json)
           fi
           if [[ "${{ github.event_name }}" == "schedule" ]]; then
-            # Never use the runtime's post-midnight "today" as the market date.
-            # Delayed starts can still use the prior date before 09:00 KST.
-            python full_market_batch.py plan --date-pinned-roster --overnight-previous-day --out batch-plan "${fallback_args[@]}"
+            # The calendar-checked target is pinned in census; do not infer
+            # a non-trading yesterday. Preserve the overnight launch boundary.
+            hour=$(TZ=Asia/Seoul date +%H)
+            weekday=$(TZ=Asia/Seoul date +%u)
+            if [[ -z "$SCHEDULED_ASOF" ]] || (( 10#$hour < 1 || 10#$hour >= 9 || weekday < 2 || weekday > 6 )); then
+              echo "::error::scheduled_market_target_missing_or_outside_overnight_window"
+              exit 1
+            fi
+            python full_market_batch.py plan --date-pinned-roster --asof "$SCHEDULED_ASOF" --out batch-plan "${fallback_args[@]}"
           elif [[ -n "$REQUESTED_ASOF" ]]; then
             python full_market_batch.py plan --date-pinned-roster --asof "$REQUESTED_ASOF" --out batch-plan "${fallback_args[@]}"
           else
