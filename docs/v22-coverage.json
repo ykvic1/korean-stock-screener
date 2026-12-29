@@ -1,6 +1,6 @@
 {
   "schema": "v22-full-market-accounting-0.1",
-  "asof": "2026-12-28",
+  "asof": "2026-12-29",
   "status": "census_accounted_with_unresolved_quality",
   "market_listing_size": 2599,
   "attempted_stock_count": 2599,
