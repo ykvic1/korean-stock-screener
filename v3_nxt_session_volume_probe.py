@@ -30,12 +30,32 @@ ENDPOINTS = {
 MARKETS = {'STK': 'KOSPI', 'KSQ': 'KOSDAQ'}
 
 
+def http_failure_details(status, segment):
+    """Return only bounded protocol metadata; never URL, headers or body."""
+    report = {}
+    if segment in (*ENDPOINTS, 'daily_summary'):
+        report['source_segment'] = segment
+    if type(status) is not int or not 100 <= status <= 599:
+        return report
+    report['http_status'] = status
+    report['http_failure_category'] = (
+        'access_denied' if status in (401, 403, 407) else
+        'rate_limited' if status == 429 else
+        'route_not_found' if status == 404 else
+        'redirect' if 300 <= status < 400 else
+        'provider_error' if 500 <= status < 600 else
+        'request_rejected' if 400 <= status < 500 else
+        'unexpected_status')
+    return report
+
+
 class NXTProbeError(ValueError):
     """Static, safe reason plus optional aggregate-only identity shape."""
 
-    def __init__(self, reason, *, shape_counts=None):
+    def __init__(self, reason, *, shape_counts=None, http_status=None, source_segment=None):
         super().__init__(reason)
         self.shape_counts = shape_counts
+        self.http_details = http_failure_details(http_status, source_segment)
 
 
 def identity_shape_counts(rows):
@@ -111,7 +131,8 @@ def session_observation(session, kind, day):
     except requests.RequestException:
         raise NXTProbeError('nxt_transport_failure') from None
     if response.status_code != 200:
-        raise NXTProbeError('nxt_http_failure')
+        raise NXTProbeError('nxt_http_failure', http_status=response.status_code,
+                            source_segment=kind)
     if not 0 < len(response.content) <= 10_000_000:
         raise NXTProbeError('nxt_response_size_invalid')
     try:
@@ -184,8 +205,11 @@ def regular_volume_crosscheck(session, day, regular, *, amounts=None, share_capt
         )
     except requests.RequestException:
         return {'status': 'unavailable', 'reason': 'nxt_aggregate_transport_failure'}
+    if response.status_code != 200:
+        return {'status': 'unavailable', 'reason': 'nxt_aggregate_http_failure',
+                **http_failure_details(response.status_code, 'daily_summary')}
     try:
-        if response.status_code != 200 or not 0 < len(response.content) <= 1_000_000:
+        if not 0 < len(response.content) <= 1_000_000:
             raise ValueError()
         envelope = response.json()
         rows = envelope['dailyInfoList']
@@ -467,24 +491,32 @@ def main(argv=None):
     print(json.dumps(report, sort_keys=True))
 
 
+def blocked_report(exc):
+    """Emit a safe reason, plus non-sensitive status/segment when available."""
+    allowed = frozenset((
+        'invalid_market_day','nxt_session_not_applicable','invalid_nxt_quantity',
+        'nxt_transport_failure','nxt_http_failure','nxt_response_size_invalid',
+        'nxt_invalid_json','nxt_schema_invalid','nxt_incomplete_market_rows',
+        'nxt_postclose_snapshot_unverified','nxt_row_day_unverified',
+        'nxt_row_identity_invalid','nxt_duplicate_market_identity',
+        'nxt_session_not_complete','saved_market_day_too_old','krx_duplicate_market_identity',
+    ))
+    reason = str(exc) if isinstance(exc, NXTProbeError) and str(exc) in allowed else 'nxt_probe_not_verified'
+    report={'status':'blocked','reason':reason,'score_points_added':0}
+    if (reason=='nxt_row_identity_invalid' and isinstance(exc,NXTProbeError)
+        and isinstance(exc.shape_counts,dict)):
+        # Aggregate shape categories only. No source values or example
+        # tickers; a malformed row never becomes a zero-volume stock.
+        report['invalid_identity_shape_counts']=exc.shape_counts
+    if reason == 'nxt_http_failure' and isinstance(exc, NXTProbeError):
+        report.update(exc.http_details)
+    return report
+
+
+
 if __name__ == '__main__':
     try:
         main()
     except (NXTProbeError, OSError, ValueError, KeyError, TypeError) as exc:
-        allowed = frozenset((
-            'invalid_market_day','nxt_session_not_applicable','invalid_nxt_quantity',
-            'nxt_transport_failure','nxt_http_failure','nxt_response_size_invalid',
-            'nxt_invalid_json','nxt_schema_invalid','nxt_incomplete_market_rows',
-            'nxt_postclose_snapshot_unverified','nxt_row_day_unverified',
-            'nxt_row_identity_invalid','nxt_duplicate_market_identity',
-            'nxt_session_not_complete','saved_market_day_too_old','krx_duplicate_market_identity',
-        ))
-        reason = str(exc) if isinstance(exc, NXTProbeError) and str(exc) in allowed else 'nxt_probe_not_verified'
-        report={'status':'blocked','reason':reason,'score_points_added':0}
-        if (reason=='nxt_row_identity_invalid' and isinstance(exc,NXTProbeError)
-            and isinstance(exc.shape_counts,dict)):
-            # Aggregate shape categories only. No source values or example
-            # tickers; a malformed row never becomes a zero-volume stock.
-            report['invalid_identity_shape_counts']=exc.shape_counts
-        print(json.dumps(report,sort_keys=True))
+        print(json.dumps(blocked_report(exc),sort_keys=True))
         raise SystemExit(1)

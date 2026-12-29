@@ -7,7 +7,7 @@ import pandas as pd
 
 from v3_nxt_session_volume_probe import (
     KST, NXTProbeError, aggregate, collect, compare_fdr_panel, compare_krx_panel, compare_market_share, eligible_day,
-    fetch_session, quantity, regular_volume_crosscheck, session_observation,
+    blocked_report, fetch_session, http_failure_details, quantity, regular_volume_crosscheck, session_observation,
 )
 
 
@@ -206,6 +206,40 @@ class NXTVolumeProbeTests(unittest.TestCase):
         self.assertNotIn('B000002',json.dumps(shape))
         self.assertNotIn('A00*0',json.dumps(shape))
         self.assertEqual(len(shape),5)
+
+    def test_http_rejections_report_only_bounded_status_and_segment(self):
+        for status, expected in ((302, 'redirect'), (403, 'access_denied'),
+                                 (404, 'route_not_found'), (429, 'rate_limited'),
+                                 (400, 'request_rejected'), (503, 'provider_error')):
+            session = Session([row('000001', 1)], [])
+            response = session.responses[0]
+            response.status_code = status
+            response.content = b'private response body example'
+            with self.subTest(status=status):
+                with self.assertRaisesRegex(NXTProbeError, 'nxt_http_failure') as caught:
+                    fetch_session(session, 'regular_market', DAY)
+                report = blocked_report(caught.exception)
+                self.assertEqual(report, {
+                    'status': 'blocked', 'reason': 'nxt_http_failure',
+                    'score_points_added': 0, 'source_segment': 'regular_market',
+                    'http_status': status, 'http_failure_category': expected})
+                self.assertEqual(len(session.calls), 1)
+                self.assertNotIn('private response body', json.dumps(report))
+        self.assertEqual(http_failure_details(True, 'https://private.example'), {})
+        self.assertEqual(http_failure_details(999, 'basket'), {'source_segment': 'basket'})
+
+    def test_daily_summary_http_failure_is_not_a_schema_failure(self):
+        session = Session([], [])
+        response = session.responses[-1]
+        session.responses = [response]
+        response.status_code = 429
+        result = regular_volume_crosscheck(session, DAY, {('KOSPI','000001'):1200})
+        self.assertEqual(result, {'status': 'unavailable',
+                                  'reason': 'nxt_aggregate_http_failure',
+                                  'source_segment': 'daily_summary',
+                                  'http_status': 429,
+                                  'http_failure_category': 'rate_limited'})
+        self.assertEqual(len(session.calls), 1)
 
     def test_incomplete_page_rejected(self):
         s=Session([row('000001',42)],[])
