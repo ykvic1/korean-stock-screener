@@ -42,7 +42,7 @@ class OperationalScoreTests(unittest.TestCase):
     def test_source_fingerprint_uses_exact_parsed_bytes(self):
         with TemporaryDirectory() as temp:
             path = Path(temp) / 'source.json'
-            raw = b'{"value": 0, "missing": null}\\r\\n'
+            raw = b'{"value": 0, "missing": null}' + bytes((13, 10))
             path.write_bytes(raw)
             parsed, digest = ops.read_hashed_json(path)
             self.assertEqual(parsed, {'value': 0, 'missing': None})
