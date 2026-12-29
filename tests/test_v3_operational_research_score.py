@@ -25,6 +25,13 @@ class OperationalScoreTests(unittest.TestCase):
         self.assertEqual(scope['price_target'],'KRX_REGULAR_0900_1530_ASIA_SEOUL')
         self.assertEqual(scope['volume_target'],scope['price_target'])
         self.assertEqual(scope['turnover_target'],scope['price_target'])
+        self.assertEqual(scope['obv_volume_target'],scope['price_target'])
+        self.assertEqual(scope['overall_volume_target'],'KRX_NXT_ALL_SESSION_VOLUME_TO_2000')
+        self.assertEqual(scope['overall_turnover_target'],scope['overall_volume_target'])
+        self.assertEqual(scope['overall_volume_observation'],'UNVERIFIED')
+        self.assertEqual(scope['overall_turnover_observation'],'UNVERIFIED')
+        self.assertFalse(scope['overall_data_used_for_indicator_scoring'])
+        self.assertEqual(ops.session_scope('2025-03-03')['overall_volume_target'],scope['price_target'])
         self.assertFalse(scope['legacy_volume_target_matches_operational'])
         for field in ('volume_observation','turnover_observation','obv_observation'):
             self.assertEqual(scope[field],'UNVERIFIED')
@@ -320,6 +327,40 @@ class OperationalScoreTests(unittest.TestCase):
             result=report['rows'][code]['parts']['valuation']['per_eps_quality_growth']
             self.assertEqual(result['available'],expected[1])
             self.assertEqual(result['asof'],expected[2])
+
+    def test_obv_requires_current_observation_even_with_prior_receipt(self):
+        # Missing daily OBV cannot retain four available points or a stale
+        # bullish signal. Recovered fresh observation uses the original weight
+        # and formula; a valid fresh zero is still an observed zero.
+        day = self.inputs[1]['date']
+        market = copy.deepcopy(self.inputs[0])
+        stock = next(s for s in market['stocks']
+                     if s.get('price_date') == day and
+                     self.report['rows'][s['code']]['parts']['volume']['obv_price_divergence'] is not None)
+        code = stock['code']
+        prior_row = copy.deepcopy(self.report['rows'][code])
+        key = 'obv_price_divergence'
+        yesterday = (date.fromisoformat(day)-timedelta(days=1)).isoformat()
+        previous = {'version': ops.VERSION, 'asof': day, 'rows': {code: prior_row}}
+        stock['obv_rising'] = None
+        stock['divergence'] = None
+        args = [market, *self.inputs[1:]]
+        prior_row['parts']['volume'][key] = None
+        baseline = ops.build(*args, previous=previous)['rows'][code]
+        for receipt_day in (yesterday, day):
+            prior_row['parts']['volume'][key] = {'points': 4, 'available': 4, 'asof': receipt_day}
+            current = ops.build(*args, previous=previous)['rows'][code]
+            self.assertIsNone(current['parts']['volume'][key])
+            self.assertEqual(current['areas']['volume'], baseline['areas']['volume'])
+        stock['obv_rising'] = True
+        stock['divergence'] = True
+        stock['price60'] = 5
+        recovered = ops.build(*args, previous=previous)['rows'][code]
+        self.assertEqual(recovered['parts']['volume'][key], {'points': 4, 'available': 4, 'asof': day})
+        stock['obv_rising'] = False
+        stock['divergence'] = False
+        observed_zero = ops.build(*args, previous=previous)['rows'][code]
+        self.assertEqual(observed_zero['parts']['volume'][key], {'points': 0, 'available': 4, 'asof': day})
 
     def test_new_relative_momentum_only_retains_prior_complete_momentum(self):
         previous = json.loads((ROOT/'docs'/ops.OUTPUT).read_text())
