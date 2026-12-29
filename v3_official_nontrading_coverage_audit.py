@@ -5,6 +5,7 @@ are exported. No score, roster, or production denominator is modified.
 """
 import argparse
 from collections import Counter
+from datetime import date
 import csv
 import json
 from pathlib import Path
@@ -26,6 +27,84 @@ def trailing_zero(member, panels):
             break
         count += 1
     return count
+
+
+def obv_gap_audit(catalog, operational, panels):
+    """Classify missing current OBV using retained official trade markers only.
+
+    Positive/zero ACC_TRDVOL markers are not a regular-session volume series,
+    consolidated venue volume, an exchange halt, or grounds for score recovery.
+    Export counts only; never expose private issuer rows or raw values.
+    """
+    day = catalog['date']
+    members = {r['code']: r for r in catalog['rows']}
+    rows = operational['rows']
+    if (len(members) != catalog['listed_total'] or set(rows) != set(members)
+            or operational['asof'] != day or operational['format'] != 'compact-parts-v1'
+            or operational.get('missing_is_not_zero') is not True
+            or len(panels) != WINDOW or any(p is None for p in panels)
+            or panels[-1]['date'] != day):
+        raise ValueError('unaligned_current_obv_gap_audit')
+    states = ('positive_acc_trdvol_marker', 'zero_acc_trdvol_marker',
+              'unknown_acc_trdvol_marker', 'archive_row_missing', 'archive_identity_mismatch')
+    price_statuses = ('priced', 'price_source_or_validation_error',
+                      'insufficient_history', 'unattempted_batch')
+    gaps = Counter({state: 0 for state in states})
+    by_status = {status: Counter({state: 0 for state in states}) for status in price_statuses}
+    current = stale = missing = long_zero = 0
+    for code, member in members.items():
+        row = rows[code]
+        status = member.get('price_history_status')
+        if (status not in by_status or row.get('market') != member['market']
+                or normalized_name(row.get('name')) != normalized_name(member['name'])):
+            raise ValueError('obv_gap_issuer_identity_mismatch')
+        part = row['parts']['volume'].get('obv_price_divergence')
+        if part is not None:
+            if (not isinstance(part, list) or len(part) != 3
+                    or type(part[0]) not in (int, float) or not 0 <= part[0] <= 4
+                    or type(part[1]) not in (int, float) or part[1] != 4
+                    or not isinstance(part[2], str) or part[2] > day):
+                raise ValueError('invalid_obv_gap_score_part')
+            try:
+                valid_part_day = date.fromisoformat(part[2]).isoformat() == part[2]
+            except ValueError:
+                valid_part_day = False
+            if not valid_part_day:
+                raise ValueError('invalid_obv_gap_score_part')
+            if part[2] == day:
+                current += 1
+                continue
+            stale += 1
+        else:
+            missing += 1
+        saved = panels[-1]['rows'].get(code)
+        if saved is None:
+            state = 'archive_row_missing'
+        elif (saved[0] != member['market']
+              or normalized_name(saved[1]) != normalized_name(member['name'])):
+            state = 'archive_identity_mismatch'
+        elif len(saved) != 6 or saved[5] is None:
+            state = 'unknown_acc_trdvol_marker'
+        elif saved[5] is True:
+            state = 'positive_acc_trdvol_marker'
+        elif saved[5] is False:
+            state = 'zero_acc_trdvol_marker'
+        else:
+            raise ValueError('invalid_archive_trade_marker')
+        gaps[state] += 1
+        by_status[status][state] += 1
+        long_zero += trailing_zero(member, panels) == WINDOW
+    if current + stale + missing != len(members) or sum(gaps.values()) != stale + missing:
+        raise ValueError('obv_gap_census_mismatch')
+    return {'asof': day, 'listed_total': len(members),
+            'current_obv_rows': current, 'missing_obv_rows': missing, 'stale_obv_rows': stale,
+            'no_current_obv_rows': missing + stale, 'gap_trade_marker_counts': gaps,
+            'gap_by_price_history_status': by_status,
+            'gap_zero_marker_for_all_60_archived_sessions': long_zero,
+            'scope': 'ARCHIVED_KRX_ACC_TRDVOL_MARKER_NOT_REGULAR_OR_CONSOLIDATED_VOLUME',
+            'regular_session_volume_verified': False, 'nxt_volume_verified': False,
+            'independent_obv_recoverability_proven': False, 'official_halt_reason_certified': False,
+            'provider_calls': 0, 'scores_changed': False}
 
 
 def audit(catalog, scores, status, panels):
@@ -475,10 +554,12 @@ def main():
     result['recovery_cohort'] = recovery_cohort_audit(catalog, scores, panels[-WINDOW:], priority)
     operational = json.loads((root / 'v3-operational-research-scores.json').read_bytes())
     if (operational['asof'] != day or operational['format'] != 'compact-parts-v1'
+            or operational.get('source_digest') != comparison['operational_coverage']['source_digest']
             or set(operational['rows']) != set(scores)
             or any(abs(float(r['available']) - scores[c]) > 1e-5
                    for c, r in operational['rows'].items())):
         raise ValueError('misaligned_operational_overlap_source')
+    result['current_obv_gap'] = obv_gap_audit(catalog, operational, panels[-WINDOW:])
     result['verified_face_daily_shadow'] = face_shadow(catalog, scores, panels, operational)
     result['reviewed_rename_shadow'] = rename_shadow(catalog, scores, panels)
     # A prior valid row is retained by design; audit sensitivity uses the actual
