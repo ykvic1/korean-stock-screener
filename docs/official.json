@@ -1,37 +1,37 @@
 {
-  "asof": "2026-12-28",
+  "asof": "2026-12-29",
   "dart": {
     "status": "observed",
     "universe": 2435,
     "requested": 20,
-    "observed": 8,
+    "observed": 13,
     "unconfirmed": 0,
-    "deferred": 12,
+    "deferred": 7,
     "source": "OpenDART reported annual accounts (research reference)",
     "audit_basis": "filing receipt not newer than source day; historical revisions not verified",
     "stocks": [
       {
-        "code": "000370",
+        "code": "067010",
         "status": "observed",
         "reports": [
           {
             "year": 2025,
-            "fs_div": "CFS",
+            "fs_div": "OFS",
             "values": {
-              "revenue": null,
-              "operating_income": null,
-              "operating_cashflow": 668260677000,
-              "liabilities": 17785254247000,
-              "equity": 2707580443000,
-              "owners_equity": 2669558297000,
-              "owners_profit": 299017018000,
-              "operating_margin_pct": null,
-              "debt_to_equity_pct": 656.8689,
-              "sales_to_market_cap": null,
-              "pbr_annual_reference": 0.3511,
-              "per_annual_reference": 3.1349
+              "revenue": 73347135869,
+              "operating_income": -2692474844,
+              "operating_cashflow": 2922294741,
+              "liabilities": 22708690924,
+              "equity": 51316889561,
+              "owners_equity": null,
+              "owners_profit": null,
+              "operating_margin_pct": -3.6709,
+              "debt_to_equity_pct": 44.2519,
+              "sales_to_market_cap": 2.5033,
+              "pbr_annual_reference": null,
+              "per_annual_reference": null
             },
-            "receipt_id": "20260331000594",
+            "receipt_id": "20250612000209",
             "source": "OpenDART fnlttSinglAcntAll annual",
             "currency": "KRW",
             "revision_history_verified": false,
@@ -39,22 +39,22 @@
           },
           {
             "year": 2024,
-            "fs_div": "CFS",
+            "fs_div": "OFS",
             "values": {
-              "revenue": null,
-              "operating_income": null,
-              "operating_cashflow": 1492371858476,
-              "liabilities": 16881077312368,
-              "equity": 2953083270731,
-              "owners_equity": 2866527337856,
-              "owners_profit": 343005703419,
-              "operating_margin_pct": null,
-              "debt_to_equity_pct": 571.6424,
-              "sales_to_market_cap": null,
-              "pbr_annual_reference": 0.327,
-              "per_annual_reference": 2.7329
+              "revenue": 91805920912,
+              "operating_income": 1475201355,
+              "operating_cashflow": 10106392749,
+              "liabilities": 31365082118,
+              "equity": 54854090965,
+              "owners_equity": null,
+              "owners_profit": null,
+              "operating_margin_pct": 1.6069,
+              "debt_to_equity_pct": 57.1791,
+              "sales_to_market_cap": 3.1333,
+              "pbr_annual_reference": null,
+              "per_annual_reference": null
             },
-            "receipt_id": "20250331003267",
+            "receipt_id": "20240613000361",
             "source": "OpenDART fnlttSinglAcntAll annual",
             "currency": "KRW",
             "revision_history_verified": false,
@@ -62,22 +62,22 @@
           },
           {
             "year": 2023,
-            "fs_div": "CFS",
+            "fs_div": "OFS",
             "values": {
-              "revenue": 0,
-              "operating_income": null,
-              "operating_cashflow": 1583479413622,
-              "liabilities": 14769484441908,
-              "equity": 3345779304103,
-              "owners_equity": 3232263451771,
-              "owners_profit": 247239005704,
-              "operating_margin_pct": null,
-              "debt_to_equity_pct": 441.4363,
-              "sales_to_market_cap": 0.0,
-              "pbr_annual_reference": 0.29,
-              "per_annual_reference": 3.7915
+              "revenue": 100614785931,
+              "operating_income": 4233937407,
+              "operating_cashflow": -3487420723,
+              "liabilities": 28804559975,
+              "equity": 55790862724,
+              "owners_equity": null,
+              "owners_profit": null,
+              "operating_margin_pct": 4.2081,
+              "debt_to_equity_pct": 51.6295,
+              "sales_to_market_cap": 3.434,
+              "pbr_annual_reference": null,
+              "per_annual_reference": null
             },
-            "receipt_id": "20240430000147",
+            "receipt_id": "20230608000220",
             "source": "OpenDART fnlttSinglAcntAll annual",
             "currency": "KRW",
             "revision_history_verified": false,
@@ -90,27 +90,27 @@
         "backtest_included": false
       },
       {
-        "code": "121600",
+        "code": "138080",
         "status": "observed",
         "reports": [
           {
             "year": 2025,
             "fs_div": "CFS",
             "values": {
-              "revenue": 111745369751,
-              "operating_income": 4681087390,
-              "operating_cashflow": 16753922734,
-              "liabilities": 208035014251,
-              "equity": 247341171951,
-              "owners_equity": 247341171951,
-              "owners_profit": 1634979902,
-              "operating_margin_pct": 4.1891,
-              "debt_to_equity_pct": 84.1085,
-              "sales_to_market_cap": 0.1033,
-              "pbr_annual_reference": 4.3729,
-              "per_annual_reference": 661.5372
+              "revenue": 57377286181,
+              "operating_income": -15998970339,
+              "operating_cashflow": -11833070957,
+              "liabilities": 55336557207,
+              "equity": 64276618326,
+              "owners_equity": 64276618326,
+              "owners_profit": -27039209208,
+              "operating_margin_pct": -27.8838,
+              "debt_to_equity_pct": 86.0913,
+              "sales_to_market_cap": 0.152,
+              "pbr_annual_reference": 5.8731,
+              "per_annual_reference": null
             },
-            "receipt_id": "20260320001026",
+            "receipt_id": "20260319001159",
             "source": "OpenDART fnlttSinglAcntAll annual",
             "currency": "KRW",
             "revision_history_verified": false,
@@ -120,20 +120,20 @@
             "year": 2024,
             "fs_div": "CFS",
             "values": {
-              "revenue": 87767284001,
-              "operating_income": 2987662289,
-              "operating_cashflow": 24521619455,
-              "liabilities": 198041577200,
-              "equity": 244175095854,
-              "owners_equity": 244175095854,
-              "owners_profit": -1853023018,
-              "operating_margin_pct": 3.4041,
-              "debt_to_equity_pct": 81.1064,
-              "sales_to_market_cap": 0.0811,
-              "pbr_annual_reference": 4.4296,
+              "revenue": 32026596164,
+              "operating_income": -30358233797,
+              "operating_cashflow": -24869857102,
+              "liabilities": 62537147362,
+              "equity": 74098406711,
+              "owners_equity": 74098406711,
+              "owners_profit": -33126633338,
+              "operating_margin_pct": -94.7907,
+              "debt_to_equity_pct": 84.3974,
+              "sales_to_market_cap": 0.0848,
+              "pbr_annual_reference": 5.0946,
               "per_annual_reference": null
             },
-            "receipt_id": "20250321001428",
+            "receipt_id": "20250320001284",
             "source": "OpenDART fnlttSinglAcntAll annual",
             "currency": "KRW",
             "revision_history_verified": false,
@@ -143,178 +143,20 @@
             "year": 2023,
             "fs_div": "CFS",
             "values": {
-              "revenue": 83170197743,
-              "operating_income": 11892080207,
-              "operating_cashflow": 9307059393,
-              "liabilities": 190539608600,
-              "equity": 239501924329,
-              "owners_equity": 239501924329,
-              "owners_profit": 16774215500,
-              "operating_margin_pct": 14.2985,
-              "debt_to_equity_pct": 79.5566,
-              "sales_to_market_cap": 0.0769,
-              "pbr_annual_reference": 4.516,
-              "per_annual_reference": 64.4799
-            },
-            "receipt_id": "20240315000772",
-            "source": "OpenDART fnlttSinglAcntAll annual",
-            "currency": "KRW",
-            "revision_history_verified": false,
-            "point_in_time_historical_price_verified": false
-          }
-        ],
-        "newly_fetched_annual_years": 3,
-        "latest_year_reused_from_prior_dart": false,
-        "error_codes": [],
-        "backtest_included": false
-      },
-      {
-        "code": "388870",
-        "status": "observed",
-        "reports": [
-          {
-            "year": 2025,
-            "fs_div": "CFS",
-            "values": {
-              "revenue": null,
-              "operating_income": -11507092762,
-              "operating_cashflow": -8347267822,
-              "liabilities": 15942556867,
-              "equity": 13925701441,
-              "owners_equity": 13925701441,
-              "owners_profit": -10701530323,
-              "operating_margin_pct": null,
-              "debt_to_equity_pct": 114.483,
-              "sales_to_market_cap": null,
-              "pbr_annual_reference": 8.057,
+              "revenue": 46002760622,
+              "operating_income": -31080650276,
+              "operating_cashflow": -7357361270,
+              "liabilities": 40545818529,
+              "equity": 111422974745,
+              "owners_equity": 111422974745,
+              "owners_profit": -33817287395,
+              "operating_margin_pct": -67.5626,
+              "debt_to_equity_pct": 36.3891,
+              "sales_to_market_cap": 0.1219,
+              "pbr_annual_reference": 3.388,
               "per_annual_reference": null
             },
-            "receipt_id": "20260319001312",
-            "source": "OpenDART fnlttSinglAcntAll annual",
-            "currency": "KRW",
-            "revision_history_verified": false,
-            "point_in_time_historical_price_verified": false
-          },
-          {
-            "year": 2024,
-            "fs_div": "CFS",
-            "values": {
-              "revenue": null,
-              "operating_income": -12601090336,
-              "operating_cashflow": -9327343224,
-              "liabilities": 1014822179,
-              "equity": 18613510107,
-              "owners_equity": 18613510107,
-              "owners_profit": -10352059798,
-              "operating_margin_pct": null,
-              "debt_to_equity_pct": 5.4521,
-              "sales_to_market_cap": null,
-              "pbr_annual_reference": 6.0279,
-              "per_annual_reference": null
-            },
-            "receipt_id": "20250318000003",
-            "source": "OpenDART fnlttSinglAcntAll annual",
-            "currency": "KRW",
-            "revision_history_verified": false,
-            "point_in_time_historical_price_verified": false
-          },
-          {
-            "year": 2023,
-            "fs_div": "CFS",
-            "values": {
-              "revenue": 0,
-              "operating_income": -10116681013,
-              "operating_cashflow": -7413108881,
-              "liabilities": 1341046482,
-              "equity": 28349203036,
-              "owners_equity": 28349203036,
-              "owners_profit": -8922371996,
-              "operating_margin_pct": null,
-              "debt_to_equity_pct": 4.7305,
-              "sales_to_market_cap": 0.0,
-              "pbr_annual_reference": 3.9578,
-              "per_annual_reference": null
-            },
-            "receipt_id": "20240320001638",
-            "source": "OpenDART fnlttSinglAcntAll annual",
-            "currency": "KRW",
-            "revision_history_verified": false,
-            "point_in_time_historical_price_verified": false
-          }
-        ],
-        "newly_fetched_annual_years": 3,
-        "latest_year_reused_from_prior_dart": false,
-        "error_codes": [],
-        "backtest_included": false
-      },
-      {
-        "code": "126560",
-        "status": "observed",
-        "reports": [
-          {
-            "year": 2025,
-            "fs_div": "CFS",
-            "values": {
-              "revenue": 264515033000,
-              "operating_income": 6309224000,
-              "operating_cashflow": 18110262000,
-              "liabilities": 58493158000,
-              "equity": 824301152000,
-              "owners_equity": 727889960000,
-              "owners_profit": 7530476000,
-              "operating_margin_pct": 2.3852,
-              "debt_to_equity_pct": 7.0961,
-              "sales_to_market_cap": 0.7485,
-              "pbr_annual_reference": 0.4855,
-              "per_annual_reference": 46.9293
-            },
-            "receipt_id": "20260313001193",
-            "source": "OpenDART fnlttSinglAcntAll annual",
-            "currency": "KRW",
-            "revision_history_verified": false,
-            "point_in_time_historical_price_verified": false
-          },
-          {
-            "year": 2024,
-            "fs_div": "CFS",
-            "values": {
-              "revenue": 215815951313,
-              "operating_income": 6944571843,
-              "operating_cashflow": -12898814301,
-              "liabilities": 79346617304,
-              "equity": 834474236977,
-              "owners_equity": 736313681071,
-              "owners_profit": 6991717489,
-              "operating_margin_pct": 3.2178,
-              "debt_to_equity_pct": 9.5086,
-              "sales_to_market_cap": 0.6107,
-              "pbr_annual_reference": 0.48,
-              "per_annual_reference": 50.5455
-            },
-            "receipt_id": "20250829001372",
-            "source": "OpenDART fnlttSinglAcntAll annual",
-            "currency": "KRW",
-            "revision_history_verified": false,
-            "point_in_time_historical_price_verified": false
-          },
-          {
-            "year": 2023,
-            "fs_div": "CFS",
-            "values": {
-              "revenue": 168614989877,
-              "operating_income": 2453177248,
-              "operating_cashflow": 9531611034,
-              "liabilities": 72992898487,
-              "equity": 836731591956,
-              "owners_equity": 740843591897,
-              "owners_profit": -1881058460,
-              "operating_margin_pct": 1.4549,
-              "debt_to_equity_pct": 8.7236,
-              "sales_to_market_cap": 0.4771,
-              "pbr_annual_reference": 0.477,
-              "per_annual_reference": null
-            },
-            "receipt_id": "20240313001154",
+            "receipt_id": "20240314001484",
             "source": "OpenDART fnlttSinglAcntAll annual",
             "currency": "KRW",
             "revision_history_verified": false,
@@ -343,9 +185,9 @@
               "owners_profit": 28350804537,
               "operating_margin_pct": 19.2205,
               "debt_to_equity_pct": 36.41,
-              "sales_to_market_cap": 0.5274,
-              "pbr_annual_reference": 1.4033,
-              "per_annual_reference": 11.5799
+              "sales_to_market_cap": 0.5191,
+              "pbr_annual_reference": 1.4255,
+              "per_annual_reference": 11.7633
             },
             "receipt_id": "20260323001116",
             "source": "OpenDART fnlttSinglAcntAll annual",
@@ -366,9 +208,9 @@
               "owners_profit": 28844340035,
               "operating_margin_pct": 19.2399,
               "debt_to_equity_pct": 40.7558,
-              "sales_to_market_cap": 0.4856,
-              "pbr_annual_reference": 1.6225,
-              "per_annual_reference": 11.3818
+              "sales_to_market_cap": 0.4781,
+              "pbr_annual_reference": 1.6482,
+              "per_annual_reference": 11.5621
             },
             "receipt_id": "20250321001593",
             "source": "OpenDART fnlttSinglAcntAll annual",
@@ -389,9 +231,9 @@
               "owners_profit": 26243571574,
               "operating_margin_pct": 18.9519,
               "debt_to_equity_pct": 43.4728,
-              "sales_to_market_cap": 0.4785,
-              "pbr_annual_reference": 1.829,
-              "per_annual_reference": 12.5097
+              "sales_to_market_cap": 0.471,
+              "pbr_annual_reference": 1.858,
+              "per_annual_reference": 12.7079
             },
             "receipt_id": "20240321001608",
             "source": "OpenDART fnlttSinglAcntAll annual",
@@ -406,27 +248,27 @@
         "backtest_included": false
       },
       {
-        "code": "212560",
+        "code": "066670",
         "status": "observed",
         "reports": [
           {
             "year": 2025,
-            "fs_div": "OFS",
+            "fs_div": "CFS",
             "values": {
-              "revenue": 232116353603,
-              "operating_income": 13666239562,
-              "operating_cashflow": 25268890534,
-              "liabilities": 86807650607,
-              "equity": 137559404708,
-              "owners_equity": null,
-              "owners_profit": null,
-              "operating_margin_pct": 5.8877,
-              "debt_to_equity_pct": 63.1056,
-              "sales_to_market_cap": 0.9684,
-              "pbr_annual_reference": null,
-              "per_annual_reference": null
+              "revenue": 188618668917,
+              "operating_income": -1764737678,
+              "operating_cashflow": 19388743662,
+              "liabilities": 56241221272,
+              "equity": 248771521313,
+              "owners_equity": 166108970527,
+              "owners_profit": 3772583771,
+              "operating_margin_pct": -0.9356,
+              "debt_to_equity_pct": 22.6076,
+              "sales_to_market_cap": 3.0227,
+              "pbr_annual_reference": 0.3757,
+              "per_annual_reference": 16.5404
             },
-            "receipt_id": "20260319001301",
+            "receipt_id": "20260805000204",
             "source": "OpenDART fnlttSinglAcntAll annual",
             "currency": "KRW",
             "revision_history_verified": false,
@@ -434,22 +276,22 @@
           },
           {
             "year": 2024,
-            "fs_div": "OFS",
+            "fs_div": "CFS",
             "values": {
-              "revenue": 218567206244,
-              "operating_income": 12640985758,
-              "operating_cashflow": 30087567842,
-              "liabilities": 92931545979,
-              "equity": 124078771644,
-              "owners_equity": null,
-              "owners_profit": null,
-              "operating_margin_pct": 5.7836,
-              "debt_to_equity_pct": 74.8972,
-              "sales_to_market_cap": 0.9118,
-              "pbr_annual_reference": null,
-              "per_annual_reference": null
+              "revenue": 11884203638,
+              "operating_income": 2438222634,
+              "operating_cashflow": 2519403254,
+              "liabilities": 5995316909,
+              "equity": 162151584222,
+              "owners_equity": 162151584222,
+              "owners_profit": 2168541382,
+              "operating_margin_pct": 20.5165,
+              "debt_to_equity_pct": 3.6974,
+              "sales_to_market_cap": 0.1905,
+              "pbr_annual_reference": 0.3848,
+              "per_annual_reference": 28.7751
             },
-            "receipt_id": "20250320001681",
+            "receipt_id": "20250723000318",
             "source": "OpenDART fnlttSinglAcntAll annual",
             "currency": "KRW",
             "revision_history_verified": false,
@@ -457,22 +299,22 @@
           },
           {
             "year": 2023,
-            "fs_div": "OFS",
+            "fs_div": "CFS",
             "values": {
-              "revenue": 198227864842,
-              "operating_income": 10381323003,
-              "operating_cashflow": 20193371007,
-              "liabilities": 68397691532,
-              "equity": 107788386566,
-              "owners_equity": null,
-              "owners_profit": null,
-              "operating_margin_pct": 5.2371,
-              "debt_to_equity_pct": 63.4555,
-              "sales_to_market_cap": 0.827,
-              "pbr_annual_reference": null,
-              "per_annual_reference": null
+              "revenue": 34642468435,
+              "operating_income": 1995972667,
+              "operating_cashflow": 14656714197,
+              "liabilities": 5201266974,
+              "equity": 160769044466,
+              "owners_equity": 160769044466,
+              "owners_profit": 3652036386,
+              "operating_margin_pct": 5.7616,
+              "debt_to_equity_pct": 3.2352,
+              "sales_to_market_cap": 0.5552,
+              "pbr_annual_reference": 0.3881,
+              "per_annual_reference": 17.0864
             },
-            "receipt_id": "20240321001721",
+            "receipt_id": "20240320000332",
             "source": "OpenDART fnlttSinglAcntAll annual",
             "currency": "KRW",
             "revision_history_verified": false,
@@ -485,34 +327,215 @@
         "backtest_included": false
       },
       {
-        "code": "494120",
+        "code": "079650",
         "status": "observed",
         "reports": [
           {
             "year": 2025,
             "fs_div": "CFS",
             "values": {
-              "revenue": 7302782626,
-              "operating_income": -7525764117,
-              "operating_cashflow": -7348638188,
-              "liabilities": 6027331021,
-              "equity": 28201275143,
-              "owners_equity": 28201275143,
-              "owners_profit": -7755949924,
-              "operating_margin_pct": -103.0534,
-              "debt_to_equity_pct": 21.3725,
-              "sales_to_market_cap": 0.0164,
-              "pbr_annual_reference": 15.7723,
+              "revenue": 45103016559,
+              "operating_income": -3330555325,
+              "operating_cashflow": -2052930633,
+              "liabilities": 5496970497,
+              "equity": 101891974287,
+              "owners_equity": 69893929597,
+              "owners_profit": -985040053,
+              "operating_margin_pct": -7.3843,
+              "debt_to_equity_pct": 5.3949,
+              "sales_to_market_cap": 0.3283,
+              "pbr_annual_reference": 1.9658,
               "per_annual_reference": null
             },
-            "receipt_id": "20260316000751",
+            "receipt_id": "20260316000539",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          },
+          {
+            "year": 2024,
+            "fs_div": "CFS",
+            "values": {
+              "revenue": 35683765002,
+              "operating_income": -2494575557,
+              "operating_cashflow": 1941924046,
+              "liabilities": 8356165388,
+              "equity": 103887324014,
+              "owners_equity": 70028857908,
+              "owners_profit": -475981769,
+              "operating_margin_pct": -6.9908,
+              "debt_to_equity_pct": 8.0435,
+              "sales_to_market_cap": 0.2597,
+              "pbr_annual_reference": 1.962,
+              "per_annual_reference": null
+            },
+            "receipt_id": "20250317000347",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          },
+          {
+            "year": 2023,
+            "fs_div": "CFS",
+            "values": {
+              "revenue": 41252744468,
+              "operating_income": -1576866107,
+              "operating_cashflow": 4171409609,
+              "liabilities": 7600380823,
+              "equity": 106318584145,
+              "owners_equity": 70477032201,
+              "owners_profit": 1559250554,
+              "operating_margin_pct": -3.8225,
+              "debt_to_equity_pct": 7.1487,
+              "sales_to_market_cap": 0.3002,
+              "pbr_annual_reference": 1.9496,
+              "per_annual_reference": 88.1193
+            },
+            "receipt_id": "20240315000495",
             "source": "OpenDART fnlttSinglAcntAll annual",
             "currency": "KRW",
             "revision_history_verified": false,
             "point_in_time_historical_price_verified": false
           }
         ],
-        "newly_fetched_annual_years": 1,
+        "newly_fetched_annual_years": 3,
+        "latest_year_reused_from_prior_dart": false,
+        "error_codes": [],
+        "backtest_included": false
+      },
+      {
+        "code": "104040",
+        "status": "observed",
+        "reports": [
+          {
+            "year": 2025,
+            "fs_div": "CFS",
+            "values": {
+              "revenue": 28477611667,
+              "operating_income": -7925464915,
+              "operating_cashflow": -4005017573,
+              "liabilities": 116727508215,
+              "equity": 114447710855,
+              "owners_equity": 114447710855,
+              "owners_profit": 2015700512,
+              "operating_margin_pct": -27.8305,
+              "debt_to_equity_pct": 101.992,
+              "sales_to_market_cap": 0.2654,
+              "pbr_annual_reference": 0.9375,
+              "per_annual_reference": 53.2321
+            },
+            "receipt_id": "20260318001079",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          },
+          {
+            "year": 2024,
+            "fs_div": "OFS",
+            "values": {
+              "revenue": 36674681649,
+              "operating_income": 748520002,
+              "operating_cashflow": 582389449,
+              "liabilities": 24372227977,
+              "equity": 64781484134,
+              "owners_equity": null,
+              "owners_profit": null,
+              "operating_margin_pct": 2.041,
+              "debt_to_equity_pct": 37.6222,
+              "sales_to_market_cap": 0.3418,
+              "pbr_annual_reference": null,
+              "per_annual_reference": null
+            },
+            "receipt_id": "20250311000650",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          },
+          {
+            "year": 2023,
+            "fs_div": "OFS",
+            "values": {
+              "revenue": 29404450802,
+              "operating_income": -2019748251,
+              "operating_cashflow": -1157333985,
+              "liabilities": 25175441425,
+              "equity": 49632237444,
+              "owners_equity": null,
+              "owners_profit": null,
+              "operating_margin_pct": -6.8689,
+              "debt_to_equity_pct": 50.724,
+              "sales_to_market_cap": 0.274,
+              "pbr_annual_reference": null,
+              "per_annual_reference": null
+            },
+            "receipt_id": "20240313001615",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          }
+        ],
+        "newly_fetched_annual_years": 3,
+        "latest_year_reused_from_prior_dart": false,
+        "error_codes": [],
+        "backtest_included": false
+      },
+      {
+        "code": "466100",
+        "status": "observed",
+        "reports": [
+          {
+            "year": 2025,
+            "fs_div": "CFS",
+            "values": {
+              "revenue": 41406081428,
+              "operating_income": -3180595266,
+              "operating_cashflow": -2901172959,
+              "liabilities": 12597402013,
+              "equity": 60444194628,
+              "owners_equity": 60352146198,
+              "owners_profit": null,
+              "operating_margin_pct": -7.6815,
+              "debt_to_equity_pct": 20.8414,
+              "sales_to_market_cap": 0.0463,
+              "pbr_annual_reference": 14.8263,
+              "per_annual_reference": null
+            },
+            "receipt_id": "20260320000430",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          },
+          {
+            "year": 2024,
+            "fs_div": "CFS",
+            "values": {
+              "revenue": 33395079055,
+              "operating_income": -7490868842,
+              "operating_cashflow": -7518329810,
+              "liabilities": 9543311601,
+              "equity": 59967623220,
+              "owners_equity": 59908627710,
+              "owners_profit": null,
+              "operating_margin_pct": -22.4311,
+              "debt_to_equity_pct": 15.9141,
+              "sales_to_market_cap": 0.0373,
+              "pbr_annual_reference": 14.9361,
+              "per_annual_reference": null
+            },
+            "receipt_id": "20250326000997",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          }
+        ],
+        "newly_fetched_annual_years": 2,
         "latest_year_reused_from_prior_dart": false,
         "error_codes": [],
         "backtest_included": false
@@ -534,9 +557,9 @@
               "owners_profit": 36422853000,
               "operating_margin_pct": 2.9396,
               "debt_to_equity_pct": 98.478,
-              "sales_to_market_cap": 5.9291,
-              "pbr_annual_reference": 0.4803,
-              "per_annual_reference": 7.4047
+              "sales_to_market_cap": 5.9556,
+              "pbr_annual_reference": 0.4781,
+              "per_annual_reference": 7.3717
             },
             "receipt_id": "20260318001323",
             "source": "OpenDART fnlttSinglAcntAll annual",
@@ -557,9 +580,9 @@
               "owners_profit": 23615769000,
               "operating_margin_pct": 1.65,
               "debt_to_equity_pct": 91.2366,
-              "sales_to_market_cap": 5.0708,
-              "pbr_annual_reference": 0.5204,
-              "per_annual_reference": 11.4203
+              "sales_to_market_cap": 5.0934,
+              "pbr_annual_reference": 0.5181,
+              "per_annual_reference": 11.3695
             },
             "receipt_id": "20250814001679",
             "source": "OpenDART fnlttSinglAcntAll annual",
@@ -580,9 +603,9 @@
               "owners_profit": 30636266210,
               "operating_margin_pct": 5.3464,
               "debt_to_equity_pct": 66.0167,
-              "sales_to_market_cap": 4.1037,
-              "pbr_annual_reference": 0.5298,
-              "per_annual_reference": 8.8033
+              "sales_to_market_cap": 4.122,
+              "pbr_annual_reference": 0.5274,
+              "per_annual_reference": 8.7641
             },
             "receipt_id": "20240315000516",
             "source": "OpenDART fnlttSinglAcntAll annual",
@@ -597,12 +620,396 @@
         "backtest_included": false
       },
       {
-        "code": "004100",
+        "code": "045510",
+        "status": "observed",
+        "reports": [
+          {
+            "year": 2025,
+            "fs_div": "CFS",
+            "values": {
+              "revenue": 200903241754,
+              "operating_income": 1940787939,
+              "operating_cashflow": 16107501894,
+              "liabilities": 45906535980,
+              "equity": 45097051809,
+              "owners_equity": 45097051809,
+              "owners_profit": 1124813659,
+              "operating_margin_pct": 0.966,
+              "debt_to_equity_pct": 101.795,
+              "sales_to_market_cap": 3.9783,
+              "pbr_annual_reference": 1.1198,
+              "per_annual_reference": 44.8963
+            },
+            "receipt_id": "20260324000414",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          },
+          {
+            "year": 2024,
+            "fs_div": "CFS",
+            "values": {
+              "revenue": 194450099685,
+              "operating_income": 1561853299,
+              "operating_cashflow": -11599708377,
+              "liabilities": 49546010021,
+              "equity": 43972238150,
+              "owners_equity": 43972238150,
+              "owners_profit": 946162596,
+              "operating_margin_pct": 0.8032,
+              "debt_to_equity_pct": 112.6757,
+              "sales_to_market_cap": 3.8505,
+              "pbr_annual_reference": 1.1485,
+              "per_annual_reference": 53.3735
+            },
+            "receipt_id": "20250317000308",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          },
+          {
+            "year": 2023,
+            "fs_div": "CFS",
+            "values": {
+              "revenue": 179751794283,
+              "operating_income": 2845827453,
+              "operating_cashflow": 7279468479,
+              "liabilities": 48833455110,
+              "equity": 43026075554,
+              "owners_equity": 43026075554,
+              "owners_profit": 1700753038,
+              "operating_margin_pct": 1.5832,
+              "debt_to_equity_pct": 113.4973,
+              "sales_to_market_cap": 3.5594,
+              "pbr_annual_reference": 1.1737,
+              "per_annual_reference": 29.6927
+            },
+            "receipt_id": "20240314000642",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          }
+        ],
+        "newly_fetched_annual_years": 3,
+        "latest_year_reused_from_prior_dart": false,
+        "error_codes": [],
+        "backtest_included": false
+      },
+      {
+        "code": "112610",
+        "status": "observed",
+        "reports": [
+          {
+            "year": 2025,
+            "fs_div": "CFS",
+            "values": {
+              "revenue": 2931648581449,
+              "operating_income": 320323178301,
+              "operating_cashflow": 527705949520,
+              "liabilities": 2014922275678,
+              "equity": 1201672689517,
+              "owners_equity": 1153059191962,
+              "owners_profit": 34701475321,
+              "operating_margin_pct": 10.9264,
+              "debt_to_equity_pct": 167.6765,
+              "sales_to_market_cap": 1.462,
+              "pbr_annual_reference": 1.7391,
+              "per_annual_reference": 57.7872
+            },
+            "receipt_id": "20260318001110",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          },
+          {
+            "year": 2024,
+            "fs_div": "CFS",
+            "values": {
+              "revenue": 3072529196695,
+              "operating_income": 255481950329,
+              "operating_cashflow": 49066517562,
+              "liabilities": 2409218018892,
+              "equity": 1200264992078,
+              "owners_equity": 1148662127810,
+              "owners_profit": 142294111286,
+              "operating_margin_pct": 8.315,
+              "debt_to_equity_pct": 200.7238,
+              "sales_to_market_cap": 1.5322,
+              "pbr_annual_reference": 1.7458,
+              "per_annual_reference": 14.0926
+            },
+            "receipt_id": "20250814002092",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          },
+          {
+            "year": 2023,
+            "fs_div": "CFS",
+            "values": {
+              "revenue": 1520162115494,
+              "operating_income": 104666101614,
+              "operating_cashflow": 110835749804,
+              "liabilities": 1888228795542,
+              "equity": 944418879016,
+              "owners_equity": 896809674757,
+              "owners_profit": 19874952445,
+              "operating_margin_pct": 6.8852,
+              "debt_to_equity_pct": 199.9355,
+              "sales_to_market_cap": 0.7581,
+              "pbr_annual_reference": 2.236,
+              "per_annual_reference": 100.8958
+            },
+            "receipt_id": "20240318000727",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          }
+        ],
+        "newly_fetched_annual_years": 3,
+        "latest_year_reused_from_prior_dart": false,
+        "error_codes": [],
+        "backtest_included": false
+      },
+      {
+        "code": "229640",
+        "status": "observed",
+        "reports": [
+          {
+            "year": 2025,
+            "fs_div": "CFS",
+            "values": {
+              "revenue": 960056115154,
+              "operating_income": 66778106845,
+              "operating_cashflow": 72484666167,
+              "liabilities": 265569864465,
+              "equity": 225768642125,
+              "owners_equity": 209188487673,
+              "owners_profit": 42064947281,
+              "operating_margin_pct": 6.9556,
+              "debt_to_equity_pct": 117.6292,
+              "sales_to_market_cap": 0.5481,
+              "pbr_annual_reference": 8.3738,
+              "per_annual_reference": 41.6427
+            },
+            "receipt_id": "20260316001365",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          },
+          {
+            "year": 2024,
+            "fs_div": "CFS",
+            "values": {
+              "revenue": 868966083143,
+              "operating_income": 44768330622,
+              "operating_cashflow": 18522125220,
+              "liabilities": 291703638368,
+              "equity": 196973509173,
+              "owners_equity": 183406928558,
+              "owners_profit": 31238497162,
+              "operating_margin_pct": 5.1519,
+              "debt_to_equity_pct": 148.0928,
+              "sales_to_market_cap": 0.4961,
+              "pbr_annual_reference": 9.5509,
+              "per_annual_reference": 56.075
+            },
+            "receipt_id": "20250318000837",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          },
+          {
+            "year": 2023,
+            "fs_div": "CFS",
+            "values": {
+              "revenue": 731067866979,
+              "operating_income": 29489190951,
+              "operating_cashflow": 37585967695,
+              "liabilities": 252818004681,
+              "equity": 155606605043,
+              "owners_equity": 145365960356,
+              "owners_profit": 4129886413,
+              "operating_margin_pct": 4.0337,
+              "debt_to_equity_pct": 162.4725,
+              "sales_to_market_cap": 0.4173,
+              "pbr_annual_reference": 12.0503,
+              "per_annual_reference": 424.1521
+            },
+            "receipt_id": "20240319000759",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          }
+        ],
+        "newly_fetched_annual_years": 3,
+        "latest_year_reused_from_prior_dart": false,
+        "error_codes": [],
+        "backtest_included": false
+      },
+      {
+        "code": "038290",
+        "status": "observed",
+        "reports": [
+          {
+            "year": 2025,
+            "fs_div": "CFS",
+            "values": {
+              "revenue": 195267890603,
+              "operating_income": 181079257,
+              "operating_cashflow": 22347253986,
+              "liabilities": 179316838104,
+              "equity": 172307748915,
+              "owners_equity": 157257679015,
+              "owners_profit": 2030024763,
+              "operating_margin_pct": 0.0927,
+              "debt_to_equity_pct": 104.0678,
+              "sales_to_market_cap": 0.6646,
+              "pbr_annual_reference": 1.8683,
+              "per_annual_reference": 144.7273
+            },
+            "receipt_id": "20260323001371",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          },
+          {
+            "year": 2024,
+            "fs_div": "CFS",
+            "values": {
+              "revenue": 135776658229,
+              "operating_income": -6464344515,
+              "operating_cashflow": 7123869340,
+              "liabilities": 152232735586,
+              "equity": 177427276009,
+              "owners_equity": 160823227144,
+              "owners_profit": null,
+              "operating_margin_pct": -4.761,
+              "debt_to_equity_pct": 85.8001,
+              "sales_to_market_cap": 0.4621,
+              "pbr_annual_reference": 1.8269,
+              "per_annual_reference": null
+            },
+            "receipt_id": "20250321001254",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          },
+          {
+            "year": 2023,
+            "fs_div": "CFS",
+            "values": {
+              "revenue": 132803131511,
+              "operating_income": -423115234,
+              "operating_cashflow": 4765330728,
+              "liabilities": 96859761146,
+              "equity": 160958259907,
+              "owners_equity": 159190685234,
+              "owners_profit": null,
+              "operating_margin_pct": -0.3186,
+              "debt_to_equity_pct": 60.1769,
+              "sales_to_market_cap": 0.452,
+              "pbr_annual_reference": 1.8456,
+              "per_annual_reference": null
+            },
+            "receipt_id": "20240321001500",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          }
+        ],
+        "newly_fetched_annual_years": 3,
+        "latest_year_reused_from_prior_dart": false,
+        "error_codes": [],
+        "backtest_included": false
+      },
+      {
+        "code": "060720",
+        "status": "observed",
+        "reports": [
+          {
+            "year": 2025,
+            "fs_div": "CFS",
+            "values": {
+              "revenue": 424904200489,
+              "operating_income": 31752377839,
+              "operating_cashflow": 15079639679,
+              "liabilities": 128482263988,
+              "equity": 275668671803,
+              "owners_equity": 276853312614,
+              "owners_profit": 20391939569,
+              "operating_margin_pct": 7.4728,
+              "debt_to_equity_pct": 46.6075,
+              "sales_to_market_cap": 0.8649,
+              "pbr_annual_reference": 1.7746,
+              "per_annual_reference": 24.0929
+            },
+            "receipt_id": "20260319001056",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          },
+          {
+            "year": 2024,
+            "fs_div": "CFS",
+            "values": {
+              "revenue": 311011706199,
+              "operating_income": 21858202762,
+              "operating_cashflow": 15875170642,
+              "liabilities": 124762543866,
+              "equity": 262360269009,
+              "owners_equity": 263544910012,
+              "owners_profit": 21312737625,
+              "operating_margin_pct": 7.0281,
+              "debt_to_equity_pct": 47.5539,
+              "sales_to_market_cap": 0.633,
+              "pbr_annual_reference": 1.8642,
+              "per_annual_reference": 23.0519
+            },
+            "receipt_id": "20250320000605",
+            "source": "OpenDART fnlttSinglAcntAll annual",
+            "currency": "KRW",
+            "revision_history_verified": false,
+            "point_in_time_historical_price_verified": false
+          }
+        ],
+        "newly_fetched_annual_years": 2,
+        "latest_year_reused_from_prior_dart": false,
+        "error_codes": [
+          "time_budget_exceeded"
+        ],
+        "backtest_included": false
+      },
+      {
+        "code": "086040",
         "status": "deferred",
         "reason": "time_budget"
       },
       {
-        "code": "041520",
+        "code": "092300",
+        "status": "deferred",
+        "reason": "time_budget"
+      },
+      {
+        "code": "122350",
+        "status": "deferred",
+        "reason": "time_budget"
+      },
+      {
+        "code": "126560",
         "status": "deferred",
         "reason": "time_budget"
       },
@@ -612,47 +1019,12 @@
         "reason": "time_budget"
       },
       {
-        "code": "106240",
+        "code": "267290",
         "status": "deferred",
         "reason": "time_budget"
       },
       {
-        "code": "045510",
-        "status": "deferred",
-        "reason": "time_budget"
-      },
-      {
-        "code": "086670",
-        "status": "deferred",
-        "reason": "time_budget"
-      },
-      {
-        "code": "229640",
-        "status": "deferred",
-        "reason": "time_budget"
-      },
-      {
-        "code": "038290",
-        "status": "deferred",
-        "reason": "time_budget"
-      },
-      {
-        "code": "067920",
-        "status": "deferred",
-        "reason": "time_budget"
-      },
-      {
-        "code": "086040",
-        "status": "deferred",
-        "reason": "time_budget"
-      },
-      {
-        "code": "014440",
-        "status": "deferred",
-        "reason": "time_budget"
-      },
-      {
-        "code": "035080",
+        "code": "310210",
         "status": "deferred",
         "reason": "time_budget"
       }
@@ -660,7 +1032,7 @@
   },
   "krx": {
     "status": "unconfirmed",
-    "asof": "2026-12-28",
+    "asof": "2026-12-29",
     "series": {},
     "errors": [
       "kospi_dd_trd: official index request/schema failed (credentials redacted)",
