@@ -3,6 +3,8 @@ import csv
 from io import StringIO
 import json
 from pathlib import Path
+from hashlib import sha256
+from tempfile import TemporaryDirectory
 import subprocess
 import unittest
 from unittest.mock import patch
@@ -19,6 +21,35 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 class OperationalScoreTests(unittest.TestCase):
+
+    def test_compact_publication_matches_legacy_serialization_for_every_issuer(self):
+        report = self.report
+        legacy = json.loads(json.dumps(report))
+        legacy['format'] = 'compact-parts-v1'
+        for row in legacy['rows'].values():
+            row['parts'] = {
+                area: {key: [part['points'], part['available'], part['asof']]
+                       for key, part in parts.items() if part}
+                for area, parts in row['parts'].items()
+            }
+        original = json.dumps(report, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+        encode = lambda value: json.dumps(value, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+        original_csv = ops.to_csv(report)
+        self.assertEqual(encode(ops.compact_report(report)), encode(legacy))
+        self.assertEqual(encode(report), original)
+        self.assertEqual(ops.to_csv(report), original_csv)
+
+    def test_source_fingerprint_uses_exact_parsed_bytes(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / 'source.json'
+            raw = b'{"value": 0, "missing": null}' + bytes((13, 10))
+            path.write_bytes(raw)
+            parsed, digest = ops.read_hashed_json(path)
+            self.assertEqual(parsed, {'value': 0, 'missing': None})
+            self.assertEqual(digest, sha256(raw).hexdigest())
+            path.write_bytes(b'{"value": 1}')
+            self.assertEqual(digest, sha256(raw).hexdigest())
+            self.assertNotEqual(digest, ops.read_hashed_json(path)[1])
 
     def test_session_scope_reports_conflicting_targets_without_certifying_sources(self):
         scope=ops.session_scope('2026-11-13')
