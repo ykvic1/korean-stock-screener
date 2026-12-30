@@ -31,7 +31,15 @@ class ParentEquityPriorityRolloverTests(unittest.TestCase):
 
     def test_aligned_priority_ready_and_new_close_waits_without_mutation(self):
         self.assertTrue(self.ready())
-        self.catalog['date'] = (date.fromisoformat(self.report['asof']) + timedelta(days=3)).isoformat()
+        day = date.fromisoformat(self.report['asof'])
+        remaining = (date(day.year, 12, 31) - day).days
+        # The production contract rejects cross-year priorities, even within 10 days.
+        if remaining == 0:
+            self.catalog['date'] = (day + timedelta(days=1)).isoformat()
+            with self.assertRaisesRegex(source.ParentEquityRecoveryError, 'invalid_parent_equity_priority_date'):
+                self.ready()
+            return
+        self.catalog['date'] = (day + timedelta(days=min(3, remaining))).isoformat()
         before = deepcopy((self.report, self.comparison, self.catalog, self.book, self.cash))
         self.assertFalse(self.ready())
         self.assertEqual((self.report, self.comparison, self.catalog, self.book, self.cash), before)
