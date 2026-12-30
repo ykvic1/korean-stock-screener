@@ -44,14 +44,17 @@ def correlation_pairs(rows):
     # values by zero, or correlating differently selected pairwise cohorts.
     complete=[r for r in rows.values() if r['available']==100]
     keys=[(a,k) for a,parts in R1D_PART_LIMITS.items() for k in parts]
+    # Extract each component once in the same issuer order. Keep the
+    # correlation function, cohort, pair order and rounding unchanged.
+    columns={key:[r['parts'][key[0]][key[1]][0] for r in complete]
+             for key in keys}
+    variable={key for key,values in columns.items() if len(complete)>=30 and len(set(values))>=2}
     pairs=[];unavailable=0
     for first,second in itertools.combinations(keys,2):
-        a=[r['parts'][first[0]][first[1]][0] for r in complete]
-        b=[r['parts'][second[0]][second[1]][0] for r in complete]
-        if len(complete)<30 or len(set(a))<2 or len(set(b))<2:
+        if first not in variable or second not in variable:
             unavailable+=1
             continue
-        value=statistics.correlation(a,b)
+        value=statistics.correlation(columns[first],columns[second])
         pairs.append({'first':':'.join(first),'second':':'.join(second),
                       'pearson':round(value,6),'issuer_count':len(complete)})
     pairs.sort(key=lambda r:(-abs(r['pearson']),r['first'],r['second']))
