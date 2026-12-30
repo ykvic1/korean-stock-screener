@@ -1,31 +1,31 @@
 {
   "additional_volume_or_momentum_points_authorized": 0,
-  "asof": "2026-12-29",
+  "asof": "2026-12-30",
   "attempted_issuers": 2599,
   "corporate_actions_adjusted_verified": false,
   "current_price_issuers": 2435,
-  "daily_source_sha256": "f0fb740122b08b6bb2a644d9adfc7de3f182d2f30c58553a97082893abdfc7e3",
+  "daily_source_sha256": "91eeb9928af190c2d1c224d212cdc754f0405985c6c1d0cc57b9b73f612c489a",
   "interpretation": "unscored_research_coverage_not_a_buy_signal",
   "investment_grade_score_certified": false,
-  "issuers_with_complete_high_volume_up_spike": 1215,
-  "issuers_with_post_spike_price_hold_and_volume_easing": 733,
+  "issuers_with_complete_high_volume_up_spike": 1195,
+  "issuers_with_post_spike_price_hold_and_volume_easing": 729,
   "listed_eligible_issuers": 2599,
   "market_index_path_verified": false,
   "market_scan_complete": true,
-  "observed_121_session_paths": 2374,
-  "path_coverage_pct_of_current": 97.49,
-  "positive_five_session_blocks_majority_count": 450,
+  "observed_121_session_paths": 2370,
+  "path_coverage_pct_of_current": 97.33,
+  "positive_five_session_blocks_majority_count": 342,
   "raw_ohlcv_exported": false,
   "reason_diagnostics_independently_verified": false,
   "reason_diagnostics_scored_points": 0,
-  "recent60_outperformed_prior60_issuer_count": 780,
+  "recent60_outperformed_prior60_issuer_count": 790,
   "regular_session_independently_verified": false,
   "schema": "v3-unscored-path-source-coverage-0.1",
-  "unavailable_121_session_paths": 61,
+  "unavailable_121_session_paths": 65,
   "unavailable_path_reason_counts": {
-    "nonpositive_or_invalid_price_volume": 22,
+    "nonpositive_or_invalid_price_volume": 25,
     "possible_unadjusted_corporate_action": 1,
-    "zero_volume_close_changed_without_trade": 38
+    "zero_volume_close_changed_without_trade": 39
   },
-  "up_days20_majority_issuer_count": 915
+  "up_days20_majority_issuer_count": 981
 }
