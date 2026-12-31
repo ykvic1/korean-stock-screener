@@ -1,5 +1,7 @@
 import copy
 import json
+import itertools
+import statistics
 from pathlib import Path
 import tempfile
 import unittest
@@ -61,6 +63,47 @@ class ModelDiagnosticTests(unittest.TestCase):
         for pair in corr['largest_absolute_correlations']:
             self.assertEqual(pair['issuer_count'],corr['issuer_count'])
             self.assertLessEqual(abs(pair['pearson']),1)
+
+    def test_cached_columns_match_direct_pairwise_saved_correlations(self):
+        rows=self.inputs[0]['rows']
+        complete=[r for r in rows.values() if r['available']==100]
+        keys=[(a,k) for a,parts in d.R1D_PART_LIMITS.items() for k in parts]
+        expected=[]
+        for first,second in itertools.combinations(keys,2):
+            a=[r['parts'][first[0]][first[1]][0] for r in complete]
+            b=[r['parts'][second[0]][second[1]][0] for r in complete]
+            if len(complete)<30 or len(set(a))<2 or len(set(b))<2:
+                continue
+            expected.append({'first':':'.join(first),'second':':'.join(second),
+                             'pearson':round(statistics.correlation(a,b),6),
+                             'issuer_count':len(complete)})
+        expected.sort(key=lambda r:(-abs(r['pearson']),r['first'],r['second']))
+        actual=d.correlation_pairs(rows)
+        self.assertEqual(actual['tested_pairs'],len(expected))
+        self.assertEqual(actual['unavailable_pairs'],len(keys)*(len(keys)-1)//2-len(expected))
+        self.assertEqual(actual['largest_absolute_correlations'],expected[:10])
+        self.assertEqual(actual['high_correlation_pairs'],
+                         [r for r in expected if abs(r['pearson'])>=.85])
+
+    def test_correlation_excludes_missing_cohort_and_constant_columns(self):
+        keys=[(a,k) for a,parts in d.R1D_PART_LIMITS.items() for k in parts]
+        def row(i,available=100):
+            parts={a:{k:[0,weight,'2026-12-29'] for k,weight in limits.items()}
+                   for a,limits in d.R1D_PART_LIMITS.items()}
+            for a,k in keys[:2]:
+                parts[a][k][0]=i
+            return {'available':available,'parts':parts}
+        rows={str(i):row(i) for i in range(29)}
+        rows['excluded']=row(1000,99)
+        report=d.correlation_pairs(rows)
+        self.assertEqual(report['issuer_count'],29)
+        self.assertEqual(report['tested_pairs'],0)
+        rows['29']=row(29)
+        report=d.correlation_pairs(rows)
+        self.assertEqual(report['issuer_count'],30)
+        self.assertEqual(report['tested_pairs'],1)
+        self.assertEqual(report['unavailable_pairs'],len(keys)*(len(keys)-1)//2-1)
+        self.assertEqual(report['largest_absolute_correlations'][0]['pearson'],1.0)
 
     def test_writer_preserves_last_dated_snapshot_during_catalog_rollover(self):
         with tempfile.TemporaryDirectory() as folder:
