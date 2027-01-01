@@ -13,7 +13,7 @@ import json
 import math
 from pathlib import Path
 
-from v3_actual_money_contract import usable_records, usable_component_records
+from v3_actual_money_contract import usable_record_sets
 from v3_actual_money_structure import COMPONENT_MAX, valid_components
 from v3_volume_participation import observed as volume_observed
 from v3_volume_participation import obv_price_divergence_points
@@ -401,8 +401,7 @@ def build(market,catalog,ledger,history,money_source,personal,industry=None,
     noncalendar=noncalendar_parts(catalog,history,annual_book,noncalendar_source,short_periods=short_periods,
         operating_source=operating_comparative_source,reviewed_margin=reviewed_margin_source)
     regular_closes=regular_close_rows(regular_close_source,catalog)
-    money=usable_records(money_source,catalog)
-    money_components=usable_component_records(money_source,catalog)
+    money,money_components=usable_record_sets(money_source,catalog)
     raw_eps=verified_reported_eps(catalog,annual_book,reported_eps_source,history,
                                   cashflow_source,reviewed_eps_source)
     from v3_verified_eps_basis import admit
