@@ -5,6 +5,7 @@ provider calls, source-collection locks, or replacement of legacy score history.
 """
 import argparse
 import csv
+from copy import deepcopy
 from datetime import date
 from hashlib import sha256
 from io import StringIO
@@ -362,6 +363,27 @@ def unchanged_fiscal_identity(code, member, prior, day, previous, hashes, book, 
         and archived.get('receipt_id')==receipt)
 
 
+def expand_compact_previous(previous):
+    """Expand retained factor records without re-encoding a full JSON report.
+
+    Build reads the other former-report fields without mutating them. Factor
+    dictionaries and the retained risk warnings (which may enter new output)
+    must be independent of the caller's parsed compact report.
+    """
+    if 'rows' not in previous:
+        return dict(previous)
+    rows={}
+    for code,row in previous['rows'].items():
+        expanded=dict(row,parts={
+            area:{key:{'points':part[0],'available':part[1],'asof':part[2]}
+                  for key,part in parts.items()}
+            for area,parts in row['parts'].items()})
+        if 'risk_warnings' in expanded:
+            expanded['risk_warnings']=deepcopy(expanded['risk_warnings'])
+        rows[code]=expanded
+    return dict(previous,rows=rows)
+
+
 def build(market,catalog,ledger,history,money_source,personal,industry=None,
           annual_book=None,reported_eps_source=None,previous=None,
           revenue_2022_source=None,revenue_2023_comparative=None,
@@ -413,9 +435,7 @@ def build(market,catalog,ledger,history,money_source,personal,industry=None,
     prior_version=(previous.get('prior_operational_version') if previous.get('version')==VERSION
                    else previous.get('version'))
     if previous.get('format')=='compact-parts-v1':
-        previous=json.loads(json.dumps(previous))
-        for r in previous.get('rows',{}).values():
-            r['parts']={a:{k:{'points':p[0],'available':p[1],'asof':p[2]} for k,p in ps.items()} for a,ps in r['parts'].items()}
+        previous=expand_compact_previous(previous)
     for member in catalog['rows']:
         code=member['code'];saved=ledger['rows'].get(code);stock=stocks.get(code)
         if not saved or any(saved.get(k)!=member.get(k) for k in ('code','name','market')):
