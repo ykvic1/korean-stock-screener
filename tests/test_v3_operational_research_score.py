@@ -39,6 +39,39 @@ class OperationalScoreTests(unittest.TestCase):
         self.assertEqual(encode(report), original)
         self.assertEqual(ops.to_csv(report), original_csv)
 
+    def test_compact_previous_expansion_matches_legacy_and_isolates_retained_factors(self):
+        previous=json.loads((ROOT/'docs'/ops.OUTPUT).read_text())
+        original=copy.deepcopy(previous)
+        legacy=json.loads(json.dumps(previous))
+        for row in legacy['rows'].values():
+            row['parts']={area:{key:{'points':part[0],'available':part[1],'asof':part[2]}
+                                for key,part in parts.items()}
+                          for area,parts in row['parts'].items()}
+        converted=ops.expand_compact_previous(previous)
+        self.assertEqual(converted,legacy)
+        row=next(row for row in converted['rows'].values()
+                 if row['parts']['volume'] and 'risk_warnings' in row)
+        next(iter(row['parts']['volume'].values()))['points']=999
+        row['risk_warnings'].append('test-only')
+        self.assertEqual(previous,original)
+
+    def test_compact_previous_build_results_match_full_legacy_expansion(self):
+        previous=json.loads((ROOT/'docs'/ops.OUTPUT).read_text())
+        original=copy.deepcopy(previous)
+        def legacy_expand(value):
+            converted=json.loads(json.dumps(value))
+            for row in converted['rows'].values():
+                row['parts']={area:{key:{'points':part[0],'available':part[1],'asof':part[2]}
+                                    for key,part in parts.items()}
+                              for area,parts in row['parts'].items()}
+            return converted
+        with patch.object(ops,'expand_compact_previous',side_effect=legacy_expand):
+            expected=ops.build(*self.inputs,previous=previous)
+        actual=ops.build(*self.inputs,previous=previous)
+        self.assertEqual(actual,expected)
+        self.assertEqual(ops.to_csv(actual),ops.to_csv(expected))
+        self.assertEqual(previous,original)
+
     def test_source_fingerprint_uses_exact_parsed_bytes(self):
         with TemporaryDirectory() as temp:
             path = Path(temp) / 'source.json'
