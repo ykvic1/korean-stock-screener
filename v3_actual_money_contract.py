@@ -125,10 +125,28 @@ def usable_records(report, catalog):
     return _validated_records(report, catalog) or {}
 
 
+def usable_record_sets(report, catalog):
+    """Admit both scoring views with one common receipt validation.
+
+    A valid empty legacy map still permits independent component observations.
+    An invalid common receipt denies both; invalid components deny only that view.
+    Return new maps on each call, without caching or mutating source records.
+    """
+    legacy = _validated_records(report, catalog)
+    if legacy is None:
+        return {}, {}
+    return legacy, _admitted_component_records(report, catalog)
+
+
 def usable_component_records(report, catalog):
-    from v3_actual_money_structure import COMPONENT_SCHEMA, valid_components
     if _validated_records(report, catalog) is None:
         return {}
+    return _admitted_component_records(report, catalog)
+
+
+def _admitted_component_records(report, catalog):
+    """Component-specific admission, after common receipt validation."""
+    from v3_actual_money_structure import COMPONENT_SCHEMA, valid_components
     try:
         records = report['component_records']
         if (report['component_contract'] != COMPONENT_SCHEMA or type(records) is not dict
